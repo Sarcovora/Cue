@@ -1,0 +1,10 @@
+# Corrections applied to the English transcript before translation, one per line:
+#     what the recognizer writes = what the speaker said
+# Matching ignores case and requires whole words. Add your own on the /context page
+# (stored in packs/user/asr_fixes.txt) after listening to a few services.
+pray, read = pray-read
+pray read = pray-read
+watchmen nee = Watchman Nee
+watchman knee = Watchman Nee
+witness leigh = Witness Lee
+brother leigh = Brother Lee

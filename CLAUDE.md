@@ -1,0 +1,136 @@
+# Cue: project notes for Claude Code
+
+## What this is
+A live helper for church interpreters at a church in the Lord's recovery (Recovery Version Bible,
+ministry of Watchman Nee and Witness Lee). Hall mics carry an English speaker. Today 2 interpreters
+per language listen on headphones and interpret into a mic for congregants wearing headsets. Goal:
+cut to ONE interpreter per language by showing a running machine translation they can read aloud
+and correct on the fly. This is an interpreter teleprompter, not an automatic interpreter: a human
+always speaks the output.
+
+## Decisions already made (don't re-litigate without asking)
+- Source language is English, almost always. No language detection needed.
+- Targets: Mandarin Chinese first (zh). Spanish (es) is wired in but has no testers yet; low priority.
+- Chinese interpreters are sometimes mainland, sometimes Taiwanese (Taiwan Mandarin, NOT Hokkien).
+  Per-interpreter toggle 繁體 / 简体 on their own screen. Translator writes Taiwan Traditional;
+  Simplified is derived with OpenCC tw2sp plus glossary overrides.
+- Output is for interpreters only. No congregation captions.
+- Runs locally on one computer in the interpreters' room, with its own microphone input. Mac now,
+  Windows later. Multi-device use (interpreter tablets over Wi-Fi) is not a goal for now; the
+  server supports it but don't build for it. Smaller machines are out of scope for now.
+- Everything runs locally: ASR AND translation. No cloud API keys: don't use or test the anthropic
+  backend (kept in the code as an optional extra only).
+- Translation model: `gemma4:e4b` via Ollama, `openai_prompt = "chat"`,
+  `openai_extra = { reasoning_effort = "none" }`. Chosen 2026-12-16 on the sample sermon: E4B
+  matched Gemma 4 26B-A4B on quality and was faster (~0.3 s to first characters, ~0.86 s per
+  phrase vs 0.55 / 1.2 s) in 6.6 GB instead of 18 GB. Tencent Hy-MT2 7B (8-bit and 4-bit) led the
+  published benchmarks but was tested and rejected: it cannot take Cue's standing instructions
+  (spoken chapter/verse, Taiwan vocabulary) and made more errors; its models were deleted, the
+  `openai_prompt = "hymt"` adapter stays. `gemma4:26b` remains installed as the larger alternative.
+- Speed matters a lot: keep it as close to real time as possible. Nothing may slow the hot path.
+- Context system: a good shipped base set of Recovery terminology, editable and extendable by users
+  over time (user edits stored separately and override base by id). The base set will be reviewed
+  and tuned later with native-speaking testers; entries marked `review: true` are unverified.
+- Meetings have no single scripture reading (many people share), so don't build features around one.
+- Recovery Version verse text is copyrighted (Living Stream Ministry) and NOT bundled, scraped or
+  stored, not even "for testing". The maintainer is asking the church elders about permission; if granted,
+  verse JSON goes in packs/user/scripture/ (format in its README). Until then, every reference
+  links to the publisher's own site (網上聖經恢復本):
+  `https://www.recoveryversion.com.tw/verse/{book 1-66}/{chapter}?verse={n}` (`Ref.url`; book
+  numbering verified in a browser). The site allows framing; the 經文 sidebar shows it in an iframe.
+- The long-term UI is a native, very fast desktop app (not a browser page), cross-platform (Mac
+  and Windows): Tauri + Rust or similar, so speed is never limited by a browser. Operator settings:
+  input choice, input gain, noise gate, room calibration.
+
+## Architecture
+```
+mic -> cue/asr/sources.py   Nemotron Speech Streaming en 0.6B (ONNX int8, 560 ms chunks) via sherpa-onnx, CPU
+    -> cue/segmenter.py     growing hypothesis -> committed fragments; profiles fast/balanced/accurate
+    -> cue/pipeline.py      ASR fixes, glossary hits, scripture detection + sidebar preload hints,
+                               parallel streaming translation, Hub fan-out
+    -> cue/translate/       prompts.py (cacheable system prompt + small per-fragment message; also the
+                               Hy-MT2 template), backends.py (openai-compatible/Ollama | mock | anthropic)
+    -> cue/server.py        FastAPI; /ws feed, / interpreter screen, /context editor, /api/*;
+                               warms the model up and keeps it loaded in Ollama
+cue/context/store.py        layered glossary (base + import + user + session), ASR corrections, hans overrides
+cue/context/scripture.py    reference detection in any order (scan_refs), follow-ups against the open
+                               passage, preload_chapters, Ref.url / neighbours; books.py has names + chapter counts
+cue/web/interpreter.html    interpreter screen: feed, 繁/简, 經文 sidebar with a pool of preloaded frames
+cue/web/context.html        glossary, per-meeting context, ASR corrections, live controls
+packs/base/                 shipped context; packs/user/ is local edits (gitignored)
+```
+
+Service context ("This service" on /context): title/speaker/notes go into the per-phrase user
+message (`<session_context>`), never the system prompt, so the system prompt stays cacheable.
+Quick terms become session glossary entries, used only when their English is heard.
+
+## Status (2026-12-16)
+Verified on the development Mac (Apple Silicon M2 Max, 32 GB): all tests pass; Nemotron RTF
+0.13-0.14 on 2 threads, worst chunk ~80 ms; local translation with Gemma 4 E4B; live microphone
+(built-in mic); interpreter screen with streaming translation; scripture detection, links and the
+preloading 經文 sidebar, checked in a browser against the live server and the sample sermon.
+
+NOT yet verified:
+1. Real meeting audio (hall mics / sound desk feed, real speakers, accents). Expect to grow
+   packs/base/asr_fixes.txt (synthetic test misheard "Brother Lee" as "Brotherly", "Watchman Nee"
+   as "Watchmen needs").
+2. Translation quality judged by native-speaking interpreters (so far only Claude's reading of an
+   8-phrase sample). Known weak spot: Recovery wording like 生命之靈的律 and 追測不盡的豐富 needs
+   glossary entries.
+3. Interpreter screens on other devices over Wi-Fi (`host = "0.0.0.0"`).
+4. Windows.
+
+## Roadmap (ideas partly borrowed from Handy, handy.computer)
+Order is a suggestion; check with the maintainer before starting the next item.
+In progress: UX work (items 5, 6, 7 below) while real-meeting recordings are pending.
+1. Glossary editing for interpreters: "edit this term" from the interpreter screen, edits tagged
+   for review. (Separate operator/interpreter roles only matter once screens are on other devices.)
+2. Silence filtering (VAD, e.g. Silero) so pauses and hall noise never reach the translator; it also
+   drives a recording light (status pill: mic live + audio level) on the screens.
+3. Transcript history per meeting, with low-confidence items flagged for review (ASR: per-token
+   log-probs `ys_probs` are already returned by sherpa-onnx, free; translation: logprobs from the
+   local server). Logging async, off the hot path.
+4. Switchable speech models and translation models from settings.
+5. Sound cues (operator only) when the mic starts/stops.
+6. Native desktop app for the operator: input selection, gain, noise gate, room calibration
+   (measure hall noise and speaker level, set gain and VAD thresholds). Replaces "packaging".
+7. Restyle the screens after Handy's look (needs a proper look at its design first).
+8. If the elders grant permission: load Recovery Version text locally, show verses inline.
+Not wanted: Handy's pre-display transcription hook.
+
+## Traps found on this machine (don't relearn these)
+- Homebrew's default `python3` is 3.14, too new for some deps: the venv uses `python3.12`.
+- Gemma 4 thinks by default and then returns NOTHING within max_tokens; `reasoning_effort: "none"`
+  in `openai_extra` turns it off (`think: false` does not, on Ollama's OpenAI endpoint).
+- First load of a model can exceed the 12 s request timeout: warmup uses `load_timeout_s` (180 s).
+- Ollama unloads idle models after 5 min and every request resets that timer: the server pings
+  `/api/generate` with `keep_alive` every 4 min (`keep_loaded`).
+- The system default input changes when AirPods/iPhone connect: `audio_device` is pinned by name.
+- Scripture follow-ups: a reference split across fragments must only be read once. `scan_refs`
+  takes `new_from` so older text only completes references ending in the newest fragment
+  (regression: "Romans chapter | eight verse two" was later re-read as "Ephesians 3:2").
+- Hy-MT2 prompt: always-on glossary terms must also be listed in the form the speaker used
+  (regression: "God's economy" came out as 神の經綸).
+
+## Commands
+```
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m cue.tools get-model
+ollama pull gemma4:e4b
+python -m cue.server --asr replay --translator mock   # no mic, no model
+python -m cue.server --asr replay                     # real translation of samples/sermon_en.txt
+python -m cue.server                                  # live mic per config.toml
+python -m cue.tools devices | bench-asr X.wav | transcribe X.wav --translate
+python -m cue.tools bench-translate [--model M] [--prompt chat|hymt] [--extra JSON]
+python -m pytest
+```
+
+## Conventions
+- Public repository: never commit local settings, models, recordings, transcripts, glossary edits
+  from /context or verse text. `.gitignore` covers them and `tests/test_repo_hygiene.py` enforces it.
+- Personal, machine-specific notes go in `CLAUDE.local.md` (gitignored), not here.
+- Keep it dependency-light and cross-platform (Mac + Windows). No GPU-only paths as the default.
+- Don't use em-dashes in user-facing docs or UI text.
+- Never block the event loop: ASR runs on a worker thread; screens that stall must not slow the pipeline.
+- Test first for behaviour changes; fix bugs with a regression test.

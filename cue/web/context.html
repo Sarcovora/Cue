@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context · Cue</title>
+<style>
+  :root { --bg:#f7f5f0; --panel:#fff; --fg:#1d1d1b; --dim:#6b6b66; --line:#ddd8cc; --accent:#a76b00; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif; }
+  main { max-width: 1150px; margin: 0 auto; padding: 18px; }
+  h1 { font-size: 22px; margin: 4px 0 14px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  label { display:block; font-size:13px; color:var(--dim); margin:8px 0 3px; }
+  input[type=text], textarea, select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font:inherit; background:#fffdf8; }
+  textarea { min-height: 70px; resize: vertical; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .grid3 { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 12px; }
+  button { padding:7px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; font:inherit; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.danger { color:var(--bad); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .status { color:var(--dim); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.e:hover { background:#faf6ea; cursor:pointer; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:8px; background:#eee8d8; color:#5b513a; margin-left:4px; white-space:nowrap; }
+  .tag.user { background:#dbeafe; color:#1e3a8a; }
+  .tag.review { background:#fde8c8; color:#7a4300; }
+  .tag.off { background:#f3d0cc; color:var(--bad); }
+  .zh { font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; }
+  .checks label { display:inline-flex; gap:6px; align-items:center; margin-right:16px; color:var(--fg); }
+  #tableWrap { max-height: 520px; overflow:auto; }
+  pre { white-space: pre-wrap; background:#fbf9f3; border:1px solid var(--line); padding:10px; border-radius:6px; max-height:360px; overflow:auto; font-size:12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cue · Context</h1>
+
+  <section>
+    <h2>This service</h2>
+    <div class="grid">
+      <div><label>Message title</label><input id="s_title" type="text"></div>
+      <div><label>Speaker</label><input id="s_speaker" type="text" placeholder="e.g. Brother Chen"></div>
+    </div>
+    <label>Scripture reading</label><input id="s_passage" type="text" placeholder="e.g. Ephesians 3:8-21">
+    <label>Notes for the translator (topic, outline points, names that will come up)</label>
+    <textarea id="s_notes"></textarea>
+    <label>Quick terms for today, one per line: <code>English = 中文</code> (optionally <code>| Español</code>)</label>
+    <textarea id="s_terms" class="zh" placeholder="the church in Austin = 奧斯汀召會"></textarea>
+    <div class="row"><button class="primary" id="saveSession">Save service context</button><span class="status" id="sessionStatus"></span></div>
+  </section>
+
+  <section>
+    <h2>Live controls</h2>
+    <div class="row">
+      <span>Latency profile:</span>
+      <select id="profile" style="width:auto"></select>
+      <button id="srcMic">Start microphone</button>
+      <button id="srcDemo">Play demo text</button>
+      <button id="srcStop">Stop</button>
+      <button id="clearBtn">Clear screens</button>
+      <span class="status" id="liveStatus"></span>
+    </div>
+    <div class="row"><label style="margin:0">Admin token (only if set in config.toml):</label>
+      <input id="token" type="text" style="width:220px"></div>
+  </section>
+
+  <section>
+    <h2>Glossary</h2>
+    <div class="row">
+      <input id="q" type="text" placeholder="Search English or Chinese…" style="flex:1">
+      <select id="cat" style="width:auto"><option value="">All categories</option></select>
+      <label style="margin:0" class="checks"><label><input type="checkbox" id="onlyReview"> needs review</label></label>
+      <button id="newBtn" class="primary">New term</button>
+    </div>
+    <div id="tableWrap" style="margin-top:10px">
+      <table><thead><tr><th>English</th><th>繁體</th><th>简体</th><th>Español</th><th>Note</th></tr></thead>
+      <tbody id="rows"></tbody></table>
+    </div>
+  </section>
+
+  <section id="editor" style="display:none">
+    <h2 id="edTitle">Edit term</h2>
+    <div class="grid">
+      <div><label>English variants (one per line)</label><textarea id="e_en"></textarea></div>
+      <div>
+        <label>Id</label><input id="e_id" type="text">
+        <label>Category</label><input id="e_category" type="text" placeholder="term, church, truth, people, works…">
+      </div>
+    </div>
+    <div class="grid3">
+      <div><label>繁體 (Taiwan)</label><input id="e_zh_hant" type="text" class="zh"></div>
+      <div><label>简体 (blank = automatic: <span id="autoHans" class="zh"></span>)</label><input id="e_zh_hans" type="text" class="zh"></div>
+      <div><label>Español</label><input id="e_es" type="text"></div>
+    </div>
+    <label>Note to the translator</label><input id="e_note" type="text">
+    <div class="row checks">
+      <label><input type="checkbox" id="e_always"> Always include</label>
+      <label><input type="checkbox" id="e_case_sensitive"> Case-sensitive match</label>
+      <label><input type="checkbox" id="e_review"> Needs review</label>
+    </div>
+    <div class="row">
+      <button class="primary" id="saveEntry">Save</button>
+      <button class="danger" id="delEntry">Delete / disable</button>
+      <button id="cancelEntry">Cancel</button>
+      <span class="status" id="entryStatus"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Speech recognition corrections</h2>
+    <label>Words the recognizer keeps getting wrong, one per line: <code>what it writes = what was said</code>
+      (applied before translation; whole words, case ignored)</label>
+    <textarea id="fixes" placeholder="watchmen nee = Watchman Nee"></textarea>
+    <div class="row"><button class="primary" id="saveFixes">Save corrections</button><span class="status" id="fixStatus"></span></div>
+  </section>
+
+  <section>
+    <h2>Translator instructions preview</h2>
+    <div class="row"><button id="showPrompt">Show standing prompt (Chinese)</button></div>
+    <pre id="prompt" style="display:none"></pre>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let entries = [], editing = null;
+
+function token() { try { return localStorage.getItem("cue.token") || ""; } catch { return ""; } }
+$("token").value = token();
+$("token").onchange = () => { try { localStorage.setItem("cue.token", $("token").value.trim()); } catch {} };
+
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Admin-Token": token() },
+                               body: body === undefined ? undefined : JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+function flash(el, msg, bad) { el.textContent = msg; el.style.color = bad ? "var(--bad)" : ""; setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4000); }
+
+// ---------- session ----------
+const SF = ["title", "speaker", "passage", "notes", "terms"];
+async function loadSession() { const s = await api("GET", "/api/context/session"); SF.forEach(k => $("s_" + k).value = s[k] || ""); }
+$("saveSession").onclick = async () => {
+  const body = {}; SF.forEach(k => body[k] = $("s_" + k).value);
+  try { await api("PUT", "/api/context/session", body); flash($("sessionStatus"), "Saved. Applies from the next sentence."); }
+  catch (e) { flash($("sessionStatus"), e.message, true); }
+};
+
+// ---------- live ----------
+async function loadState() {
+  const s = await api("GET", "/api/state");
+  const sel = $("profile");
+  if (!sel.options.length) s.profiles.forEach(p => sel.add(new Option(p, p)));
+  sel.value = s.profile;
+  const m = s.metrics || {};
+  $("liveStatus").textContent = `source: ${s.source} · translator: ${s.translator}` +
+    (m.first_p50_ms != null ? ` · first words ≈${m.first_p50_ms} ms (p90 ${m.first_p90_ms})` : "") +
+    (s.asr_rtf ? ` · ASR load ${Math.round(s.asr_rtf * 100)}%` : "");
+}
+$("profile").onchange = async () => { try { await api("POST", "/api/profile", { profile: $("profile").value }); } catch (e) { alert(e.message); } loadState(); };
+for (const [id, kind] of [["srcMic", "sherpa"], ["srcDemo", "demo"], ["srcStop", "stop"]])
+  $(id).onclick = async () => { try { await api("POST", "/api/source/" + kind); } catch (e) { alert(e.message); } loadState(); };
+$("clearBtn").onclick = async () => { try { await api("POST", "/api/clear"); } catch (e) { alert(e.message); } };
+setInterval(loadState, 4000);
+
+// ---------- glossary ----------
+async function loadEntries() {
+  entries = (await api("GET", "/api/context/glossary")).entries;
+  const cats = [...new Set(entries.map(e => e.category))].sort();
+  const sel = $("cat"), cur = sel.value;
+  sel.length = 1; cats.forEach(c => sel.add(new Option(c, c))); sel.value = cur;
+  renderRows();
+}
+function tag(text, cls) { const s = document.createElement("span"); s.className = "tag " + (cls || ""); s.textContent = text; return s; }
+function renderRows() {
+  const q = $("q").value.trim().toLowerCase(), cat = $("cat").value, rev = $("onlyReview").checked;
+  const tb = $("rows"); tb.textContent = "";
+  for (const e of entries) {
+    if (cat && e.category !== cat) continue;
+    if (rev && !e.review) continue;
+    const hay = [e.id, ...e.en, e.zh_hant, e.zh_hans_auto, e.es, e.note].join(" ").toLowerCase();
+    if (q && !hay.includes(q)) continue;
+    const tr = document.createElement("tr"); tr.className = "e";
+    const td = (txt, cls) => { const c = document.createElement("td"); c.textContent = txt; if (cls) c.className = cls; tr.appendChild(c); return c; };
+    const c0 = td(e.en.join(" · "));
+    c0.appendChild(tag(e.category));
+    if (e.layer === "user" || e.layer === "import") c0.appendChild(tag(e.overrides_base ? "edited" : e.layer, "user"));
+    if (e.review) c0.appendChild(tag("review", "review"));
+    if (e.disabled) c0.appendChild(tag("disabled", "off"));
+    td(e.zh_hant, "zh"); td(e.zh_hans || e.zh_hans_auto, "zh"); td(e.es); td(e.note);
+    tr.onclick = () => openEditor(e);
+    tb.appendChild(tr);
+  }
+}
+["q", "cat", "onlyReview"].forEach(id => $(id).addEventListener("input", renderRows));
+
+const EF = ["id", "category", "zh_hant", "zh_hans", "es", "note"];
+const EB = ["always", "case_sensitive", "review"];
+function openEditor(e) {
+  editing = e;
+  $("editor").style.display = "";
+  $("edTitle").textContent = e ? "Edit term" : "New term";
+  $("e_en").value = e ? e.en.join("\n") : "";
+  EF.forEach(k => $("e_" + k).value = e ? (e[k] || "") : (k === "category" ? "term" : ""));
+  EB.forEach(k => $("e_" + k).checked = e ? !!e[k] : false);
+  $("e_id").readOnly = !!e;
+  $("autoHans").textContent = e ? e.zh_hans_auto : "";
+  $("delEntry").style.display = e ? "" : "none";
+  $("delEntry").textContent = e && e.layer === "user" && e.overrides_base ? "Revert to base" :
+                              e && (e.layer === "base" || e.layer === "bible" || e.layer === "import") ? "Disable" : "Delete";
+  $("editor").scrollIntoView({ behavior: "smooth" });
+}
+$("newBtn").onclick = () => openEditor(null);
+$("cancelEntry").onclick = () => { $("editor").style.display = "none"; };
+$("saveEntry").onclick = async () => {
+  const body = { en: $("e_en").value.split("\n").map(s => s.trim()).filter(Boolean) };
+  EF.forEach(k => body[k] = $("e_" + k).value.trim());
+  EB.forEach(k => body[k] = $("e_" + k).checked);
+  if (!body.id) delete body.id;
+  try { await api("POST", "/api/context/glossary", body); flash($("entryStatus"), "Saved"); await loadEntries(); $("editor").style.display = "none"; }
+  catch (e) { flash($("entryStatus"), e.message, true); }
+};
+$("delEntry").onclick = async () => {
+  if (!editing || !confirm(`${$("delEntry").textContent}: ${editing.en[0]}?`)) return;
+  try { const r = await api("DELETE", "/api/context/glossary/" + encodeURIComponent(editing.id)); flash($("entryStatus"), r.result); await loadEntries(); $("editor").style.display = "none"; }
+  catch (e) { flash($("entryStatus"), e.message, true); }
+};
+
+$("showPrompt").onclick = async () => {
+  const p = await api("GET", "/api/context/prompt?target=zh");
+  $("prompt").textContent = p.prompt; $("prompt").style.display = "";
+};
+
+async function loadFixes() { $("fixes").value = (await api("GET", "/api/context/asr_fixes")).text; }
+$("saveFixes").onclick = async () => {
+  try { const r = await api("PUT", "/api/context/asr_fixes", { text: $("fixes").value }); flash($("fixStatus"), `Saved (${r.rules} rules active)`); }
+  catch (e) { flash($("fixStatus"), e.message, true); }
+};
+
+loadSession(); loadState(); loadEntries(); loadFixes();
+</script>
+</body>
+</html>

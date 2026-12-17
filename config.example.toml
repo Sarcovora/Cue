@@ -1,0 +1,30 @@
+# Copy to config.toml and edit. Anything left out uses the defaults in cue/config.py.
+
+# --- server ---
+host = "127.0.0.1"        # "0.0.0.0" lets interpreter tablets/laptops on the church Wi-Fi connect
+port = 8765
+admin_token = ""          # set this if host is "0.0.0.0", so only you can edit the context
+
+# --- speech recognition ---
+asr = "sherpa"            # sherpa = live microphone | wav = play a recording | replay = demo text | none
+asr_model_dir = "models/sherpa-onnx-nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25"
+asr_threads = 2
+audio_device = ""         # part of the input device name (see: python -m cue.tools devices)
+asr_wav = ""              # for asr = "wav"
+endpoint_ms = 1200
+
+# --- translation ---
+translator = "openai"     # openai = local model via Ollama (or any OpenAI-compatible server) | mock
+targets = ["zh"]          # add "es" when Spanish testers are ready
+profile = "balanced"      # fast | balanced | accurate
+
+# Local translation model (runs on this computer; no internet or API key needed)
+openai_base_url = "http://localhost:11434/v1"
+openai_model = "gemma4:e4b"                    # larger alternative: "gemma4:26b"
+openai_extra = { reasoning_effort = "none" }   # Gemma 4 thinks by default; off = fast, direct answers
+openai_prompt = "chat"    # chat = Cue's own instructions (general models: Gemma, Qwen)
+#                         # hymt = Tencent Hy-MT2 template (translation-only models)
+
+# Optional cloud translator (pip install -e ".[anthropic]", needs ANTHROPIC_API_KEY)
+# translator = "anthropic"
+# anthropic_model = "claude-haiku-5-5"

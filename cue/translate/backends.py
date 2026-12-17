@@ -1,0 +1,193 @@
+"""Streaming translation backends. Each yields text deltas as they are generated."""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from typing import AsyncIterator, Protocol
+
+from ..config import Config
+from ..context.store import ContextStore
+from .prompts import TranslateRequest, hymt_message, standing_prompt, user_message
+
+
+class Translator(Protocol):
+    name: str
+
+    def stream(self, req: TranslateRequest) -> AsyncIterator[str]: ...
+    async def warmup(self) -> None: ...
+
+
+class _CachedSystem:
+    """Rebuilds the standing prompt only when the context store changes."""
+
+    def __init__(self, ctx: ContextStore):
+        self.ctx = ctx
+        self._cache: dict[str, tuple[int, str]] = {}
+
+    def get(self, target: str) -> str:
+        v = self._cache.get(target)
+        if v and v[0] == self.ctx.version:
+            return v[1]
+        text = standing_prompt(target, self.ctx)
+        self._cache[target] = (self.ctx.version, text)
+        return text
+
+
+class AnthropicTranslator:
+    """Claude via the Anthropic API. The standing prompt is marked for prompt caching, so only the
+    short per-fragment message is processed fresh on each call. Needs ANTHROPIC_API_KEY."""
+
+    name = "anthropic"
+
+    def __init__(self, cfg: Config, ctx: ContextStore):
+        try:
+            from anthropic import AsyncAnthropic
+        except ImportError as e:   # optional extra since translation went local
+            raise RuntimeError('translator "anthropic" needs: pip install -e ".[anthropic]"') from e
+
+        self.cfg = cfg
+        self.system = _CachedSystem(ctx)
+        self.client = AsyncAnthropic(max_retries=1, timeout=cfg.request_timeout_s)
+
+    def _system(self, target: str) -> list[dict]:
+        return [{"type": "text", "text": self.system.get(target),
+                 "cache_control": {"type": "ephemeral"}}]
+
+    async def stream(self, req: TranslateRequest) -> AsyncIterator[str]:
+        async with self.client.messages.stream(
+            model=self.cfg.anthropic_model,
+            max_tokens=self.cfg.max_output_tokens,
+            system=self._system(req.target),
+            messages=[{"role": "user", "content": user_message(req)}],
+        ) as s:
+            async for text in s.text_stream:
+                yield text
+
+    async def warmup(self) -> None:
+        """Opens the HTTPS connection and writes the standing prompt into the cache."""
+        for t in self.cfg.targets:
+            await self.client.messages.create(
+                model=self.cfg.anthropic_model, max_tokens=1, system=self._system(t),
+                messages=[{"role": "user", "content": "<new_text>\nAmen.\n</new_text>"}],
+            )
+
+
+class OpenAICompatTranslator:
+    """Any OpenAI-compatible /chat/completions server: Ollama, LM Studio, llama.cpp server,
+    mlx-lm server, vLLM, or a hosted API. Use an instruct (non-thinking) model."""
+
+    name = "openai"
+
+    def __init__(self, cfg: Config, ctx: ContextStore):
+        import httpx
+
+        self.cfg = cfg
+        self.ctx = ctx
+        self.system = _CachedSystem(ctx)
+        self.client = httpx.AsyncClient(
+            base_url=cfg.openai_base_url.rstrip("/"),
+            headers={"Authorization": f"Bearer {cfg.openai_api_key}"},
+            timeout=cfg.request_timeout_s,
+        )
+
+    def _messages(self, req: TranslateRequest) -> list[dict]:
+        if self.cfg.openai_prompt == "hymt":
+            # translation-only models (Hy-MT2): no system prompt, their own template
+            return [{"role": "user", "content": hymt_message(req, self.ctx)}]
+        return [
+            {"role": "system", "content": self.system.get(req.target)},
+            {"role": "user", "content": user_message(req)},
+        ]
+
+    def _payload(self, req: TranslateRequest, stream: bool = True, max_tokens: int | None = None):
+        return {
+            "model": self.cfg.openai_model,
+            "messages": self._messages(req),
+            "stream": stream,
+            "temperature": 0,
+            "max_tokens": max_tokens or self.cfg.max_output_tokens,
+            **self.cfg.openai_extra,
+        }
+
+    async def stream(self, req: TranslateRequest) -> AsyncIterator[str]:
+        async with self.client.stream("POST", "/chat/completions", json=self._payload(req)) as r:
+            r.raise_for_status()
+            async for line in r.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    delta = json.loads(data)["choices"][0]["delta"].get("content") or ""
+                except (KeyError, IndexError, json.JSONDecodeError):
+                    continue
+                if delta:
+                    yield delta
+
+    async def warmup(self) -> None:
+        """Loads the model into memory before the service starts (slow the first time, so it gets
+        the longer load timeout), and primes the server's cache with the standing prompt."""
+        for t in self.cfg.targets:
+            req = TranslateRequest(target=t, new_text="Amen.")
+            r = await self.client.post("/chat/completions", json=self._payload(req, False, 4),
+                                       timeout=self.cfg.load_timeout_s)
+            r.raise_for_status()
+
+    async def ping_keep_loaded(self) -> bool:
+        """Ollama unloads a model after 5 idle minutes, and every request resets that timer, so a
+        pause in the service (singing, prayer) would mean a ~20 s reload on the next phrase. A
+        load-only request to Ollama's native API keeps it in memory. Returns False on servers
+        that are not Ollama."""
+        root = self.cfg.openai_base_url.rstrip("/").removesuffix("/v1")
+        try:
+            r = await self.client.post(f"{root}/api/generate", timeout=self.cfg.load_timeout_s,
+                                       json={"model": self.cfg.openai_model,
+                                             "keep_alive": self.cfg.keep_loaded})
+            return r.status_code < 400
+        except Exception:
+            return False
+
+    async def keep_loaded(self, every_s: float = 240) -> None:
+        while await self.ping_keep_loaded():
+            await asyncio.sleep(every_s)
+
+
+class MockTranslator:
+    """Offline stand-in for testing the pipeline and UI: swaps glossary terms in place and
+    streams the result with configurable fake latency."""
+
+    name = "mock"
+
+    def __init__(self, cfg: Config | None, ctx: ContextStore, first_ms: int = 300, char_ms: int = 15):
+        self.ctx = ctx
+        self.first_ms, self.char_ms = first_ms, char_ms
+
+    async def stream(self, req: TranslateRequest) -> AsyncIterator[str]:
+        text = req.new_text
+        for e in sorted(req.hits, key=lambda e: -max(len(v) for v in e.en)):
+            val = e.zh_hant if req.target == "zh" else e.es
+            if not val:
+                continue
+            for v in sorted(e.en, key=len, reverse=True):
+                flags = 0 if e.case_sensitive else re.IGNORECASE
+                text = re.sub(rf"(?<!\w){re.escape(v)}(?!\w)", val, text, flags=flags)
+        await asyncio.sleep(self.first_ms / 1000)
+        for i in range(0, len(text), 3):
+            yield text[i:i + 3]
+            await asyncio.sleep(self.char_ms / 1000)
+
+    async def warmup(self) -> None:
+        return None
+
+
+def make_translator(cfg: Config, ctx: ContextStore) -> Translator:
+    kind = cfg.translator.lower()
+    if kind == "anthropic":
+        return AnthropicTranslator(cfg, ctx)
+    if kind in ("openai", "openai_compat", "local", "ollama"):
+        return OpenAICompatTranslator(cfg, ctx)
+    if kind == "mock":
+        return MockTranslator(cfg, ctx)
+    raise ValueError(f"unknown translator: {cfg.translator}")

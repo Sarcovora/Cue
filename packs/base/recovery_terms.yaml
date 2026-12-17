@@ -1,0 +1,494 @@
+# Starter glossary for churches in the Lord's recovery.
+#
+# Fields: id, en (list of English variants), zh_hant (Taiwan, Traditional), zh_hans (optional:
+# only if Simplified differs from automatic conversion), es, note, category,
+# always (put in the standing prompt), case_sensitive, review (needs confirmation by a
+# native-speaking saint before relying on it).
+#
+# This is a first pass to be reviewed with the interpreters. Edit freely, or override
+# individual entries from the /context page (overrides are stored in packs/user/glossary.yaml).
+
+# ---------------- the church ----------------
+- id: church
+  en: [the church, church, churches]
+  zh_hant: 召會
+  es: la iglesia
+  note: "Always 召會 for the church as God's assembly, never 教會; 教會 only for a denomination or institution (e.g. 天主教會)"
+  category: church
+  always: true
+
+- id: church-in-city
+  en: [the church in]
+  zh_hant: "<城市>召會"
+  es: la iglesia en <ciudad>
+  note: "'the church in Austin' → 奧斯汀召會"
+  category: church
+  always: true
+
+- id: local-church
+  en: [local church, the local churches, local churches]
+  zh_hant: 地方召會
+  es: iglesia local
+  category: church
+
+- id: church-life
+  en: [the church life, church life]
+  zh_hant: 召會生活
+  es: la vida de iglesia
+  category: church
+  always: true
+
+- id: body-of-christ
+  en: [the Body of Christ, Body of Christ, Christ's Body]
+  zh_hant: 基督的身體
+  es: el Cuerpo de Cristo
+  category: church
+  always: true
+
+- id: building-up-of-the-body
+  en: [the building up of the Body of Christ, building up of the Body]
+  zh_hant: 基督身體的建造
+  es: la edificación del Cuerpo de Cristo
+  category: church
+  review: true
+
+- id: meeting-hall
+  en: [meeting hall, church building]
+  zh_hant: 會所
+  note: "the building where the church meets"
+  category: church
+  review: true
+
+- id: ground-of-the-church
+  en: [the ground of the church, the ground of oneness, the genuine ground]
+  zh_hant: 召會的立場
+  category: church
+  review: true
+
+- id: saints
+  en: [the saints, saints, saint]
+  zh_hant: 聖徒
+  es: los santos
+  category: church
+  always: true
+
+- id: brothers-and-sisters
+  en: [brothers and sisters, the brothers and sisters]
+  zh_hant: 弟兄姊妹
+  es: hermanos y hermanas
+  category: church
+
+- id: brother
+  en: [Brother]
+  zh_hant: 弟兄
+  note: "Brother X → X弟兄 (title after the name)"
+  category: church
+  case_sensitive: true
+
+- id: sister
+  en: [Sister]
+  zh_hant: 姊妹
+  note: "Sister X → X姊妹 (title after the name)"
+  category: church
+  case_sensitive: true
+
+- id: elders
+  en: [the elders, elder, elders]
+  zh_hant: 長老
+  es: los ancianos
+  category: church
+
+- id: serving-ones
+  en: [serving ones, the serving ones, serving one]
+  zh_hant: 服事者
+  category: church
+  review: true
+
+- id: full-time-training
+  en: [the full-time training, full-time training, FTTA]
+  zh_hant: 全時間訓練
+  category: church
+  review: true
+
+- id: full-timers
+  en: [full-timers, full-timer]
+  zh_hant: 全時間服事者
+  category: church
+  review: true
+
+# ---------------- God and the Divine Trinity ----------------
+- id: triune-god
+  en: [the Triune God, Triune God]
+  zh_hant: 三一神
+  es: el Dios Triuno
+  category: truth
+  always: true
+
+- id: divine-trinity
+  en: [the Divine Trinity, Divine Trinity]
+  zh_hant: 神聖的三一
+  es: la Trinidad Divina
+  category: truth
+  review: true
+
+- id: processed-consummated
+  en: [the processed and consummated Triune God, processed and consummated]
+  zh_hant: 經過過程並終極完成的三一神
+  category: truth
+  review: true
+
+- id: father-son-spirit
+  en: ["the Father, the Son, and the Spirit", "the Father, the Son, and the Holy Spirit"]
+  zh_hant: 父、子、靈
+  note: "the Spirit is 靈 here, not 聖靈"
+  category: truth
+  review: true
+
+- id: god
+  en: [God]
+  zh_hant: 神
+  es: Dios
+  note: "Use 神, never 上帝"
+  category: truth
+  case_sensitive: true
+  always: true
+
+- id: the-spirit
+  en: [the Spirit]
+  zh_hant: 靈
+  es: el Espíritu
+  note: "Recovery Version usage: 'the Spirit' is 那靈/靈; only add 聖 when the speaker says 'Holy'"
+  category: truth
+  case_sensitive: true
+  always: true
+
+- id: holy-spirit
+  en: [the Holy Spirit, Holy Spirit]
+  zh_hant: 聖靈
+  es: el Espíritu Santo
+  category: truth
+
+- id: life-giving-spirit
+  en: [the life-giving Spirit, life-giving Spirit]
+  zh_hant: 賜生命的靈
+  es: el Espíritu vivificante
+  category: truth
+  always: true
+
+- id: compound-spirit
+  en: [the compound Spirit, compound Spirit]
+  zh_hant: 複合的靈
+  es: el Espíritu compuesto
+  category: truth
+  review: true
+
+- id: all-inclusive-spirit
+  en: [the all-inclusive Spirit, all-inclusive Spirit]
+  zh_hant: 包羅萬有的靈
+  es: el Espíritu todo-inclusivo
+  category: truth
+  review: true
+
+- id: consummated-spirit
+  en: [the consummated Spirit, consummated Spirit]
+  zh_hant: 終極完成的靈
+  category: truth
+  review: true
+
+- id: seven-spirits
+  en: [the seven Spirits, seven Spirits, sevenfold intensified Spirit]
+  zh_hant: 七靈
+  category: truth
+  review: true
+
+- id: all-inclusive-christ
+  en: [the all-inclusive Christ, all-inclusive Christ]
+  zh_hant: 包羅萬有的基督
+  es: el Cristo todo-inclusivo
+  category: truth
+  review: true
+
+- id: lord-jesus
+  en: [the Lord Jesus, Lord Jesus]
+  zh_hant: 主耶穌
+  es: el Señor Jesús
+  category: truth
+
+- id: the-word
+  en: [the Word]
+  zh_hant: 話
+  note: "Recovery Version John 1:1 太初有話 (話, not 道) for Christ as the Word; 'the word of God' is 神的話"
+  category: truth
+  case_sensitive: true
+  review: true
+
+# ---------------- God's economy and life ----------------
+- id: economy-of-god
+  en: [the economy of God, economy of God, God's economy, the divine economy, divine economy, God's eternal economy]
+  zh_hant: 神的經綸
+  es: la economía de Dios
+  note: "經綸, never 經濟"
+  category: truth
+  always: true
+
+- id: nt-economy
+  en: [God's New Testament economy, New Testament economy]
+  zh_hant: 神新約的經綸
+  es: la economía neotestamentaria de Dios
+  category: truth
+  review: true
+
+- id: divine-dispensing
+  en: [the divine dispensing, divine dispensing, dispensing]
+  zh_hant: 神聖的分賜
+  es: la impartición divina
+  note: "dispensing → 分賜"
+  category: truth
+  always: true
+  review: true
+
+- id: divine-life
+  en: [the divine life, divine life]
+  zh_hant: 神聖的生命
+  es: la vida divina
+  category: truth
+
+- id: eternal-life
+  en: [eternal life]
+  zh_hant: 永遠的生命
+  es: la vida eterna
+  category: truth
+  review: true
+
+- id: mingling
+  en: [mingling, mingled, the mingling of God with man]
+  zh_hant: 調和
+  es: mezcla
+  note: "God mingled with man → 神與人調和"
+  category: truth
+  always: true
+  review: true
+
+- id: mingled-spirit
+  en: [the mingled spirit, mingled spirit]
+  zh_hant: 調和的靈
+  es: el espíritu mezclado
+  category: truth
+  review: true
+
+- id: human-spirit
+  en: [the human spirit, our spirit, human spirit]
+  zh_hant: 人的靈
+  es: el espíritu humano
+  note: "our spirit → 我們的靈"
+  category: truth
+  review: true
+
+- id: god-man
+  en: [God-man, God-men, the God-man]
+  zh_hant: 神人
+  es: Dios-hombre
+  category: truth
+
+- id: organic
+  en: [organic]
+  zh_hant: 有機的
+  es: orgánico
+  note: "organic salvation → 有機的救恩"
+  category: truth
+  review: true
+
+- id: lords-recovery
+  en: [the Lord's recovery, Lord's recovery, the recovery]
+  zh_hant: 主的恢復
+  es: el recobro del Señor
+  category: truth
+  always: true
+
+- id: regeneration
+  en: [regeneration, regenerated, regenerate]
+  zh_hant: 重生
+  es: regeneración
+  category: truth
+
+- id: sanctification
+  en: [sanctification, sanctified, sanctify]
+  zh_hant: 聖別
+  es: santificación
+  note: "Recovery usage 聖別 (not 成聖)"
+  category: truth
+  review: true
+
+- id: transformation
+  en: [transformation, transformed, transform]
+  zh_hant: 變化
+  es: transformación
+  category: truth
+
+- id: conformation
+  en: [conformation, conformed to the image]
+  zh_hant: 模成
+  es: conformación
+  category: truth
+  review: true
+
+- id: glorification
+  en: [glorification, glorified]
+  zh_hant: 榮化
+  es: glorificación
+  note: "as a stage of God's complete salvation"
+  category: truth
+  review: true
+
+- id: kingdom-of-the-heavens
+  en: [the kingdom of the heavens, kingdom of the heavens]
+  zh_hant: 諸天的國
+  es: el reino de los cielos
+  category: truth
+  review: true
+
+- id: new-jerusalem
+  en: [the New Jerusalem, New Jerusalem]
+  zh_hant: 新耶路撒冷
+  es: la Nueva Jerusalén
+  category: truth
+
+- id: tree-of-life
+  en: [the tree of life, tree of life]
+  zh_hant: 生命樹
+  es: el árbol de la vida
+  category: truth
+
+- id: overcomers
+  en: [the overcomers, overcomers, overcomer]
+  zh_hant: 得勝者
+  es: los vencedores
+  category: truth
+
+- id: heavenly-vision
+  en: [the heavenly vision, heavenly vision]
+  zh_hant: 屬天的異象
+  es: la visión celestial
+  category: truth
+  review: true
+
+- id: vision
+  en: [vision]
+  zh_hant: 異象
+  es: visión
+  category: truth
+
+- id: the-ministry
+  en: [the ministry, the ministry of the age]
+  zh_hant: 職事
+  es: el ministerio
+  note: "the ministry of the age → 時代的職事"
+  category: truth
+  review: true
+
+- id: good-land
+  en: [the good land, good land]
+  zh_hant: 美地
+  es: la buena tierra
+  category: truth
+
+- id: enjoy-christ
+  en: [enjoy Christ, the enjoyment of Christ, enjoying Christ]
+  zh_hant: 享受基督
+  es: disfrutar a Cristo
+  note: "the enjoyment of Christ → 對基督的享受"
+  category: practice
+
+# ---------------- practices and meetings ----------------
+- id: pray-read
+  en: [pray-read, pray-reading, pray read, pray reading]
+  zh_hant: 禱讀
+  es: orar-leer
+  category: practice
+  always: true
+
+- id: prophesy
+  en: [prophesy, prophesying, prophesied, prophesies]
+  zh_hant: 申言
+  es: profetizar
+  note: "speaking for the Lord in the meetings; prophesying meeting → 申言聚會"
+  category: practice
+  always: true
+
+- id: call-on-the-lord
+  en: [call on the name of the Lord, calling on the name of the Lord, call on the Lord, calling on the Lord]
+  zh_hant: 呼求主名
+  es: invocar el nombre del Señor
+  note: "call on the Lord → 呼求主"
+  category: practice
+  review: true
+
+- id: lords-table
+  en: [the Lord's table, Lord's table]
+  zh_hant: 主的桌子
+  es: la mesa del Señor
+  category: practice
+  review: true
+
+- id: table-meeting
+  en: [the Lord's table meeting, table meeting]
+  zh_hant: 主的桌子聚會
+  es: la reunión de la mesa del Señor
+  category: practice
+  review: true
+
+- id: lords-day
+  en: [the Lord's Day, Lord's Day]
+  zh_hant: 主日
+  es: el día del Señor
+  category: practice
+
+- id: morning-revival
+  en: [morning revival, the morning revival]
+  zh_hant: 晨興
+  es: avivamiento matutino
+  category: practice
+
+- id: holy-word-for-morning-revival
+  en: [Holy Word for Morning Revival, the HWMR, HWMR]
+  zh_hant: 晨興聖言
+  es: Palabra santa para el avivamiento matutino
+  category: publication
+
+- id: hymns
+  en: [hymn, hymns, the hymnal, Hymns]
+  zh_hant: 詩歌
+  es: himno
+  note: "Hymn 501 → 詩歌五百零一首 (Chinese hymn numbers may differ; do not convert numbers)"
+  category: practice
+  review: true
+
+- id: gospel
+  en: [the gospel, gospel]
+  zh_hant: 福音
+  es: el evangelio
+  category: practice
+
+- id: amen
+  en: [Amen]
+  zh_hant: 阿們
+  es: Amén
+  category: exclamation
+
+- id: hallelujah
+  en: [Hallelujah]
+  zh_hant: 哈利路亞
+  es: Aleluya
+  category: exclamation
+
+- id: praise-the-lord
+  en: [Praise the Lord]
+  zh_hant: 讚美主
+  es: Alabado sea el Señor
+  category: exclamation
+
+- id: o-lord-jesus
+  en: [O Lord Jesus, Oh Lord Jesus]
+  zh_hant: 哦，主耶穌
+  es: Oh Señor Jesús
+  category: exclamation

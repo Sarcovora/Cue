@@ -1,0 +1,138 @@
+# People, publications and ministry titles. Starter list; confirm Chinese titles against the
+# Chinese editions before relying on the ones marked review.
+
+- id: watchman-nee
+  en: [Watchman Nee]
+  zh_hant: 倪柝聲
+  es: Watchman Nee
+  category: people
+  always: true
+
+- id: brother-nee
+  en: [Brother Nee]
+  zh_hant: 倪弟兄
+  es: el hermano Nee
+  category: people
+  always: true
+
+- id: witness-lee
+  en: [Witness Lee]
+  zh_hant: 李常受
+  es: Witness Lee
+  category: people
+  always: true
+
+- id: brother-lee
+  en: [Brother Lee]
+  zh_hant: 李弟兄
+  es: el hermano Lee
+  category: people
+  always: true
+
+- id: recovery-version
+  en: [the Recovery Version, Recovery Version, the Recovery Version of the Bible]
+  zh_hant: 恢復本
+  es: la Versión Recobro
+  note: "Recovery Version of the Bible → 聖經恢復本"
+  category: publication
+  always: true
+
+- id: footnote
+  en: [footnote, footnotes, the footnote, note one, note two]
+  zh_hant: 註解
+  es: nota
+  note: "footnote 2 → 註二 (note number, not verse)"
+  category: publication
+  review: true
+
+- id: outline
+  en: [outline, the outline, outlines]
+  zh_hant: 綱目
+  es: bosquejo
+  note: "message outline / Roman numeral points"
+  category: publication
+  review: true
+
+- id: life-study
+  en: [Life-study, Life-studies, the Life-study, life study]
+  zh_hant: 生命讀經
+  es: Estudio-vida
+  note: "Life-study of Ephesians → 以弗所書生命讀經"
+  category: publication
+  always: true
+
+- id: living-stream-ministry
+  en: [Living Stream Ministry, LSM]
+  zh_hant: 水流職事站
+  es: Living Stream Ministry
+  category: publication
+  review: true
+
+- id: gospel-book-room
+  en: [Taiwan Gospel Book Room, Gospel Book Room]
+  zh_hant: 台灣福音書房
+  category: publication
+  review: true
+
+- id: normal-christian-life
+  en: [The Normal Christian Life, Normal Christian Life]
+  zh_hant: 正常的基督徒生活
+  es: La vida cristiana normal
+  category: works
+
+- id: spiritual-man
+  en: [The Spiritual Man, Spiritual Man]
+  zh_hant: 屬靈人
+  es: El hombre espiritual
+  category: works
+
+- id: sit-walk-stand
+  en: ["Sit, Walk, Stand"]
+  zh_hant: 坐、行、站
+  es: Sentaos, andad, estad firmes
+  category: works
+  review: true
+
+- id: release-of-the-spirit
+  en: [The Release of the Spirit, Release of the Spirit]
+  zh_hant: 靈的釋放
+  es: La liberación del espíritu
+  category: works
+  review: true
+
+- id: knowledge-of-life
+  en: [The Knowledge of Life, Knowledge of Life]
+  zh_hant: 生命的認識
+  es: El conocimiento de la vida
+  category: works
+  review: true
+
+- id: economy-of-god-book
+  en: [The Economy of God]
+  zh_hant: 《神的經綸》
+  es: La economía de Dios
+  note: "book title by Witness Lee (when the speaker refers to the book)"
+  category: works
+  case_sensitive: true
+  review: true
+
+- id: collected-works-nee
+  en: [The Collected Works of Watchman Nee, Collected Works of Watchman Nee]
+  zh_hant: 倪柝聲文集
+  es: Obras completas de Watchman Nee
+  category: works
+  review: true
+
+- id: collected-works-lee
+  en: [The Collected Works of Witness Lee, Collected Works of Witness Lee]
+  zh_hant: 李常受文集
+  es: Obras completas de Witness Lee
+  category: works
+  review: true
+
+- id: crystallization-study
+  en: [crystallization-study, crystallization study]
+  zh_hant: 結晶讀經
+  es: estudio-cristalización
+  category: publication
+  review: true

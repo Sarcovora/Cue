@@ -1,0 +1,38 @@
+name: Glossary or translation correction
+description: A term, name or phrase that Cue translates wrongly or could translate better
+labels: [glossary]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Corrections from interpreters are the most valuable contribution to Cue.
+        Please do not paste verse text from the Recovery Version (it is copyrighted); a reference
+        such as "Romans 8:2" is enough.
+  - type: input
+    id: english
+    attributes:
+      label: English (as the speaker says it)
+      placeholder: the law of the Spirit of life
+    validations:
+      required: true
+  - type: input
+    id: current
+    attributes:
+      label: What Cue shows now (if you saw it)
+      placeholder: 那靈的律 / 賜生命的律
+  - type: input
+    id: hant
+    attributes:
+      label: Correct rendering (繁體)
+      placeholder: 生命之靈的律
+    validations:
+      required: true
+  - type: input
+    id: hans
+    attributes:
+      label: Simplified (简体), only if it differs from automatic conversion
+  - type: textarea
+    id: note
+    attributes:
+      label: Note or source
+      description: Where this rendering is established (for example the Recovery Version footnotes, a ministry book title, common usage in the churches).

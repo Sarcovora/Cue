@@ -1,0 +1,31 @@
+name: Something isn't working
+description: A crash, wrong behaviour, or something too slow to use live
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: python -m cue.server --asr replay, then ...
+  - type: input
+    id: machine
+    attributes:
+      label: Computer and OS
+      placeholder: MacBook Air M3 16 GB, macOS 26 / Windows 11 with RTX 4070
+  - type: input
+    id: model
+    attributes:
+      label: Translation model
+      placeholder: gemma4:e4b
+  - type: textarea
+    id: log
+    attributes:
+      label: Server output
+      description: Paste what the terminal printed. Please remove anything private.
+      render: text

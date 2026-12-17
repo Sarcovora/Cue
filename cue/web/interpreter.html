@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue</title>
+<!-- the scripture sidebar loads pages from the publisher's site: connect early -->
+<link rel="preconnect" href="https://www.recoveryversion.com.tw">
+<link rel="dns-prefetch" href="https://www.recoveryversion.com.tw">
+<style>
+  :root {
+    --bg: #111315; --panel: #1a1d20; --fg: #f2efe8; --dim: #8b9096; --faint: #4a4f55;
+    --accent: #e8b04a; --live: #2a2f35; --ok: #5cc98a; --bad: #e0675f; --size: 34px;
+  }
+  body.light { --bg: #f7f5f0; --panel: #ebe7de; --fg: #1d1d1b; --dim: #6b6b66; --faint: #b9b5ab;
+               --accent: #a76b00; --live: #fffbe9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel);
+    font-size: 14px; flex-wrap: wrap; }
+  header .grow { flex: 1; }
+  button { background: transparent; color: var(--fg); border: 1px solid var(--faint); border-radius: 6px;
+    padding: 6px 10px; font-size: 15px; cursor: pointer; }
+  button.on { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+  #dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); display: inline-block; }
+  #dot.ok { background: var(--ok); }
+  #lag { color: var(--dim); min-width: 70px; }
+  #scripture { display: none; margin: 10px 14px 0; padding: 10px 14px; border-left: 4px solid var(--accent);
+    background: var(--panel); border-radius: 6px; }
+  #scripture .ref { color: var(--accent); font-weight: 700; font-size: calc(var(--size) * 0.75); }
+  #scripture .ref a { color: inherit; text-decoration: none; }
+  #scripture .ref a:hover { text-decoration: underline; }
+  #scripture .verse { font-size: calc(var(--size) * 0.7); margin-top: 4px; line-height: 1.5; }
+  #scripture .x { float: right; border: none; color: var(--dim); }
+  #feed { flex: 1; overflow-y: auto; padding: 8px 14px 30vh; }
+  .line { padding: 6px 10px; border-radius: 8px; margin: 2px 0; transition: opacity .3s; }
+  .line .tx { font-size: var(--size); line-height: 1.45; }
+  .line .src { font-size: 15px; color: var(--dim); margin-top: 2px; font-family: -apple-system, "Segoe UI", sans-serif; }
+  .line.pending .tx { color: var(--faint); }
+  .line.live { background: var(--live); }
+  .line.old { opacity: .45; }
+  .line.err .tx::after { content: " ⚠"; color: var(--bad); }
+  body.nosrc .line .src { display: none; }
+  #partial { position: sticky; bottom: 0; padding: 8px 14px; background: var(--panel); color: var(--dim);
+    font-size: 16px; min-height: 36px; border-top: 1px solid var(--faint); }
+  #partial::before { content: "🎙 "; }
+  .zh-hant { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .zh-hans { font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+  a { color: var(--dim); }
+  /* layout: text column + scripture sidebar */
+  #wrap { flex: 1; display: flex; min-height: 0; }
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #side { display: none; width: 40%; max-width: 620px; min-width: 300px; flex-direction: column;
+    border-left: 1px solid var(--faint); background: var(--panel); }
+  body.side #side { display: flex; }
+  body.side #scripture { display: none !important; }   /* the sidebar shows the reference instead */
+  #side .head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+  #side .cur { flex: 1; color: var(--accent); font-weight: 700; font-size: 18px; }
+  #side .cur a { color: inherit; text-decoration: none; }
+  #refs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 8px; max-height: 30%; overflow-y: auto; }
+  #refs button { padding: 3px 8px; font-size: 14px; }
+  #side .empty { color: var(--dim); padding: 16px 12px; font-size: 15px; line-height: 1.6; }
+  #frames { flex: 1; position: relative; display: none; background: #fff; }
+  #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    visibility: hidden; }
+  #frames iframe.shown { visibility: visible; }
+  @media (max-width: 800px) {   /* phones: slide over the text instead of squeezing it */
+    #side { position: fixed; top: 46px; right: 0; bottom: 0; width: 92%; max-width: none; z-index: 5;
+      box-shadow: -8px 0 24px rgba(0,0,0,.4); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span id="dot" title="connection"></span>
+  <span class="seg" id="langSel"></span>
+  <span class="seg" id="scriptSel">
+    <button data-s="hant">繁體</button><button data-s="hans">简体</button>
+  </span>
+  <span class="seg"><button id="smaller">A−</button><button id="bigger">A+</button></span>
+  <button id="srcBtn" title="show English">EN</button>
+  <button id="themeBtn" title="light/dark">Light</button>
+  <button id="sideBtn" title="scripture sidebar">經文</button>
+  <span class="grow"></span>
+  <span id="lag"></span>
+  <a href="/context" target="_blank">context</a>
+</header>
+<div id="wrap">
+<div id="main">
+<div id="scripture"><button class="x" id="scrX">✕</button><div class="ref"></div><div class="verse"></div></div>
+<div id="feed"></div>
+<div id="partial"></div>
+</div>
+<aside id="side">
+  <div class="head"><span class="cur" id="curRef"></span></div>
+  <div id="refs"></div>
+  <div class="empty" id="sideEmpty">經文會在講員引用時出現。<br>Verses appear here when the speaker cites them.</div>
+  <!-- the publisher's own pages (網上聖經恢復本), loaded from their site; Cue stores no verse
+       text. Several stay loaded in the background so a cited chapter appears instantly. -->
+  <div id="frames"></div>
+</aside>
+</div>
+
+<script>
+"use strict";
+// ---------- settings (per screen, remembered in this browser) ----------
+function load(k, d) { try { const v = localStorage.getItem("ia." + k); return v === null ? d : JSON.parse(v); } catch { return d; } }
+function save(k, v) { try { localStorage.setItem("ia." + k, JSON.stringify(v)); } catch {} }
+const qs = new URLSearchParams(location.search);
+const S = {
+  lang: qs.get("lang") || load("lang", "zh"),
+  script: qs.get("script") || load("script", "hant"),
+  size: load("size", 34), showSrc: load("showSrc", true), theme: load("theme", "dark"),
+  side: load("side", true),
+};
+const SITE = "https://www.recoveryversion.com.tw/";
+let refList = [];           // scripture events cited this service, newest first
+let shownUrl = "";          // the reference the sidebar is showing
+// ---- background page pool. Their page takes ~2.5 s to show verses (measured), so chapters are
+// loaded ahead: when a book + chapter is heard mid-phrase, and the chapters either side of a
+// cited one. One frame per chapter; least recently used frames are dropped past POOL_MAX.
+const POOL_MAX = 5;
+const READY_MS = 900;       // after a frame's load event, their app still fetches the verses
+const pool = new Map();     // chapter url -> {frame, url, ready, used}
+const chapterOf = url => url.split("?")[0];
+const KEEP = 60;
+
+const feed = document.getElementById("feed");
+const partialEl = document.getElementById("partial");
+const segs = new Map();     // id -> {src, out:{target:{text,hans,done,error}}}
+const nodes = new Map();    // id -> element
+let scripture = null, targets = ["zh"];
+
+function applySettings() {
+  document.documentElement.style.setProperty("--size", S.size + "px");
+  document.body.classList.toggle("light", S.theme === "light");
+  document.body.classList.toggle("nosrc", !S.showSrc);
+  document.getElementById("srcBtn").classList.toggle("on", S.showSrc);
+  document.getElementById("themeBtn").textContent = S.theme === "dark" ? "Light" : "Dark";
+  document.body.classList.toggle("side", S.side);
+  document.getElementById("sideBtn").classList.toggle("on", S.side);
+  document.querySelectorAll("#scriptSel button").forEach(b => b.classList.toggle("on", b.dataset.s === S.script));
+  document.getElementById("scriptSel").style.display = S.lang === "zh" ? "" : "none";
+  document.querySelectorAll("#langSel button").forEach(b => b.classList.toggle("on", b.dataset.l === S.lang));
+  document.documentElement.lang = S.lang === "zh" ? (S.script === "hans" ? "zh-Hans" : "zh-Hant") : S.lang;
+  for (const id of nodes.keys()) render(id);
+  renderScripture();
+  renderSide();
+}
+
+function textFor(seg) {
+  const o = seg.out[S.lang];
+  if (!o) return { text: "", done: false, error: null };
+  const t = (S.lang === "zh" && S.script === "hans") ? (o.hans ?? o.text) : o.text;
+  return { text: t || "", done: !!o.done, error: o.error || null };
+}
+
+function ensureNode(id) {
+  let el = nodes.get(id);
+  if (el) return el;
+  el = document.createElement("div");
+  el.className = "line";
+  const tx = document.createElement("div"); tx.className = "tx";
+  const src = document.createElement("div"); src.className = "src";
+  el.append(tx, src);
+  feed.appendChild(el);
+  nodes.set(id, el);
+  while (nodes.size > KEEP) {
+    const [oldId, oldEl] = nodes.entries().next().value;
+    oldEl.remove(); nodes.delete(oldId); segs.delete(oldId);
+  }
+  return el;
+}
+
+function render(id) {
+  const seg = segs.get(id); if (!seg) return;
+  const el = ensureNode(id);
+  const { text, done, error } = textFor(seg);
+  const tx = el.firstChild;
+  tx.textContent = text || "…";
+  tx.className = "tx " + (S.lang === "zh" ? (S.script === "hans" ? "zh-hans" : "zh-hant") : "");
+  el.lastChild.textContent = seg.src;
+  el.classList.toggle("pending", !text);
+  el.classList.toggle("err", !!error);
+}
+
+function markLive() {
+  const ids = [...nodes.keys()];
+  ids.forEach((id, i) => {
+    const el = nodes.get(id);
+    el.classList.toggle("live", i >= ids.length - 2);
+    el.classList.toggle("old", i < ids.length - 8);
+  });
+}
+
+function nearBottom() { return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 200; }
+function scrollDown(force) { if (force || nearBottom()) feed.scrollTop = feed.scrollHeight; }
+
+function renderScripture() {
+  const box = document.getElementById("scripture");
+  if (!scripture) { box.style.display = "none"; return; }
+  const hans = S.lang === "zh" && S.script === "hans";
+  const ref = S.lang === "zh" ? (hans ? scripture.zh.hans : scripture.zh.text) : scripture.ref;
+  const refBox = box.querySelector(".ref");
+  refBox.textContent = "";
+  if (scripture.url && scripture.url.startsWith("https://www.recoveryversion.com.tw/")) {
+    // opens the passage on the publisher's site (網上聖經恢復本); Cue stores no verse text
+    const a = document.createElement("a");
+    a.href = scripture.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.title = hans ? "在网上圣经恢复本打开" : "在網上聖經恢復本打開";
+    a.textContent = ref + " ↗";
+    refBox.appendChild(a);
+  } else {
+    refBox.textContent = ref;
+  }
+  const v = scripture.verse || {};
+  box.querySelector(".verse").textContent =
+    S.lang === "zh" ? (hans ? v.zh_hans : v.zh_hant) || "" : v[S.lang] || "";
+  box.style.display = "block";
+}
+
+function refLabel(ev) {
+  const hans = S.lang === "zh" && S.script === "hans";
+  return S.lang === "zh" ? (hans ? ev.zh.hans : ev.zh.text) : ev.ref;
+}
+
+function addRef(ev) {
+  if (!ev || !ev.url || !ev.url.startsWith(SITE)) return;
+  refList = [ev, ...refList.filter(r => r.ref !== ev.ref)].slice(0, 30);
+  showRef(ev);
+}
+
+function makeFrame(url) {
+  const f = document.createElement("iframe");
+  f.title = "聖經恢復本"; f.referrerPolicy = "no-referrer";
+  f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
+  const slot = { frame: f, url, ready: false, used: Date.now() };
+  f.addEventListener("load", () => setTimeout(() => { slot.ready = true; }, READY_MS));
+  f.src = url;
+  document.getElementById("frames").appendChild(f);
+  return slot;
+}
+
+function trimPool() {
+  const shownCh = chapterOf(shownUrl);
+  const idle = [...pool.entries()].filter(([ch]) => ch !== shownCh)
+    .sort((a, b) => a[1].used - b[1].used);
+  while (pool.size > POOL_MAX && idle.length) {
+    const [ch, slot] = idle.shift(); slot.frame.remove(); pool.delete(ch);
+  }
+}
+
+function preload(url) {
+  if (!S.side || !url || !url.startsWith(SITE)) return;
+  const ch = chapterOf(url);
+  const slot = pool.get(ch);
+  if (slot) { slot.used = Date.now(); return; }
+  pool.set(ch, makeFrame(url));
+  trimPool();
+}
+
+function reveal(slot) {
+  for (const s of pool.values()) s.frame.classList.toggle("shown", s === slot);
+}
+
+function showRef(ev) {
+  shownUrl = ev.url;
+  const ch = chapterOf(ev.url);
+  let slot = pool.get(ch);
+  if (!slot) {                                   // not preloaded: load it now (cold)
+    slot = makeFrame(ev.url); pool.set(ch, slot);
+  } else if (slot.url !== ev.url) {
+    // the chapter is already on screen-ready; show it now, and load the exact verse (which
+    // their page highlights) behind it, swapping in once it has rendered
+    const next = makeFrame(ev.url);
+    next.frame.addEventListener("load", () => setTimeout(() => {
+      if (pool.get(ch) !== slot || chapterOf(shownUrl) !== ch) { next.frame.remove(); return; }
+      pool.set(ch, next); slot.frame.remove();
+      if (shownUrl === ev.url) reveal(next);
+    }, READY_MS));
+  }
+  slot.used = Date.now();
+  reveal(slot);
+  trimPool();
+  renderSide();
+}
+
+function renderSide() {
+  const cur = refList.find(r => r.url === shownUrl);
+  const curEl = document.getElementById("curRef"); curEl.textContent = "";
+  if (cur) {
+    const a = document.createElement("a");
+    a.href = cur.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = refLabel(cur) + " ↗"; a.title = "在新分頁打開 / open in a new tab";
+    curEl.appendChild(a);
+  }
+  const box = document.getElementById("refs"); box.textContent = "";
+  for (const r of refList) {
+    const b = document.createElement("button");
+    b.textContent = refLabel(r); b.classList.toggle("on", r.url === shownUrl);
+    b.onclick = () => showRef(r);
+    box.appendChild(b);
+  }
+  document.getElementById("sideEmpty").style.display = refList.length ? "none" : "";
+  document.getElementById("frames").style.display = refList.length ? "block" : "none";
+}
+
+function handle(ev) {
+  const stick = nearBottom();
+  switch (ev.type) {
+    case "hello":
+      targets = ev.targets || ["zh"];
+      if (!targets.includes(S.lang)) S.lang = targets[0];
+      buildLangSel(); applySettings();
+      break;
+    case "snapshot":
+      feed.textContent = ""; nodes.clear(); segs.clear();
+      for (const s of ev.segments) { segs.set(s.id, { src: s.src, out: s.out || {} }); render(s.id); }
+      partialEl.textContent = ev.partial || "";
+      scripture = ev.scripture || null; renderScripture(); markLive(); scrollDown(true);
+      if (scripture && !refList.some(r => r.ref === scripture.ref)) addRef(scripture);
+      return;
+    case "segment":
+      segs.set(ev.id, { src: ev.src, out: {} }); render(ev.id); markLive();
+      break;
+    case "delta": {
+      const s = segs.get(ev.id); if (!s) return;
+      s.out[ev.target] = { text: ev.text, hans: ev.hans, done: ev.done, error: ev.error };
+      if (ev.target === S.lang) render(ev.id);
+      break;
+    }
+    case "partial": partialEl.textContent = ev.text; break;
+    case "scripture":
+      scripture = ev; renderScripture(); addRef(ev);
+      (ev.near || []).forEach(preload);          // chapters either side, for "the next chapter"
+      break;
+    case "scripture_preload": (ev.urls || []).forEach(preload); break;
+    case "clear":
+      feed.textContent = ""; nodes.clear(); segs.clear(); scripture = null;
+      refList = []; shownUrl = "";
+      for (const slot of pool.values()) slot.frame.remove();
+      pool.clear();
+      renderScripture(); renderSide(); partialEl.textContent = ""; break;
+  }
+  if (stick) scrollDown(true);
+}
+
+// ---------- latency readout ----------
+async function pollLag() {
+  try {
+    const r = await fetch("/api/state"); const s = await r.json();
+    const m = s.metrics || {};
+    document.getElementById("lag").textContent = m.first_p50_ms != null ? `≈${(m.first_p50_ms / 1000).toFixed(1)}s` : "";
+  } catch {}
+}
+setInterval(pollLag, 5000);
+
+// ---------- connection ----------
+let backoff = 500;
+function connect() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  const dot = document.getElementById("dot");
+  ws.onopen = () => { dot.classList.add("ok"); backoff = 500; };
+  ws.onmessage = e => { try { handle(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+  ws.onclose = () => { dot.classList.remove("ok"); setTimeout(connect, backoff); backoff = Math.min(backoff * 2, 5000); };
+  ws.onerror = () => ws.close();
+}
+
+// ---------- controls ----------
+function buildLangSel() {
+  const box = document.getElementById("langSel"); box.textContent = "";
+  if (targets.length < 2) return;
+  const names = { zh: "中文", es: "Español" };
+  for (const t of targets) {
+    const b = document.createElement("button"); b.dataset.l = t; b.textContent = names[t] || t;
+    b.onclick = () => { S.lang = t; save("lang", t); applySettings(); };
+    box.appendChild(b);
+  }
+}
+document.querySelectorAll("#scriptSel button").forEach(b =>
+  b.onclick = () => { S.script = b.dataset.s; save("script", S.script); applySettings(); });
+document.getElementById("smaller").onclick = () => { S.size = Math.max(16, S.size - 3); save("size", S.size); applySettings(); };
+document.getElementById("bigger").onclick = () => { S.size = Math.min(80, S.size + 3); save("size", S.size); applySettings(); };
+document.getElementById("srcBtn").onclick = () => { S.showSrc = !S.showSrc; save("showSrc", S.showSrc); applySettings(); };
+document.getElementById("themeBtn").onclick = () => { S.theme = S.theme === "dark" ? "light" : "dark"; save("theme", S.theme); applySettings(); };
+document.getElementById("sideBtn").onclick = () => { S.side = !S.side; save("side", S.side); applySettings(); };
+document.getElementById("scrX").onclick = () => { scripture = null; renderScripture(); };
+
+applySettings();
+connect();
+pollLag();
+</script>
+</body>
+</html>

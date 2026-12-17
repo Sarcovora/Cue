@@ -1,0 +1,267 @@
+"""Web server: interpreter screens (/), context editor (/context), WebSocket feed, editing API.
+
+Run:  python -m cue.server            (reads config.toml)
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import ipaddress
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
+
+from fastapi import Body, Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+
+from .asr.sources import AudioASRSource, ReplaySource, SherpaEngine, mic_chunks, wav_chunks
+from .config import ROOT, Config, load_config
+from .context.scripture import ScriptureStore
+from .context.store import ContextStore
+from .pipeline import Hub, Pipeline
+from .segmenter import PROFILES
+from .translate.backends import make_translator
+
+WEB = Path(__file__).parent / "web"
+
+
+class App:
+    def __init__(self, cfg: Config):
+        self.cfg = cfg
+        packs = cfg.path(cfg.packs_dir)
+        self.ctx = ContextStore(packs)
+        self.scripture = ScriptureStore(packs / "user" / "scripture")
+        self.hub = Hub()
+        self.translator = make_translator(cfg, self.ctx)
+        self.pipeline = Pipeline(cfg, self.ctx, self.translator, self.hub, self.scripture)
+        self.engine: SherpaEngine | None = None
+        self.source_task: asyncio.Task | None = None
+        self.source_name = "idle"
+        self.audio_source: AudioASRSource | None = None
+
+    async def start_source(self, kind: str) -> None:
+        await self.stop_source()
+        cfg = self.cfg
+        if kind == "demo":
+            text = (ROOT / "samples" / "sermon_en.txt").read_text(encoding="utf-8")
+            events = ReplaySource(text).events()
+        elif kind in ("sherpa", "mic", "wav"):
+            if self.engine is None:
+                self.engine = await asyncio.to_thread(
+                    SherpaEngine, cfg.path(cfg.asr_model_dir), cfg.asr_threads, cfg.asr_provider)
+            if kind == "wav":
+                wav = cfg.path(cfg.asr_wav)
+                factory = lambda stop: wav_chunks(wav, pace=True)
+            else:
+                factory = lambda stop: mic_chunks(cfg.audio_device, stop)
+            self.audio_source = AudioASRSource(self.engine, factory, cfg.endpoint_ms,
+                                               cfg.max_utterance_s)
+            events = self.audio_source.events()
+        else:
+            raise ValueError(f"unknown source {kind}")
+        self.source_name = kind
+        self.source_task = asyncio.create_task(self._run(events))
+
+    async def _run(self, events) -> None:
+        try:
+            await self.pipeline.run(events)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            print(f"[server] source stopped: {e!r}")
+        finally:
+            self.source_name = "idle"
+
+    async def stop_source(self) -> None:
+        if self.audio_source:
+            self.audio_source.stop.set()
+            self.audio_source = None
+        if self.source_task and not self.source_task.done():
+            self.source_task.cancel()
+            with suppress(asyncio.CancelledError, Exception):
+                await self.source_task
+        self.source_task = None
+        self.source_name = "idle"
+
+
+def create_app(cfg: Config) -> FastAPI:
+    state = App(cfg)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        try:
+            await state.translator.warmup()
+            print(f"[server] translator '{state.translator.name}' warmed up")
+        except Exception as e:
+            print(f"[server] translator warmup failed (will retry on first use): {e!r}")
+        if cfg.asr in ("sherpa", "mic", "wav"):
+            try:
+                await state.start_source(cfg.asr)
+                print(f"[server] listening ({cfg.asr})")
+            except Exception as e:
+                print(f"[server] could not start ASR: {e}")
+        elif cfg.asr == "replay":
+            await state.start_source("demo")
+        keeper = None
+        if hasattr(state.translator, "keep_loaded"):
+            keeper = asyncio.create_task(state.translator.keep_loaded())
+        yield
+        if keeper:
+            keeper.cancel()
+        await state.stop_source()
+
+    app = FastAPI(title="Cue", lifespan=lifespan)
+    app.state.core = state
+
+    def admin(request: Request) -> None:
+        token = request.headers.get("x-admin-token") or request.query_params.get("token") or ""
+        if cfg.admin_token:
+            if token != cfg.admin_token:
+                raise HTTPException(403, "admin token required")
+            return
+        host = request.client.host if request.client else ""
+        try:
+            local = ipaddress.ip_address(host).is_loopback
+        except ValueError:
+            local = host in ("localhost", "testclient")
+        if not local:
+            raise HTTPException(403, "set admin_token in config.toml to edit from other devices")
+
+    # ---------------- pages
+    @app.get("/")
+    async def interpreter_page():
+        return FileResponse(WEB / "interpreter.html")
+
+    @app.get("/context")
+    async def context_page():
+        return FileResponse(WEB / "context.html")
+
+    # ---------------- live feed
+    @app.websocket("/ws")
+    async def ws(websocket: WebSocket):
+        await websocket.accept()
+        q = state.hub.subscribe()
+        recv = get = None
+        try:
+            await websocket.send_json({"type": "hello", "targets": cfg.targets,
+                                       "profile": cfg.profile, "source": state.source_name})
+            await websocket.send_json(state.hub.snapshot())
+            recv = asyncio.create_task(websocket.receive_text())
+            while True:
+                get = asyncio.create_task(q.get())
+                done, _ = await asyncio.wait({get, recv}, return_when=asyncio.FIRST_COMPLETED)
+                if recv in done:
+                    break
+                await websocket.send_json(get.result())
+        except (WebSocketDisconnect, RuntimeError):
+            pass
+        finally:
+            state.hub.unsubscribe(q)
+            for t in (recv, get):
+                if t and not t.done():
+                    t.cancel()
+
+    # ---------------- status / control
+    @app.get("/api/state")
+    async def get_state():
+        a = state.audio_source
+        return {"source": state.source_name, "targets": cfg.targets, "profile": cfg.profile,
+                "profiles": list(PROFILES), "translator": state.translator.name,
+                "asr_rtf": round(a.rtf, 3) if a and a.rtf else None,
+                "scripture_text": state.scripture.available,
+                "metrics": state.pipeline.summary()}
+
+    @app.post("/api/source/{kind}", dependencies=[Depends(admin)])
+    async def start(kind: str):
+        if kind == "stop":
+            await state.stop_source()
+        else:
+            try:
+                await state.start_source(kind)
+            except Exception as e:
+                raise HTTPException(400, str(e))
+        return {"source": state.source_name}
+
+    @app.post("/api/clear", dependencies=[Depends(admin)])
+    async def clear():
+        state.pipeline.clear()
+        return {"ok": True}
+
+    @app.post("/api/profile", dependencies=[Depends(admin)])
+    async def set_profile(body: dict = Body(...)):
+        try:
+            state.pipeline.set_profile(body.get("profile", ""))
+        except ValueError:
+            raise HTTPException(400, f"profile must be one of {list(PROFILES)}")
+        return {"profile": cfg.profile}
+
+    # ---------------- context editing
+    @app.get("/api/context/glossary")
+    async def glossary():
+        return {"entries": state.ctx.list_entries()}
+
+    @app.post("/api/context/glossary", dependencies=[Depends(admin)])
+    async def upsert(body: dict = Body(...)):
+        try:
+            e = state.ctx.upsert(body)
+        except ValueError as ex:
+            raise HTTPException(400, str(ex))
+        return {"id": e.id}
+
+    @app.delete("/api/context/glossary/{eid}", dependencies=[Depends(admin)])
+    async def delete(eid: str):
+        try:
+            return {"result": state.ctx.delete(eid)}
+        except KeyError:
+            raise HTTPException(404, "no such entry")
+
+    @app.get("/api/context/session")
+    async def get_session():
+        from dataclasses import asdict
+        return asdict(state.ctx.session)
+
+    @app.put("/api/context/session", dependencies=[Depends(admin)])
+    async def put_session(body: dict = Body(...)):
+        from dataclasses import asdict
+        return asdict(state.ctx.set_session(body))
+
+    @app.get("/api/context/asr_fixes")
+    async def get_fixes():
+        return {"text": state.ctx.user_asr_fixes()}
+
+    @app.put("/api/context/asr_fixes", dependencies=[Depends(admin)])
+    async def put_fixes(body: dict = Body(...)):
+        return {"rules": state.ctx.set_user_asr_fixes(str(body.get("text", "")))}
+
+    @app.post("/api/context/reload", dependencies=[Depends(admin)])
+    async def reload_ctx():
+        state.ctx.reload()
+        state.scripture.reload()
+        return {"entries": len(state.ctx.entries), "scripture_text": state.scripture.available}
+
+    @app.get("/api/context/prompt")
+    async def preview_prompt(target: str = "zh"):
+        from .translate.prompts import standing_prompt
+        return {"target": target, "prompt": standing_prompt(target, state.ctx)}
+
+    return app
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None)
+    ap.add_argument("--asr", help="override: sherpa | wav | replay | none")
+    ap.add_argument("--translator", help="override: anthropic | openai | mock")
+    ap.add_argument("--host")
+    ap.add_argument("--port", type=int)
+    a = ap.parse_args()
+    cfg = load_config(a.config)
+    for k in ("asr", "translator", "host", "port"):
+        if getattr(a, k):
+            setattr(cfg, k, getattr(a, k))
+    import uvicorn
+    print(f"[server] interpreter screen: http://{cfg.host}:{cfg.port}/   context: /context")
+    uvicorn.run(create_app(cfg), host=cfg.host, port=cfg.port, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()

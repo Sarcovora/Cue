@@ -1,0 +1,224 @@
+"""Speech sources. Every source is an async iterator of ASREvent: the cumulative text of the
+current utterance, plus a `final` flag when the utterance ends (a pause)."""
+from __future__ import annotations
+
+import asyncio
+import queue
+import re
+import threading
+import time
+import wave
+from dataclasses import dataclass
+from pathlib import Path
+from typing import AsyncIterator, Iterator
+
+import numpy as np
+
+SR = 16000
+CHUNK_S = 0.16
+
+
+@dataclass
+class ASREvent:
+    text: str
+    final: bool = False
+
+
+# ---------------------------------------------------------------- text replay (no audio)
+class ReplaySource:
+    """Plays a text file as if it were being recognized live: words appear at `wpm`, in bursts
+    every `update_ms` (the 560 ms Nemotron chunk). Blank lines are pauses."""
+
+    def __init__(self, text: str, wpm: float = 150, update_ms: int = 560, speed: float = 1.0,
+                 pause_s: float = 1.3):
+        self.paragraphs = [p.split() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
+        self.wpm, self.update_s, self.speed, self.pause_s = wpm, update_ms / 1000, speed, pause_s
+
+    async def events(self) -> AsyncIterator[ASREvent]:
+        per_update = self.wpm / 60 * self.update_s
+        for words in self.paragraphs:
+            shown, acc = 0, 0.0
+            while shown < len(words):
+                await asyncio.sleep(self.update_s / self.speed)
+                acc += per_update
+                n = int(acc)
+                acc -= n
+                if n:
+                    shown = min(len(words), shown + n)
+                    yield ASREvent(" ".join(words[:shown]))
+            await asyncio.sleep(self.pause_s / self.speed)
+            yield ASREvent(" ".join(words), final=True)
+
+
+# ---------------------------------------------------------------- recognizer
+def _pick(d: Path, stem: str) -> str:
+    c = sorted(d.glob(f"{stem}*.onnx"), key=lambda p: ("int8" not in p.name, p.name))
+    if not c:
+        raise FileNotFoundError(f"no {stem}*.onnx in {d}")
+    return str(c[0])
+
+
+class SherpaEngine:
+    """Nemotron Speech Streaming (cache-aware FastConformer RNN-T) exported to ONNX, run with
+    sherpa-onnx. CPU by default; works on macOS (Intel/Apple Silicon), Windows and Linux."""
+
+    def __init__(self, model_dir: str | Path, threads: int = 2, provider: str = "cpu"):
+        import sherpa_onnx
+
+        d = Path(model_dir)
+        if not d.exists():
+            raise FileNotFoundError(
+                f"ASR model not found at {d}. Run: python -m cue.tools get-model")
+        self.rec = sherpa_onnx.OnlineRecognizer.from_transducer(
+            tokens=str(d / "tokens.txt"), encoder=_pick(d, "encoder"), decoder=_pick(d, "decoder"),
+            joiner=_pick(d, "joiner"), num_threads=threads, sample_rate=SR, feature_dim=128,
+            decoding_method="greedy_search", provider=provider,
+        )
+        self.stream = self.rec.create_stream()
+
+    def _text(self) -> str:
+        r = self.rec.get_result(self.stream)
+        return (r if isinstance(r, str) else getattr(r, "text", "")).strip()
+
+    def accept(self, pcm: np.ndarray) -> str:
+        self.stream.accept_waveform(SR, pcm)
+        while self.rec.is_ready(self.stream):
+            self.rec.decode_stream(self.stream)
+        return self._text()
+
+    def flush(self) -> str:
+        self.stream.accept_waveform(SR, np.zeros(int(0.8 * SR), dtype=np.float32))
+        self.stream.input_finished()
+        while self.rec.is_ready(self.stream):
+            self.rec.decode_stream(self.stream)
+        return self._text()
+
+    def reset(self) -> None:
+        self.stream = self.rec.create_stream()
+
+
+# ---------------------------------------------------------------- audio inputs
+def read_wav(path: str | Path) -> np.ndarray:
+    with wave.open(str(path)) as w:
+        sr, ch, sw = w.getframerate(), w.getnchannels(), w.getsampwidth()
+        raw = w.readframes(w.getnframes())
+    if sw != 2:
+        raise ValueError("wav must be 16-bit PCM")
+    x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    if ch > 1:
+        x = x.reshape(-1, ch).mean(axis=1)
+    if sr != SR:
+        n = int(len(x) * SR / sr)
+        x = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
+    return x
+
+
+def wav_chunks(path: str | Path, pace: bool) -> Iterator[np.ndarray]:
+    x = read_wav(path)
+    step = int(CHUNK_S * SR)
+    t0 = time.monotonic()
+    for i in range(0, len(x), step):
+        if pace:
+            delay = t0 + i / SR - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+        yield x[i:i + step]
+
+
+def find_device(spec: str):
+    if spec == "":
+        return None
+    if spec.isdigit():
+        return int(spec)
+    import sounddevice as sd
+    for i, d in enumerate(sd.query_devices()):
+        if d["max_input_channels"] > 0 and spec.lower() in d["name"].lower():
+            return i
+    raise ValueError(f"no input device matching {spec!r}; run: python -m cue.tools devices")
+
+
+def mic_chunks(device: str, stop: threading.Event) -> Iterator[np.ndarray]:
+    import sounddevice as sd
+
+    q: queue.Queue[np.ndarray] = queue.Queue(maxsize=200)
+
+    def cb(indata, frames, t, status):  # runs on the audio thread
+        if status:
+            print(f"[mic] {status}")
+        try:
+            q.put_nowait(indata[:, 0].copy())
+        except queue.Full:
+            pass
+
+    with sd.InputStream(samplerate=SR, channels=1, dtype="float32",
+                        blocksize=int(CHUNK_S * SR), device=find_device(device), callback=cb):
+        while not stop.is_set():
+            try:
+                yield q.get(timeout=0.5)
+            except queue.Empty:
+                continue
+
+
+# ---------------------------------------------------------------- audio -> events
+class AudioASRSource:
+    """Runs the recognizer on a worker thread and hands events to the event loop. Utterances end
+    after `endpoint_ms` of audio without new words, or after `max_utterance_s`."""
+
+    def __init__(self, engine: SherpaEngine, chunks_factory, endpoint_ms: int = 1200,
+                 max_utterance_s: int = 30):
+        self.engine = engine
+        self.chunks_factory = chunks_factory      # callable(stop_event) -> iterator of chunks
+        self.endpoint_s = endpoint_ms / 1000
+        self.max_utt_s = max_utterance_s
+        self.stop = threading.Event()
+        self.rtf: float | None = None
+
+    def _worker(self, loop: asyncio.AbstractEventLoop, q: asyncio.Queue) -> None:
+        put = lambda ev: loop.call_soon_threadsafe(q.put_nowait, ev)
+        audio_t = 0.0          # seconds of audio consumed (clock that is valid for files too)
+        last_change = utt_start = 0.0
+        last_text = ""
+        busy = 0.0
+        try:
+            for chunk in self.chunks_factory(self.stop):
+                if self.stop.is_set():
+                    break
+                t = time.perf_counter()
+                text = self.engine.accept(chunk)
+                busy += time.perf_counter() - t
+                audio_t += len(chunk) / SR
+                if text != last_text:
+                    if not last_text:
+                        utt_start = audio_t
+                    last_text, last_change = text, audio_t
+                    put(ASREvent(text))
+                quiet = audio_t - last_change
+                if last_text and (quiet >= self.endpoint_s or audio_t - utt_start >= self.max_utt_s):
+                    put(ASREvent(last_text, final=True))
+                    self.engine.reset()
+                    last_text = ""
+                if audio_t > 0:
+                    self.rtf = busy / audio_t
+            if last_text or not self.stop.is_set():
+                final = self.engine.flush()
+                if final:
+                    put(ASREvent(final, final=True))
+                self.engine.reset()
+        except Exception as e:  # surface errors instead of dying silently
+            print(f"[asr] worker error: {e!r}")
+        finally:
+            put(None)
+
+    async def events(self) -> AsyncIterator[ASREvent]:
+        loop = asyncio.get_running_loop()
+        q: asyncio.Queue = asyncio.Queue()
+        th = threading.Thread(target=self._worker, args=(loop, q), daemon=True)
+        th.start()
+        try:
+            while True:
+                ev = await q.get()
+                if ev is None:
+                    break
+                yield ev
+        finally:
+            self.stop.set()

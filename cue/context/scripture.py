@@ -1,0 +1,338 @@
+"""Detect Bible references in English speech and render them the way a Chinese reader expects.
+
+If a verse-text file is present (see packs/user/scripture/README.md) the verse itself is shown
+to the interpreter; otherwise only the localized reference is shown.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..chinese import t2s, to_cn
+from .books import BOOKS, CHAPTERS
+
+_ORDINALS = {
+    "1": ["1", "1st", "first", "i"],
+    "2": ["2", "2nd", "second", "ii"],
+    "3": ["3", "3rd", "third", "iii"],
+}
+
+# alias (lowercase, single-spaced) -> (English canonical name, Traditional Chinese name)
+_ALIAS: dict[str, tuple[str, str]] = {}
+for _en, _aliases, _zh in BOOKS:
+    for name in [_en, *_aliases]:
+        m = re.match(r"^([123]) (.+)$", name)
+        if m:
+            for o in _ORDINALS[m.group(1)]:
+                _ALIAS[f"{o} {m.group(2).lower()}"] = (_en, _zh)
+        else:
+            _ALIAS[name.lower()] = (_en, _zh)
+
+_alias_pat = "|".join(
+    re.escape(a).replace(r"\ ", r"\s+") for a in sorted(_ALIAS, key=len, reverse=True)
+)
+_BOOK_NO = {en: i + 1 for i, (en, _a, _z) in enumerate(BOOKS)}   # 1 = Genesis ... 66 = Revelation
+SITE = "https://www.recoveryversion.com.tw"
+
+# ---------------- spoken numbers -> digits
+_UNITS = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine".split())}
+_TEENS = {w: i + 10 for i, w in enumerate(
+    "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: (i + 2) * 10 for i, w in enumerate(
+    "twenty thirty forty fifty sixty seventy eighty ninety".split())}
+_OUNITS = {w: i + 1 for i, w in enumerate(
+    "first second third fourth fifth sixth seventh eighth ninth".split())}
+_OTEENS = {w: i + 10 for i, w in enumerate(
+    "tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth "
+    "nineteenth".split())}
+_OTENS = {w: (i + 2) * 10 for i, w in enumerate(
+    "twentieth thirtieth fortieth fiftieth sixtieth seventieth eightieth ninetieth".split())}
+_WORDVAL = {**_UNITS, **_TEENS, **_TENS, **_OUNITS, **_OTEENS, **_OTENS, "hundredth": 100}
+
+
+def _alt(words) -> str:
+    return "(?:" + "|".join(sorted(words, key=len, reverse=True)) + ")"
+
+
+_S = r"[\s-]+"
+_U, _T, _D = _alt(list(_UNITS)[1:]), _alt(_TEENS), _alt(_TENS)
+_OU, _OT, _OD = _alt(_OUNITS), _alt(_OTEENS), _alt(_OTENS)
+_REST = rf"(?:{_D}(?:{_S}{_U})?|{_T}|{_U}|zero)"
+_OREST = rf"(?:{_D}{_S}{_OU}|{_OD}|{_OT}|{_OU})"
+_NUM_RE = re.compile(
+    rf"\b(?:(?P<h>{_U}{_S}hundred)(?:{_S}(?:and{_S})?(?:(?P<ro>{_OREST})|(?P<r>{_REST})))?"
+    rf"|(?P<hth>{_U}{_S}hundredth)|(?P<o>{_OREST})|(?P<c>{_REST}))\b", re.IGNORECASE)
+
+
+def _ordinal(n: int) -> str:
+    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
+def normalize_spelled_numbers(text: str) -> str:
+    """'chapter eight verse two' -> 'chapter 8 verse 2'; 'one hundred and nineteen' -> '119';
+    'the third chapter' -> 'the 3rd chapter'. Used only for detection, never shown."""
+
+    def rep(m: re.Match) -> str:
+        n = 0
+        for w in re.split(r"[\s-]+", m.group(0).lower()):
+            if w == "hundred":
+                n = max(n, 1) * 100
+            elif w == "hundredth":
+                n = max(n, 1) * 100
+            elif w != "and":
+                n += _WORDVAL[w]
+        is_ord = bool(m.group("o") or m.group("ro") or m.group("hth"))
+        return _ordinal(n) if is_ord else str(n)
+
+    return _NUM_RE.sub(rep, text)
+
+
+@dataclass(frozen=True)
+class Ref:
+    book: str            # canonical English, e.g. "1 Corinthians"
+    zh_book: str         # Traditional Chinese
+    chapter: int
+    v1: int | None = None
+    v2: int | None = None
+
+    @property
+    def key(self) -> str:
+        if self.v1 is None:
+            return f"{self.book} {self.chapter}"
+        tail = f"-{self.v2}" if self.v2 else ""
+        return f"{self.book} {self.chapter}:{self.v1}{tail}"
+
+    @property
+    def url(self) -> str:
+        """The passage on the publisher's online Recovery Version (網上聖經恢復本). Cue links to it
+        instead of storing verse text, which is copyrighted."""
+        u = f"{SITE}/verse/{_BOOK_NO[self.book]}/{self.chapter}"
+        return u + (f"?verse={self.v1}" if self.v1 else "")
+
+    @property
+    def chapter_url(self) -> str:
+        return f"{SITE}/verse/{_BOOK_NO[self.book]}/{self.chapter}"
+
+    def neighbours(self) -> list["Ref"]:
+        """The chapters before and after, which the sidebar loads in the background."""
+        return [Ref(self.book, self.zh_book, c) for c in (self.chapter - 1, self.chapter + 1)
+                if 1 <= c <= CHAPTERS[self.book]]
+
+    def zh(self, hans: bool = False) -> str:
+        book = t2s(self.zh_book) if hans else self.zh_book
+        unit = "篇" if self.book == "Psalms" else "章"
+        verse = "节" if hans else "節"
+        if self.v1 is None:
+            return f"{book}第{to_cn(self.chapter)}{unit}"
+        s = f"{book}{to_cn(self.chapter)}{unit}{to_cn(self.v1)}"
+        if self.v2:
+            s += f"至{to_cn(self.v2)}"
+        return s + verse
+
+    def short(self, hans: bool = False) -> str:
+        """Compact form for the on-screen card: 約翰福音 3:16"""
+        book = t2s(self.zh_book) if hans else self.zh_book
+        if self.v1 is None:
+            return f"{book} {self.chapter}"
+        return f"{book} {self.chapter}:{self.v1}" + (f"-{self.v2}" if self.v2 else "")
+
+
+# ---------------- reference patterns (run on normalized text)
+# Speakers cite verses in many orders: "John 3:16", "chapter 3 of John, verse 16", "verse 16 of
+# John 3", "the third chapter of John", "John says in chapter 3", and follow-ups like "verse 18"
+# that only make sense with the passage already open. Each pattern below covers one shape; the
+# longest non-overlapping matches win, then follow-ups are resolved against the current passage.
+_N = r"\d{1,3}"
+_B = rf"(?:the\s+book\s+of\s+)?(?P<book>{_alias_pat})"
+_RANGE = (rf"(?:\s*(?:-|–|—|through|thru|to)\s*(?:verses?\s+)?(?P<v2>{_N})\b"
+          rf"|\s*,?\s*and\s+(?P<v2b>{_N})\b(?!\s*:))?")
+_VERSE = rf"(?:\s*:\s*|\s*,?\s+(?:in\s+)?(?:the\s+)?verses?\s+)(?P<v1>{_N})\b{_RANGE}"
+_VERSE_ORD = rf"\s*,?\s+(?:the\s+)?(?P<vo>{_N})(?:st|nd|rd|th)\s+verse"
+_I = re.IGNORECASE
+
+_EXPLICIT = [
+    # John 3:16 | John, chapter 3, verse 16 | John chapter 3 | Psalm 23
+    re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\.?,?\s+(?P<chw>chapter\s+)?(?P<ch>{_N})\b"
+               rf"(?:{_VERSE})?", _I),
+    # John 3 16 (speech: "John three sixteen")
+    re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\s+(?P<ch>{_N})\s+(?P<v1>{_N})\b"
+               rf"(?!\s*(?:st|nd|rd|th|%|percent|minutes?|hours?|days?|years?|people|times)\b)", _I),
+    # chapter 3 of John, verse 16
+    re.compile(rf"(?<![\w])(?P<chw>chapter)\s+(?P<ch>{_N})\s+(?:of|in)\s+{_B}\b"
+               rf"(?:{_VERSE}|{_VERSE_ORD})?", _I),
+    # the third chapter of John, the sixteenth verse
+    re.compile(rf"(?<![\w])(?:the\s+)?(?P<cho>{_N})(?:st|nd|rd|th)\s+(?P<chw>chapter)\s+of\s+{_B}\b"
+               rf"(?:{_VERSE}|{_VERSE_ORD})?", _I),
+    # verse 16 of John 3 | verse 16 in chapter 3 of John
+    re.compile(rf"(?<![\w])verses?\s+(?P<v1>{_N})\b{_RANGE}\s+(?:of|in|from)\s+"
+               rf"(?:(?P<chw>chapter)\s+(?P<ch>{_N})\s+(?:of|in)\s+{_B}"
+               rf"|(?:the\s+book\s+of\s+)?(?P<book2>{_alias_pat})\.?,?\s+(?:chapter\s+)?(?P<ch2>{_N}))\b",
+               _I),
+    # John says in chapter 3, verse 16 | In Romans, Paul tells us in chapter 8 verse 2
+    re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\b(?P<filler>(?:[\s,]+[A-Za-z']+){{1,6}}?)"
+               rf"[\s,]+(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE})?", _I),
+]
+# follow-ups that need the passage already open
+_FOLLOW = [
+    re.compile(rf"(?<![\w])(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE})?", _I),
+    re.compile(rf"(?<![\w])verses?\s+(?P<v1>{_N})\b{_RANGE}", _I),
+]
+_TOO_AMBIGUOUS_ALONE = {"Psalms"}   # "Psalm 23" is a complete citation; "John 3" is not
+
+
+def _g(m: re.Match, name: str) -> str | None:
+    return m.groupdict().get(name)
+
+
+def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool) -> Ref | None:
+    book_txt = _g(m, "book") or _g(m, "book2")
+    if explicit:
+        if loose and not (book_txt[0].isupper() or book_txt[0].isdigit()):
+            return None   # "his job in chapter 3": only a capitalized book name counts here
+        en, zh = _ALIAS[re.sub(r"\s+", " ", book_txt.lower())]
+    else:
+        if ctx is None:
+            return None
+        en, zh = ctx.book, ctx.zh_book
+    ch_txt = _g(m, "ch") or _g(m, "ch2") or _g(m, "cho")
+    v1_txt = _g(m, "v1") or _g(m, "vo")
+    v2_txt = _g(m, "v2") or _g(m, "v2b")
+    if ch_txt is None:            # "verse 18": stays in the open chapter
+        if ctx is None or ctx.book != en:
+            return None
+        ch = ctx.chapter
+    else:
+        ch = int(ch_txt)
+    if explicit and v1_txt is None and not _g(m, "chw") and en not in _TOO_AMBIGUOUS_ALONE:
+        return None               # "John 3 people": need "chapter" or a verse
+    if not 1 <= ch <= CHAPTERS[en]:
+        return None               # "John 22": no such chapter
+    v1 = int(v1_txt) if v1_txt else None
+    v2 = int(v2_txt) if v2_txt else None
+    if v1 is not None and v1 < 1:
+        return None
+    if v2 is not None and (v1 is None or v2 <= v1):
+        v2 = None
+    return Ref(en, zh, ch, v1, v2)
+
+
+def scan_refs(text: str, ctx: Ref | None = None,
+              new_from: int = 0) -> tuple[list[Ref], Ref | None]:
+    """All references in text, in order, plus the passage that is "open" afterwards. ctx is the
+    passage open before the new text, used for follow-ups like "verse 18" or "chapter 4".
+
+    text[:new_from] is speech that was already scanned, included only so that a reference split
+    across phrases ("Romans chapter | eight verse two") is still caught. Only references that
+    end in the new text are reported or change the open passage; older text is never re-read
+    with a different context."""
+    head = normalize_spelled_numbers(text[:new_from])
+    text = head + normalize_spelled_numbers(text[new_from:])
+    boundary = len(head)
+    spans: list[tuple[int, int, re.Match, bool, bool]] = []
+    for i, rx in enumerate(_EXPLICIT):
+        for m in rx.finditer(text):
+            spans.append((m.start(), m.end(), m, True, i == len(_EXPLICIT) - 1))
+    for rx in _FOLLOW:
+        for m in rx.finditer(text):
+            spans.append((m.start(), m.end(), m, False, False))
+    # longest first, explicit before follow-up; keep the ones that don't overlap a kept one
+    spans.sort(key=lambda s: (-(s[1] - s[0]), not s[3], s[0]))
+    kept: list[tuple[int, int, re.Match, bool, bool]] = []
+    for s in spans:
+        if all(s[1] <= k[0] or s[0] >= k[1] for k in kept):
+            kept.append(s)
+    kept.sort(key=lambda s: s[0])
+    out: list[Ref] = []
+    for _s, end, m, explicit, loose in kept:
+        if end <= boundary:
+            continue                 # already-scanned speech: reported back then
+        r = _build(m, ctx, explicit, loose)
+        if r is not None:
+            out.append(r)
+            ctx = r
+    return out, ctx
+
+
+_CHAPTER_HINT = re.compile(
+    rf"(?<![\w])(?P<book>{_alias_pat})\.?,?\s+(?:chapter\s+)?(?P<ch>{_N})\b", _I)
+
+
+def preload_chapters(text: str, ctx: Ref | None = None) -> list[Ref]:
+    """Chapters worth loading in the sidebar now, from speech that may still be unfinished:
+    everything scan_refs finds, plus "Romans 8" said before its verse number arrives. A wrong
+    guess only costs one background page load, so this is looser than scan_refs."""
+    norm = normalize_spelled_numbers(text)
+    found = [Ref(r.book, r.zh_book, r.chapter) for r in scan_refs(text, ctx)[0]]
+    for m in _CHAPTER_HINT.finditer(norm):
+        en, zh = _ALIAS[re.sub(r"\s+", " ", m.group("book").lower())]
+        ch = int(m.group("ch"))
+        if 1 <= ch <= CHAPTERS[en]:
+            found.append(Ref(en, zh, ch))
+    out: list[Ref] = []
+    for r in found:
+        if r not in out:
+            out.append(r)
+    return out
+
+
+def find_refs(text: str) -> list[Ref]:
+    """References that stand on their own (no passage open)."""
+    return scan_refs(text)[0]
+
+
+class ScriptureStore:
+    """Optional verse text. Looks for JSON files {"John 3:16": "...", ...} in packs/user/scripture/.
+
+    Files: recv_zh_hant.json (Traditional), recv_zh_hans.json (Simplified, optional; otherwise
+    converted), recv_es.json (Spanish). Not bundled: the Recovery Version text is copyrighted.
+    """
+
+    def __init__(self, folder: Path):
+        self.folder = folder
+        self.data: dict[str, dict[str, str]] = {}
+        self.reload()
+
+    def reload(self) -> None:
+        self.data = {}
+        for name, key in (("recv_zh_hant.json", "zh_hant"), ("recv_zh_hans.json", "zh_hans"),
+                          ("recv_es.json", "es")):
+            p = self.folder / name
+            if p.exists():
+                try:
+                    self.data[key] = json.loads(p.read_text(encoding="utf-8"))
+                except Exception as e:
+                    print(f"[scripture] could not read {p}: {e}")
+
+    @property
+    def available(self) -> bool:
+        return bool(self.data)
+
+    def _get(self, lang: str, ref: Ref) -> str | None:
+        table = self.data.get(lang)
+        if not table or ref.v1 is None:
+            return None
+        last = ref.v2 or ref.v1
+        if last - ref.v1 > 12:
+            last = ref.v1 + 12
+        parts = []
+        for v in range(ref.v1, last + 1):
+            t = table.get(f"{ref.book} {ref.chapter}:{v}")
+            if t is None:
+                return None if not parts else " ".join(parts)
+            parts.append(t if ref.v1 == last else f"{v} {t}")
+        return " ".join(parts)
+
+    def lookup(self, ref: Ref) -> dict[str, str]:
+        out: dict[str, str] = {}
+        hant = self._get("zh_hant", ref)
+        if hant:
+            out["zh_hant"] = hant
+            out["zh_hans"] = self._get("zh_hans", ref) or t2s(hant)
+        es = self._get("es", ref)
+        if es:
+            out["es"] = es
+        return out

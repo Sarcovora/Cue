@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------- never publish
+# This is a public repository. Anything private to a church, copyrighted, or large stays local.
+# tests/test_repo_hygiene.py fails if any of these are ever committed.
+
+# Local settings (may hold device names, tokens, keys)
+config.toml
+.env
+.env.*
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Downloaded models (large; each has its own license)
+models/
+
+# Everything edited from /context, and any verse text (the Recovery Version is copyrighted)
+packs/user/*
+!packs/user/README.md
+!packs/user/scripture/
+packs/user/scripture/*
+!packs/user/scripture/README.md
+
+# Recordings and meeting transcripts (people's voices and words)
+recordings/
+transcripts/
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+
+# ---------------------------------------------------------------- build output
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+# future desktop app (Rust / Tauri / Node)
+target/
+node_modules/
+
+# ---------------------------------------------------------------- OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

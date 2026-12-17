@@ -1,0 +1,13 @@
+# Extra standing instructions for the translator, per target language.
+# Users can add more in packs/user/style.yaml.
+
+zh:
+  - "Use the terminology of the churches in the Lord's recovery and the Chinese Recovery Version (恢復本), not generic Protestant (和合本-only) terms, wherever they differ."
+  - "Use 神 for God, never 上帝."
+  - "Titles go after names: Brother Lee → 李弟兄, Sister Chen → 陳姊妹."
+  - "Keep the speaker's exhortation and worship tone (阿們、哈利路亞、哦，主耶穌) exactly where the speaker uses them."
+  - "Prefer short, speakable clauses; the interpreter will read your words aloud as you produce them."
+
+es:
+  - "Use the terminology of the Versión Recobro and of the churches in the Lord's recovery."
+  - "Use Latin American Spanish, natural for reading aloud."
