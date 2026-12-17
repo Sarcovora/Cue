@@ -1,0 +1,47 @@
+"""The engine side of the desktop app: audio frames from the Rust shell, the per-launch token and
+the ready line (see docs/protocol.md)."""
+import threading
+
+import numpy as np
+from fastapi.testclient import TestClient
+
+from cue.asr.sources import PcmFeed, pcm_chunks
+from cue.config import Config
+from cue.server import create_app
+
+
+def test_pcm_feed_is_fifo_and_bounded():
+    f = PcmFeed(maxlen=3)
+    for i in range(5):
+        f.put(np.full(4, i, np.float32))
+    assert [int(f.get(0.01)[0]) for _ in range(3)] == [2, 3, 4]
+    assert f.get(0.01) is None
+
+
+def test_pcm_chunks_stops():
+    f, stop = PcmFeed(), threading.Event()
+    f.put(np.ones(1600, np.float32))
+    it = pcm_chunks(f, stop)
+    assert len(next(it)) == 1600
+    stop.set()
+    assert list(it) == []
+
+
+def test_audio_endpoint_delivers_frames_in_order():
+    app = create_app(Config(asr="none", translator="mock"))
+    core = app.state.core
+    with TestClient(app) as c:
+        core.source_name = "pcm"            # as if started; the endpoint checks this
+        with c.websocket_connect("/audio") as ws:
+            ws.send_bytes(np.arange(1600, dtype="<f4").tobytes())
+            ws.send_bytes(b"\x00\x01\x02")               # not a multiple of 4: ignored
+            ws.send_bytes(np.full(1600, 7, "<f4").tobytes())
+    a, b = core.pcm.get(1), core.pcm.get(1)
+    assert a[0] == 0 and a[-1] == 1599 and b[0] == 7 and core.pcm.get(0.05) is None
+
+
+def test_audio_dropped_when_not_listening():
+    app = create_app(Config(asr="none", translator="mock"))
+    with TestClient(app) as c, c.websocket_connect("/audio") as ws:
+        ws.send_bytes(np.ones(1600, "<f4").tobytes())
+    assert app.state.core.pcm.get(0.05) is None

@@ -13,7 +13,10 @@ from pathlib import Path
 from fastapi import Body, Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 
-from .asr.sources import AudioASRSource, ReplaySource, SherpaEngine, mic_chunks, wav_chunks
+import numpy as np
+
+from .asr.sources import (AudioASRSource, PcmFeed, ReplaySource, SherpaEngine, mic_chunks,
+                          pcm_chunks, wav_chunks)
 from .config import ROOT, Config, load_config
 from .context.scripture import ScriptureStore
 from .context.store import ContextStore
@@ -37,6 +40,7 @@ class App:
         self.source_task: asyncio.Task | None = None
         self.source_name = "idle"
         self.audio_source: AudioASRSource | None = None
+        self.pcm = PcmFeed()     # audio pushed by the desktop shell over /audio
 
     async def start_source(self, kind: str) -> None:
         await self.stop_source()
@@ -44,13 +48,16 @@ class App:
         if kind == "demo":
             text = (ROOT / "samples" / "sermon_en.txt").read_text(encoding="utf-8")
             events = ReplaySource(text).events()
-        elif kind in ("sherpa", "mic", "wav"):
+        elif kind in ("sherpa", "mic", "wav", "pcm"):
             if self.engine is None:
                 self.engine = await asyncio.to_thread(
                     SherpaEngine, cfg.path(cfg.asr_model_dir), cfg.asr_threads, cfg.asr_provider)
             if kind == "wav":
                 wav = cfg.path(cfg.asr_wav)
                 factory = lambda stop: wav_chunks(wav, pace=True)
+            elif kind == "pcm":            # the desktop shell captures; no sounddevice here
+                self.pcm.clear()
+                factory = lambda stop: pcm_chunks(self.pcm, stop)
             else:
                 factory = lambda stop: mic_chunks(cfg.audio_device, stop)
             self.audio_source = AudioASRSource(self.engine, factory, cfg.endpoint_ms,
@@ -93,7 +100,7 @@ def create_app(cfg: Config) -> FastAPI:
             print(f"[server] translator '{state.translator.name}' warmed up")
         except Exception as e:
             print(f"[server] translator warmup failed (will retry on first use): {e!r}")
-        if cfg.asr in ("sherpa", "mic", "wav"):
+        if cfg.asr in ("sherpa", "mic", "wav", "pcm"):
             try:
                 await state.start_source(cfg.asr)
                 print(f"[server] listening ({cfg.asr})")
@@ -136,6 +143,19 @@ def create_app(cfg: Config) -> FastAPI:
         return FileResponse(WEB / "context.html")
 
     # ---------------- live feed
+    @app.websocket("/audio")
+    async def audio(websocket: WebSocket):
+        """16 kHz mono float32 little-endian frames from the desktop shell (docs/protocol.md)."""
+        await websocket.accept()
+        try:
+            while True:
+                data = await websocket.receive_bytes()
+                if len(data) % 4 or state.source_name != "pcm":
+                    continue
+                state.pcm.put(np.frombuffer(data, "<f4").copy())
+        except (WebSocketDisconnect, RuntimeError):
+            pass
+
     @app.websocket("/ws")
     async def ws(websocket: WebSocket):
         await websocket.accept()
@@ -249,7 +269,7 @@ def create_app(cfg: Config) -> FastAPI:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=None)
-    ap.add_argument("--asr", help="override: sherpa | wav | replay | none")
+    ap.add_argument("--asr", help="override: sherpa | wav | replay | pcm | none")
     ap.add_argument("--translator", help="override: anthropic | openai | mock")
     ap.add_argument("--host")
     ap.add_argument("--port", type=int)

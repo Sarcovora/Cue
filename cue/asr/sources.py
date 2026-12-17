@@ -8,6 +8,7 @@ import re
 import threading
 import time
 import wave
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import AsyncIterator, Iterator
@@ -157,6 +158,38 @@ def mic_chunks(device: str, stop: threading.Event) -> Iterator[np.ndarray]:
                 yield q.get(timeout=0.5)
             except queue.Empty:
                 continue
+
+
+# ---------------------------------------------------------------- audio from the desktop shell
+class PcmFeed:
+    """Frames of 16 kHz mono float32 audio pushed by the desktop shell (WebSocket /audio) and read
+    by the recognizer thread. Bounded: when the recognizer falls behind, the oldest audio goes."""
+
+    def __init__(self, maxlen: int = 600):
+        self._q: deque[np.ndarray] = deque(maxlen=maxlen)
+        self._cv = threading.Condition()
+
+    def put(self, frame: np.ndarray) -> None:
+        with self._cv:
+            self._q.append(frame)
+            self._cv.notify()
+
+    def get(self, timeout: float) -> np.ndarray | None:
+        with self._cv:
+            if not self._q:
+                self._cv.wait(timeout)
+            return self._q.popleft() if self._q else None
+
+    def clear(self) -> None:
+        with self._cv:
+            self._q.clear()
+
+
+def pcm_chunks(feed: PcmFeed, stop: threading.Event) -> Iterator[np.ndarray]:
+    while not stop.is_set():
+        frame = feed.get(timeout=0.2)
+        if frame is not None and not stop.is_set():
+            yield frame
 
 
 # ---------------------------------------------------------------- audio -> events
