@@ -154,6 +154,12 @@ _VERSE = rf"(?:\s*:\s*|\s*,?\s+(?:in\s+)?(?:the\s+)?verses?\s+)(?P<v1>{_N})\b{_R
 _VERSE_ORD = rf"\s*,?\s+(?:the\s+)?(?P<vo>{_N})(?:st|nd|rd|th)\s+verse"
 _I = re.IGNORECASE
 
+_NOT_A_TIME = r"(?!\s*(?:a\.?m\.?|p\.?m\.?|o'?clock|in\s+the\s+(?:morning|afternoon|evening))\b)"
+_NOT_A_COUNT = (r"(?!\s*(?:st|nd|rd|th|%|percent|seconds?|minutes?|hours?|days?|nights?|mornings?|"
+                r"evenings?|afternoons?|weekends?|weeks?|months?|years?|times?|more|less|other|others|"
+                r"people|saints|brothers|sisters|children|kids|members|meetings?|dollars?|miles?|"
+                r"pages?|chapters|of)\b)")
+
 _EXPLICIT = [
     # John 3:16 | John, chapter 3, verse 16 | John chapter 3 | Psalm 23
     re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\.?,?\s+(?P<chw>chapter\s+)?(?P<ch>{_N})\b"
@@ -172,14 +178,17 @@ _EXPLICIT = [
                rf"(?:(?P<chw>chapter)\s+(?P<ch>{_N})\s+(?:of|in)\s+{_B}"
                rf"|(?:the\s+book\s+of\s+)?(?P<book2>{_alias_pat})\.?,?\s+(?:chapter\s+)?(?P<ch2>{_N}))\b",
                _I),
+    # a whole chapter, said like a citation: "in John 15", "read Romans 8", "from Ephesians 3, …"
+    # (a lead-in word, and no counting word after it: "John 3 people" is not a reference)
+    re.compile(rf"(?<![\w])(?P<chok>in|from|to|at|read|of)\s+{_B}\.?,?\s+(?P<ch>{_N})\b"
+               rf"{_NOT_A_COUNT}(?!\s*(?::|verses?\b|and\b))", _I),
+    # ... or ending the sentence: "… is John 15."
+    re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\.?,?\s+(?P<ch>{_N})(?P<chok>)(?=\s*(?:[.!?]|$))", _I),
     # John says in chapter 3, verse 16 | In Romans, Paul tells us in chapter 8 verse 2
     re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\b(?P<filler>(?:[\s,]+[A-Za-z']+){{1,6}}?)"
                rf"[\s,]+(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE})?", _I),
 ]
 # follow-ups that need the passage already open
-_NOT_A_TIME = r"(?!\s*(?:a\.?m\.?|p\.?m\.?|o'?clock|in\s+the\s+(?:morning|afternoon|evening))\b)"
-_NOT_A_COUNT = (r"(?!\s*(?:st|nd|rd|th|%|percent|minutes?|hours?|days?|weeks?|months?|years?|"
-                r"people|times|of)\b)")
 _FOLLOW = [
     re.compile(rf"(?<![\w])(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE})?", _I),
     re.compile(rf"(?<![\w])verses?\s+(?P<v1>{_N})\b{_RANGE}", _I),
@@ -215,8 +224,9 @@ def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool) -> Ref | N
         ch = ctx.chapter
     else:
         ch = int(ch_txt)
-    if explicit and v1_txt is None and not _g(m, "chw") and en not in _TOO_AMBIGUOUS_ALONE:
-        return None               # "John 3 people": need "chapter" or a verse
+    if (explicit and v1_txt is None and not _g(m, "chw") and _g(m, "chok") is None
+            and en not in _TOO_AMBIGUOUS_ALONE):
+        return None               # "John 3 people": need "chapter", a verse, or citation wording
     if not 1 <= ch <= CHAPTERS[en]:
         return None               # "John 22": no such chapter
     v1 = int(v1_txt) if v1_txt else None

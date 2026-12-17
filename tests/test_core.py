@@ -546,3 +546,46 @@ def test_bare_numbers_that_are_not_references(said):
 def test_bare_chapter_verse_needs_an_open_book():
     assert _keys("also in 1 26") == []
     assert _keys("look at 1:26") == []
+
+
+# ---------------- a whole chapter: "in John fifteen"
+@pytest.mark.parametrize("said, key", [
+    ("The vine and the branches in John fifteen", "John 15"),
+    ("let's read Romans 8.", "Romans 8"),
+    ("this is from Ephesians 3, where Paul", "Ephesians 3"),
+    ("turn to John 15", "John 15"),
+])
+def test_whole_chapter_citations(said, key):
+    assert _keys(said) == [key]
+
+
+@pytest.mark.parametrize("said", [
+    "Mark 5 minutes later, John 3 people came",
+    "I talked to John 2 days ago",
+    "in John 15 years ago he said",
+    "John 3 and Peter went up",
+    "We meet in Mark 2 nights a week",
+    "Talk to Daniel 1 more time",
+    "I sent it to John 4 other saints",
+])
+def test_names_with_numbers_are_not_chapters(said):
+    assert _keys(said) == []
+
+
+async def test_whole_chapter_split_across_phrases(packs):
+    """The case from a live test: 'The vine on the branches in John' | 'Fifteen'."""
+    from cue.translate.backends import MockTranslator
+    cfg = Config(targets=["zh"])
+    ctx = ContextStore(packs)
+    hub = Hub()
+    pipe = Pipeline(cfg, ctx, MockTranslator(cfg, ctx, 0, 0), hub)
+    q = hub.subscribe()
+    pipe._commit("The vine on the branches in John")
+    pipe._commit("Fifteen")
+    await pipe.drain()
+    refs = []
+    while not q.empty():
+        ev = q.get_nowait()
+        if ev["type"] == "scripture":
+            refs.append(ev["ref"])
+    assert refs == ["John 15"]
