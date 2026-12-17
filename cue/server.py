@@ -99,6 +99,24 @@ def ready_line(port: int) -> str:
     return "CUE_ENGINE_READY " + json.dumps({"port": port, "version": __version__})
 
 
+def watch_parent(stream, on_eof) -> "threading.Thread":
+    """Call on_eof when `stream` (the engine's stdin, held open by the desktop shell) closes:
+    that happens however the shell ends, even a crash, so the engine never outlives it."""
+    import threading
+
+    def run():
+        try:
+            while stream.read(1024):
+                pass
+        except (OSError, ValueError):
+            pass
+        on_eof()
+
+    t = threading.Thread(target=run, name="watch-parent", daemon=True)
+    t.start()
+    return t
+
+
 def _token_ok(cfg: Config, query, headers) -> bool:
     if not cfg.token:
         return True
@@ -303,12 +321,18 @@ def main() -> None:
     ap.add_argument("--host")
     ap.add_argument("--port", type=int)
     ap.add_argument("--token", help="require this token on every request (set by the desktop app)")
+    ap.add_argument("--watch-parent", action="store_true",
+                    help="exit when stdin closes (the desktop app holds it open)")
     a = ap.parse_args()
     cfg = load_config(a.config)
     for k in ("asr", "translator", "host", "port", "token"):
         if getattr(a, k):
             setattr(cfg, k, getattr(a, k))
     import uvicorn
+    if a.watch_parent:
+        import os
+        import sys
+        watch_parent(sys.stdin.buffer, lambda: os._exit(0))
     print(f"[server] interpreter screen: http://{cfg.host}:{cfg.port}/   context: /context")
     uvicorn.run(create_app(cfg), host=cfg.host, port=cfg.port, log_level="warning")
 

@@ -7,7 +7,7 @@ language must honour the same contract, so the shell never needs to know which o
 ## Launch
 
 ```
-<engine> --asr pcm --host 127.0.0.1 --port <PORT> --token <TOKEN>
+<engine> --asr pcm --watch-parent --host 127.0.0.1 --port <PORT> --token <TOKEN>
 ```
 
 - `PORT`: a free local port the shell picked for this launch.
@@ -15,7 +15,10 @@ language must honour the same contract, so the shell never needs to know which o
 - In development `<engine>` is `.venv/bin/python -m cue.server` (Windows:
   `.venv\Scripts\python.exe -m cue.server`), run from the repository root. The environment variable
   `CUE_ENGINE_CMD` overrides it.
-- Engine logs go to stderr and are shown as they are. Stdout carries only the ready line.
+- `--watch-parent`: the shell holds the engine's stdin open and never writes to it. When the shell
+  ends for any reason, including a crash, the pipe closes and the engine exits at once, so it never
+  keeps a model in memory on its own.
+- Stdout: the ready line, plus log lines, which the shell passes through to its own log.
 
 ## Ready
 

@@ -72,3 +72,20 @@ def test_websockets_rejected_without_token():
             assert e.value.code == 4403
         with c.websocket_connect("/ws?token=s3cret") as ws:
             assert ws.receive_json()["type"] == "hello"
+
+
+def test_engine_exits_when_the_shell_goes_away():
+    """The shell keeps the engine's stdin open; if the shell dies the pipe closes and the engine
+    must stop, so an orphaned engine never keeps a model in memory."""
+    import io
+    from cue.server import watch_parent
+    fired = threading.Event()
+    t = watch_parent(io.BytesIO(b""), fired.set)        # already at EOF: the shell is gone
+    t.join(2)
+    assert fired.is_set()
+    r, w = __import__("os").pipe()
+    fired2 = threading.Event()
+    watch_parent(open(r, "rb"), fired2.set)
+    assert not fired2.wait(0.3)                          # pipe still open: keep running
+    __import__("os").close(w)
+    assert fired2.wait(2)
