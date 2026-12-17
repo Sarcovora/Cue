@@ -56,9 +56,29 @@ button.on { background: var(--pink-pick); border-color: transparent; color: var(
 .line.old { opacity: .45; }
 .line.err .tx::after { content: " ⚠"; color: var(--error); }
 body.nosrc .line .src { display: none; }
-#partial { padding: 8px 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 15px;
-  font-style: italic; min-height: 40px; }
-#partial::before { content: "🎙 "; font-style: normal; }
+#bottom { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-top: 1px solid var(--line);
+  min-height: 52px; }
+#partial { flex: 1; min-width: 0; color: var(--ink-3); font-size: 15px; font-style: italic;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* mute: a round icon button; muted = pink with the crossed-out mic */
+button.mute { width: 36px; height: 36px; padding: 0; border-radius: 50%; display: inline-flex;
+  align-items: center; justify-content: center; flex: none; color: var(--ink-2);
+  transition: background .2s var(--ease-glide), color .2s var(--ease-glide); }
+button.mute svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+button.mute .i-off { display: none; }
+button.mute[aria-pressed="true"] { background: var(--pink); border-color: transparent; color: var(--plum); }
+button.mute[aria-pressed="true"] .i-on { display: none; }
+button.mute[aria-pressed="true"] .i-off { display: block; }
+
+/* Start / End meeting: Handy's primary button */
+button.primary { background: var(--pink); color: #61052f; border-color: transparent; font-weight: 700;
+  padding: 4px 14px; }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--pink) 85%, var(--plum)); }
+button.primary.end { background: var(--bg); color: var(--text); border-color: var(--line-strong); }
+.pill[data-state="muted"] .dot { background: var(--ink-3); }
+.pill[data-state="muted"] .label { color: var(--ink-2); }
 
 /* ---- 經文 panel */
 #side { display: none; width: 40%; max-width: 620px; min-width: 300px; flex-direction: column;

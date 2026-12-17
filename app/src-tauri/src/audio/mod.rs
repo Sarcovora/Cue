@@ -23,6 +23,9 @@ pub enum InputState {
     NoInput { reason: String },
 }
 
+/// Silence sent when capture stops; longer than the engine's 1.2 s end-of-speech wait.
+const TRAILING_SILENCE_S: f32 = 1.5;
+
 enum Msg {
     Format { rate: u32, channels: usize },
     Data(Vec<f32>),
@@ -32,6 +35,7 @@ enum Msg {
 /// device (open, watch, reopen), one does the processing, so a slow device never stalls sending.
 pub struct AudioPipeline {
     stop: Arc<AtomicBool>,
+    muted: Arc<AtomicBool>,
     params: Arc<Mutex<(f32, f32)>>, // (gain_db, gate_db)
     threads: Vec<JoinHandle<()>>,
 }
@@ -57,6 +61,7 @@ impl AudioPipeline {
         retry: Duration,
     ) -> AudioPipeline {
         let stop = Arc::new(AtomicBool::new(false));
+        let muted = Arc::new(AtomicBool::new(false));
         let params = Arc::new(Mutex::new((settings.gain_db, settings.gate_db)));
         // bounded: if processing ever falls behind, the audio thread drops buffers instead of blocking
         let (tx, rx) = mpsc::sync_channel::<Msg>(256);
@@ -66,10 +71,10 @@ impl AudioPipeline {
             std::thread::spawn(move || capture_loop(source, wanted, tx, on_state, retry, stop))
         };
         let proc = {
-            let (stop, params) = (stop.clone(), params.clone());
-            std::thread::spawn(move || process_loop(rx, port, token, params, on_level, stop))
+            let (stop, params, muted) = (stop.clone(), params.clone(), muted.clone());
+            std::thread::spawn(move || process_loop(rx, port, token, params, muted, on_level, stop))
         };
-        AudioPipeline { stop, params, threads: vec![cap, proc] }
+        AudioPipeline { stop, muted, params, threads: vec![cap, proc] }
     }
 
     /// New gain / gate values take effect on the next buffer.
@@ -77,6 +82,13 @@ impl AudioPipeline {
         *self.params.lock().unwrap() = (gain_db, gate_db);
     }
 
+    /// Muted: the engine gets silence (so a phrase in progress still finishes) and the meter
+    /// reads zero. The device stays open, so unmuting is instant.
+    pub fn set_muted(&self, muted: bool) {
+        self.muted.store(muted, Ordering::SeqCst);
+    }
+
+    /// Stops capture after sending a short silence, so the engine finishes the last phrase.
     pub fn stop(self) {}
 }
 
@@ -166,11 +178,13 @@ fn process_loop(
     port: u16,
     token: String,
     params: Arc<Mutex<(f32, f32)>>,
+    muted: Arc<AtomicBool>,
     on_level: impl Fn(Level),
     stop: Arc<AtomicBool>,
 ) {
     let mut sender = sender::PcmSender::lazy(port, &token);
-    let mut chain: Option<(usize, dsp::NoiseGate, dsp::LevelMeter, resample::Resampler16k)> = None;
+    // (channels, device rate, gate, meter, resampler)
+    let mut chain: Option<(usize, u32, dsp::NoiseGate, dsp::LevelMeter, resample::Resampler16k)> = None;
     let mut gate_db = f32::NAN;
     let mut warned = false;
     while !stop.load(Ordering::SeqCst) {
@@ -180,17 +194,21 @@ fn process_loop(
                 gate_db = gate;
                 chain = resample::Resampler16k::new(rate)
                     .ok()
-                    .map(|r| (channels.max(1), dsp::NoiseGate::new(rate, gate), dsp::LevelMeter::new(rate), r));
+                    .map(|r| (channels.max(1), rate, dsp::NoiseGate::new(rate, gate), dsp::LevelMeter::new(rate), r));
             }
             Ok(Msg::Data(x)) => {
-                let Some((channels, gate, meter, resampler)) = chain.as_mut() else { continue };
+                let Some((channels, _, gate, meter, resampler)) = chain.as_mut() else { continue };
                 let (gain_db, new_gate) = *params.lock().unwrap();
                 if new_gate != gate_db {
                     gate.set_threshold(new_gate);
                     gate_db = new_gate;
                 }
                 let mut mono = dsp::downmix(&x, *channels);
-                dsp::apply_gain(&mut mono, dsp::db_to_gain(gain_db));
+                if muted.load(Ordering::SeqCst) {
+                    mono.fill(0.0);
+                } else {
+                    dsp::apply_gain(&mut mono, dsp::db_to_gain(gain_db));
+                }
                 if let Some(level) = meter.push(&mono) {
                     on_level(level);
                 }
@@ -207,6 +225,16 @@ fn process_loop(
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => break,
         }
+    }
+    // End of capture: push silence through the gate and resampler (which also releases the audio
+    // they still hold), long enough for the engine's end-of-speech detection (1.2 s) to finish
+    // the last phrase.
+    if let Some((_, rate, gate, _, resampler)) = chain.as_mut() {
+        let tail = (*rate as f32 * TRAILING_SILENCE_S) as usize;
+        let silence = vec![0.0f32; gate.delay() + tail];
+        let out = resampler.process(&gate.process(&silence));
+        let _ = sender.send(&out);
+        let _ = sender.send(&resampler.flush());
     }
 }
 
@@ -339,6 +367,64 @@ mod tests {
         let v = states.lock().unwrap().clone();
         assert!(matches!(&v[0], InputState::Listening { device, builtin: true } if device == "MacBook Pro Microphone"), "{v:?}");
         assert!(on_interface(&v), "never moved back to the interface: {v:?}");
+    }
+
+    /// A stand-in engine that records every 16 kHz sample it is sent, in order.
+    fn collector() -> (u16, Arc<Mutex<Vec<f32>>>) {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let got = Arc::new(Mutex::new(Vec::new()));
+        let g = got.clone();
+        std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut ws = tungstenite::accept(stream).unwrap();
+            while let Ok(msg) = ws.read() {
+                if let tungstenite::Message::Binary(b) = msg {
+                    g.lock().unwrap().extend(b.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])));
+                }
+            }
+        });
+        (port, got)
+    }
+
+    fn live_tone() -> Arc<SwitchingSource> {
+        Arc::new(SwitchingSource { devices: Mutex::new(vec![input("Scarlett 2i2 USB", true)]) })
+    }
+
+    #[test]
+    fn mute_sends_silence_and_flattens_the_meter() {
+        let (port, got) = collector();
+        let levels = Arc::new(Mutex::new(Vec::<Level>::new()));
+        let l2 = levels.clone();
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), port, "t".into(),
+            move |lv| l2.lock().unwrap().push(lv), |_| {}, Duration::from_millis(50));
+        std::thread::sleep(Duration::from_millis(500));
+        assert!(got.lock().unwrap().iter().any(|v| *v != 0.0), "tone never reached the engine");
+        p.set_muted(true);
+        std::thread::sleep(Duration::from_millis(300));      // let the gate's look-ahead drain
+        let mark = got.lock().unwrap().len();
+        let lv_mark = levels.lock().unwrap().len();
+        std::thread::sleep(Duration::from_millis(500));
+        let after: Vec<f32> = got.lock().unwrap()[mark..].to_vec();
+        assert!(after.len() >= 3200, "audio stopped flowing while muted ({} samples)", after.len());
+        assert!(after.iter().all(|v| *v == 0.0), "sound sent while muted");
+        assert!(levels.lock().unwrap()[lv_mark..].iter().all(|l| l.bars.iter().all(|b| *b == 0.0)));
+        p.set_muted(false);
+        std::thread::sleep(Duration::from_millis(500));
+        assert!(got.lock().unwrap()[mark + after.len()..].iter().any(|v| *v != 0.0), "no sound after unmute");
+    }
+
+    #[test]
+    fn stopping_sends_trailing_silence_so_the_last_phrase_finishes() {
+        let (port, got) = collector();
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), port, "t".into(),
+            |_| {}, |_| {}, Duration::from_millis(50));
+        std::thread::sleep(Duration::from_millis(500));
+        p.stop();
+        std::thread::sleep(Duration::from_millis(200));
+        let v = got.lock().unwrap().clone();
+        let trailing = v.iter().rev().take_while(|x| **x == 0.0).count();
+        assert!(trailing >= 16_000 * 13 / 10, "only {trailing} samples of silence after stop");
     }
 
     #[test]

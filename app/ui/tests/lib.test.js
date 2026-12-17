@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -51,4 +51,32 @@ test("a restarted engine keeps the old lines and adds its own after them", () =>
   assert.deepEqual(order, ["100:1", "100:2", "200:1"]);
   assert.equal(segs.get("100:1").src, "a");
   assert.equal(segs.get("200:1").src, "new");
+});
+
+// Meetings and mute: what the pill says, most important first.
+const st = (o) => pillState({ engine: "ready", input: "listening", meeting: true, muted: false, ...o });
+
+test("pill: engine problems win over everything", () => {
+  assert.equal(st({ engine: "engine-down", muted: true }), "engine-down");
+  assert.equal(st({ engine: "loading" }), "loading");
+});
+
+test("pill: before Start meeting it is not started, even with a live input", () => {
+  assert.equal(st({ meeting: false }), "idle");
+});
+
+test("pill: muted wins over input state during a meeting", () => {
+  assert.equal(st({ muted: true }), "muted");
+  assert.equal(st({ muted: true, input: "no-input" }), "muted");
+});
+
+test("pill: listening and no-input during a meeting", () => {
+  assert.equal(st({}), "listening");
+  assert.equal(st({ input: "no-input" }), "no-input");
+  assert.equal(st({ input: null }), "loading");   // meeting started, mic still opening
+});
+
+test("pill: muted label in both scripts", () => {
+  assert.equal(pillLabel("muted", "hant"), "已靜音");
+  assert.equal(pillLabel("muted", "hans"), "已静音");
 });

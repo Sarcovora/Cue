@@ -1,6 +1,6 @@
 // Main window: the interpreter's teleprompter (layout A). Talks to the engine's event feed
 // (docs/protocol.md) and to the Rust shell through Tauri commands and events.
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot } from "./lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState as statePill } from "./lib.js";
 
 const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
@@ -23,7 +23,7 @@ function applySettings() {
   $("sideBtn").classList.toggle("on", S.scripture_panel);
   for (const id of nodes.keys()) render(id);
   renderSide();
-  renderPill();
+  renderMeeting();
 }
 
 function saveSettings() {
@@ -34,12 +34,10 @@ function saveSettings() {
 
 // ---------------------------------------------------------------- recording pill
 const pill = { engine: "loading", input: null, builtin: false, bars: new Array(9).fill(0) };
+const meeting = { active: false, muted: false };
 
 function pillState() {
-  if (pill.engine === "engine-down") return "engine-down";
-  if (pill.engine !== "ready") return "loading";
-  if (pill.input === "no-input") return "no-input";
-  return pill.input === "listening" ? "listening" : "idle";
+  return statePill({ engine: pill.engine, input: pill.input, meeting: meeting.active, muted: meeting.muted });
 }
 
 function renderPill() {
@@ -51,6 +49,18 @@ function renderPill() {
   el.querySelector(".label").textContent = label;
   el.title = state === "listening" && pill.builtin
     ? "The built-in microphone will hear your own voice. Use the meeting microphone feed." : "";
+}
+
+function renderMeeting() {
+  const b = $("meetBtn"), hans = S.script === "hans";
+  b.textContent = meeting.active ? (hans ? "结束聚会" : "結束聚會") : (hans ? "开始聚会" : "開始聚會");
+  b.title = meeting.active ? "End meeting: close the microphone" : "Start meeting: clear the screen and open the microphone";
+  b.classList.toggle("end", meeting.active);
+  const m = $("muteBtn");
+  m.disabled = !meeting.active;
+  m.setAttribute("aria-pressed", String(meeting.muted));
+  m.title = m.ariaLabel = meeting.muted ? "Unmute" : "Mute";
+  renderPill(); renderBars();
 }
 
 function renderBars() {
@@ -68,6 +78,7 @@ listen("input-state", (st) => {
   pill.builtin = !!st.builtin;
   renderPill(); renderBars();
 });
+listen("meeting-state", (m) => { Object.assign(meeting, m); renderMeeting(); });
 listen("audio-level", (lv) => {
   pill.bars = smooth(pill.bars, lv.bars.map((x) => x));
   renderBars();
@@ -250,11 +261,13 @@ async function engineInfo() {
   try { return await invoke("engine_info"); } catch { return null; }
 }
 
+let engine = null;   // {port, token} of the engine we are connected to
+
 async function connect() {
   const info = await engineInfo();
   if (!info) { setTimeout(connect, 1000); return; }
   if (!TAURI) { pill.engine = "ready"; renderPill(); }
-  port = info.port;
+  port = info.port; engine = info;
   const ws = new WebSocket(`ws://127.0.0.1:${info.port}/ws?token=${encodeURIComponent(info.token)}`);
   ws.onmessage = (e) => { try { handle(JSON.parse(e.data)); } catch (err) { console.error(err); } };
   ws.onclose = () => setTimeout(connect, 1000);     // engine restarted: ask for the new port
@@ -267,6 +280,22 @@ document.querySelectorAll("#scriptSel button").forEach((b) =>
 $("smaller").onclick = () => { S.text_size = Math.max(16, S.text_size - 3); applySettings(); saveSettings(); };
 $("bigger").onclick = () => { S.text_size = Math.min(80, S.text_size + 3); applySettings(); saveSettings(); };
 $("srcBtn").onclick = () => { S.show_english = !S.show_english; applySettings(); saveSettings(); };
+$("meetBtn").onclick = async () => {
+  const b = $("meetBtn"); b.disabled = true;
+  try {
+    if (!meeting.active && engine) {
+      // a new meeting starts with a clean screen (what was shown last time is not kept)
+      await fetch(`http://127.0.0.1:${engine.port}/api/clear?token=${encodeURIComponent(engine.token)}`,
+        { method: "POST" }).catch(() => {});
+    }
+    Object.assign(meeting, await invoke(meeting.active ? "end_meeting" : "start_meeting"));
+  } catch { /* the shell reports state through events too */ }
+  b.disabled = false; renderMeeting();
+};
+$("muteBtn").onclick = async () => {
+  try { Object.assign(meeting, await invoke("set_muted", { muted: !meeting.muted })); } catch {}
+  renderMeeting();
+};
 $("sideBtn").onclick = () => { S.scripture_panel = !S.scripture_panel; applySettings(); saveSettings(); };
 
 invoke("get_settings").then((s) => {
@@ -274,5 +303,6 @@ invoke("get_settings").then((s) => {
   for (const k of Object.keys(S)) if (k in s) S[k] = s[k];
   applySettings();
 }).catch(() => applySettings());
-renderPill(); renderBars();
+invoke("meeting_state").then((m) => { Object.assign(meeting, m); renderMeeting(); }).catch(() => {});
+renderMeeting();
 connect();

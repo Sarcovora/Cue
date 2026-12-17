@@ -2,10 +2,12 @@
 
 mod audio;
 mod engine;
+mod meeting;
 mod settings;
 
 use audio::{AudioPipeline, InputSource};
 use engine::{EngineCommand, EngineState, EngineSupervisor};
+use meeting::Meeting;
 use serde::Serialize;
 use settings::AppSettings;
 use std::path::PathBuf;
@@ -33,9 +35,62 @@ struct Engine {
     supervisor: Mutex<Option<EngineSupervisor>>,
 }
 
-/// The running audio path; exists only while the engine is ready.
+/// The running audio path; exists only during a meeting while the engine is ready.
 struct Audio {
     pipeline: Mutex<Option<AudioPipeline>>,
+    meeting: Mutex<Meeting>,
+}
+
+/// Open or close the microphone to match the meeting and the engine.
+fn sync_audio(app: &tauri::AppHandle) {
+    let m = *app.state::<Audio>().meeting.lock().unwrap();
+    let port = app.state::<Engine>().info.lock().unwrap().as_ref().map(|i| i.port);
+    stop_audio(app);
+    if let Some(port) = meeting::capture_port(m.active, port) {
+        start_audio(app, port);
+        if let Some(p) = app.state::<Audio>().pipeline.lock().unwrap().as_ref() {
+            p.set_muted(m.muted);
+        }
+    }
+}
+
+#[tauri::command]
+fn meeting_state(state: tauri::State<Audio>) -> Meeting {
+    *state.meeting.lock().unwrap()
+}
+
+#[tauri::command]
+async fn start_meeting(app: tauri::AppHandle) -> Meeting {
+    app.state::<Audio>().meeting.lock().unwrap().start();
+    sync_audio(&app);
+    let m = *app.state::<Audio>().meeting.lock().unwrap();
+    let _ = app.emit("meeting-state", &m);
+    m
+}
+
+/// Async: stopping sends a short trailing silence and joins the audio threads.
+#[tauri::command]
+async fn end_meeting(app: tauri::AppHandle) -> Meeting {
+    app.state::<Audio>().meeting.lock().unwrap().end();
+    sync_audio(&app);
+    let m = *app.state::<Audio>().meeting.lock().unwrap();
+    let _ = app.emit("meeting-state", &m);
+    m
+}
+
+#[tauri::command]
+fn set_muted(app: tauri::AppHandle, muted: bool) -> Meeting {
+    let audio = app.state::<Audio>();
+    let m = {
+        let mut m = audio.meeting.lock().unwrap();
+        m.muted = muted && m.active;
+        *m
+    };
+    if let Some(p) = audio.pipeline.lock().unwrap().as_ref() {
+        p.set_muted(m.muted);
+    }
+    let _ = app.emit("meeting-state", &m);
+    m
 }
 
 fn start_audio(app: &tauri::AppHandle, port: u16) {
@@ -79,12 +134,7 @@ async fn set_settings(app: tauri::AppHandle, s: AppSettings) -> Result<(), Strin
     s.save(&state.dir).map_err(|e| e.to_string())?;
     let old = std::mem::replace(&mut *state.current.lock().unwrap(), s.clone());
     if old.input_device != s.input_device {
-        // a different input: reopen capture on the engine's current port
-        let port = app.state::<Engine>().info.lock().unwrap().as_ref().map(|i| i.port);
-        stop_audio(&app);
-        if let Some(port) = port {
-            start_audio(&app, port);
-        }
+        sync_audio(&app); // a different input: reopen capture (only if a meeting is running)
     } else if let Some(p) = app.state::<Audio>().pipeline.lock().unwrap().as_ref() {
         p.update(s.gain_db, s.gate_db);
     }
@@ -117,10 +167,7 @@ fn start_engine(app: &tauri::AppHandle) {
                 _ => None,
             };
             let _ = handle.emit("engine-state", &st);
-            match st {
-                EngineState::Ready { port } => start_audio(&handle, port),
-                _ => stop_audio(&handle),
-            }
+            sync_audio(&handle); // capture only during a meeting with a ready engine
         },
     );
     *engine.supervisor.lock().unwrap() = Some(sup);
@@ -132,7 +179,7 @@ fn main() {
             let dir = app.path().app_data_dir()?;
             let current = Mutex::new(AppSettings::load(&dir));
             app.manage(Settings { dir, current });
-            app.manage(Audio { pipeline: Mutex::new(None) });
+            app.manage(Audio { pipeline: Mutex::new(None), meeting: Mutex::new(Meeting::default()) });
             app.manage(Engine {
                 token: engine::new_token(),
                 info: Mutex::new(None),
@@ -141,7 +188,10 @@ fn main() {
             start_engine(app.handle());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_settings, set_settings, engine_info, list_inputs])
+        .invoke_handler(tauri::generate_handler![
+            get_settings, set_settings, engine_info, list_inputs,
+            meeting_state, start_meeting, end_meeting, set_muted
+        ])
         .build(tauri::generate_context!())
         .expect("error while building Cue");
     app.run(|app, event| {

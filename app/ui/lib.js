@@ -11,8 +11,8 @@ export function smooth(prev, next) {
 }
 
 const LABELS = {
-  hant: { idle: "未開始", loading: "載入中", listening: "聆聽中", "no-input": "沒有聲音", "engine-down": "引擎已停止" },
-  hans: { idle: "未开始", loading: "载入中", listening: "聆听中", "no-input": "没有声音", "engine-down": "引擎已停止" },
+  hant: { idle: "未開始", loading: "載入中", listening: "聆聽中", muted: "已靜音", "no-input": "沒有聲音", "engine-down": "引擎已停止" },
+  hans: { idle: "未开始", loading: "载入中", listening: "聆听中", muted: "已静音", "no-input": "没有声音", "engine-down": "引擎已停止" },
 };
 
 /** The word shown in the recording pill for a state, in the reader's script. */
@@ -45,4 +45,18 @@ export function applySnapshot(order, segs, port, segments) {
     kept.push(k);
   }
   return kept;
+}
+
+/**
+ * What the recording pill shows, most important first: engine problems, then whether a meeting
+ * is running, then mute, then the input. `engine`: "ready" | "loading" | "engine-down";
+ * `input`: "listening" | "no-input" | null (not reported yet).
+ */
+export function pillState({ engine, input, meeting, muted }) {
+  if (engine === "engine-down") return "engine-down";
+  if (engine !== "ready") return "loading";
+  if (!meeting) return "idle";
+  if (muted) return "muted";
+  if (input === "no-input") return "no-input";
+  return input === "listening" ? "listening" : "loading";
 }

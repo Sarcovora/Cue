@@ -89,6 +89,10 @@ an `admin_token` in `config.toml`, then open `http://<this computer's IP>:8765/`
   that device.
 * The number at the top right is the measured time from a phrase being committed to its first
   translated characters.
+* In the desktop app, **開始聚會 / 結束聚會** (Start / End meeting) opens and closes the
+  microphone; Start also clears the screen from last time. The round microphone button at the
+  bottom mutes during a meeting (for singing or announcements): Cue then hears silence, so the
+  phrase in progress still finishes, and the pill reads 已靜音.
 * **經文** opens the scripture sidebar: the cited passage on the publisher's own site
   (網上聖經恢復本, recoveryversion.com.tw), with the cited verse highlighted, and a list of every
   reference cited in this meeting. Cue copies no verse text; the page comes straight from their site,
@@ -213,6 +217,8 @@ Cue downloads these at setup; they are not part of this repository and each has 
 * Translation: [Gemma 4](https://ai.google.dev/gemma) through [Ollama](https://ollama.com), under the
   Gemma Terms of Use.
 * Chinese conversion: [OpenCC](https://github.com/BYVoid/OpenCC) via `opencc-python-reimplemented`.
+* Icons in the desktop app: [Lucide](https://lucide.dev) (ISC license). The look follows
+  [Handy](https://handy.computer) (MIT).
 
 The Recovery Version text is copyrighted by Living Stream Ministry and is not included. The 經文
 sidebar shows the publisher's own website (網上聖經恢復本, recoveryversion.com.tw).
