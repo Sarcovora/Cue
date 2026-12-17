@@ -96,6 +96,17 @@ an `admin_token` in `config.toml`, then open `http://<this computer's IP>:8765/`
   of time: as soon as a book and chapter are heard (before the verse number), and the chapters
   either side of each cited one.
 
+## Desktop app (in development)
+
+A native app (Tauri, in `app/`) is replacing the browser screen. It starts the engine itself and
+captures audio in Rust. To run it from source you also need [Rust](https://rustup.rs) and Node.js:
+
+```bash
+cd app
+npm install
+npx tauri dev          # uses the repository's .venv to run the engine
+```
+
 ## Useful commands
 
 ```bash

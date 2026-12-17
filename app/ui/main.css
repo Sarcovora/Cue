@@ -1,0 +1,77 @@
+/* Main window, layout A: text column + 經文 panel. Tokens come from theme.css. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font-family: var(--font-ui); font-size: 15px; line-height: 24px; }
+body { display: flex; flex-direction: column; --size: 34px; }
+button { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-control); padding: 3px 10px; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--wash); }
+button:disabled { opacity: .4; cursor: default; }
+button.on { background: var(--pink-pick); border-color: transparent; color: var(--plum); font-weight: 700; }
+
+/* ---- top bar */
+#bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line);
+  -webkit-user-select: none; user-select: none; }
+#bar .grow { flex: 1; }
+.wordmark { font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--pink);
+  -webkit-text-stroke: 1.5px var(--wordmark-stroke); letter-spacing: .5px; line-height: 1; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; }
+.seg button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.seg button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; border-left: none; }
+
+/* ---- recording pill (Handy's overlay, in the bar) */
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px;
+  border-radius: 24px; border: 1px solid var(--line); background: var(--bg); }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+.pill .wave { display: flex; align-items: center; gap: 3px; height: 18px; }
+.pill .wave i { display: block; width: 4px; height: 3px; border-radius: 2px; background: var(--line-strong);
+  transition: height 80ms linear; }
+.pill .label { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.pill[data-state="listening"] .dot { background: var(--pink); animation: pulse 1.9s var(--ease-glide) infinite; }
+.pill[data-state="listening"] .wave i { background: var(--pink); }
+.pill[data-state="loading"] .wave i { animation: arming 900ms ease-in-out infinite alternate; }
+.pill[data-state="loading"] .wave i:nth-child(2n) { animation-delay: 150ms; }
+.pill[data-state="loading"] .wave i:nth-child(3n) { animation-delay: 300ms; }
+.pill[data-state="no-input"] .dot, .pill.builtin .dot { background: var(--warn); }
+.pill[data-state="no-input"] .label, .pill.builtin .label { color: var(--warn); }
+.pill[data-state="engine-down"] .dot { background: var(--error); }
+.pill[data-state="engine-down"] .label { color: var(--error); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--pink-soft); } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes arming { from { transform: scaleY(.55); } to { transform: scaleY(1.5); } }
+
+/* ---- layout */
+#wrap { flex: 1; display: flex; min-height: 0; }
+#main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#feed { flex: 1; overflow-y: auto; padding: 12px 20px 30vh; }
+.line { padding: 6px 12px; border-radius: var(--radius-card); margin: 2px 0; transition: opacity .3s var(--ease-glide); }
+.line .tx { font-size: var(--size); line-height: 1.45; font-weight: 500; }
+.line .tx.zh-hant { font-family: var(--font-hant); }
+.line .tx.zh-hans { font-family: var(--font-hans); }
+.line .src { font-size: 14px; color: var(--ink-3); margin-top: 2px; }
+.line.pending .tx { color: var(--ink-3); }
+.line.live { background: var(--wash); }
+.line.live:last-child:not(.done) .tx::after { content: ""; display: inline-block; width: 2px; height: .8em;
+  background: var(--pink); margin-left: 3px; vertical-align: -0.08em; }
+.line.old { opacity: .45; }
+.line.err .tx::after { content: " ⚠"; color: var(--error); }
+body.nosrc .line .src { display: none; }
+#partial { padding: 8px 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 15px;
+  font-style: italic; min-height: 40px; }
+#partial::before { content: "🎙 "; font-style: normal; }
+
+/* ---- 經文 panel */
+#side { display: none; width: 40%; max-width: 620px; min-width: 300px; flex-direction: column;
+  border-left: 1px solid var(--line); background: var(--panel); }
+body.side #side { display: flex; }
+#side .head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 6px; }
+#side .cur { flex: 1; color: var(--ui-pink); font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+#side .cur a { color: inherit; text-decoration: none; }
+#side .cur a:hover { text-decoration: underline; }
+#refs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; max-height: 30%; overflow-y: auto; }
+#refs button { padding: 2px 8px; font-size: 13px; border-radius: var(--radius-chip); }
+#side .empty { color: var(--ink-3); padding: 16px 14px; font-size: 15px; line-height: 1.6; }
+#frames { flex: 1; position: relative; display: none; margin: 0 12px 12px; border-radius: var(--radius-card);
+  overflow: hidden; border: 1px solid var(--line); background: #fff; }
+#frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; }
+#frames iframe.shown { visibility: visible; }

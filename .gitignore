@@ -49,3 +49,4 @@ Thumbs.db
 
 # design mockups from brainstorming sessions
 .superpowers/
+app/src-tauri/gen/

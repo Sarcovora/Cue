@@ -1,0 +1,47 @@
+/* Colours, type and shape, after Handy (cjpais/Handy src/styles/theme.css, App.css).
+   Light and dark follow the system unless <html data-theme="light|dark"> says otherwise. */
+:root {
+  --light-text: #0f0f0f;  --dark-text: #fbfbfb;
+  --light-bg: #fbfbfb;    --dark-bg: #2c2b29;
+  --light-pink: #faa2ca;  --dark-pink: #f28cbb;
+  --plum: #382731;
+  --ui-pink: #da5893;
+  --mid-gray: #808080;
+  --light-warn: #d97706;  --dark-warn: #fbbf24;
+  --light-error: #dc2626; --dark-error: #f87171;
+
+  --radius-panel: 16px; --radius-card: 12px; --radius-control: 10px; --radius-chip: 6px;
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-hant: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-hans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+
+  --text: var(--light-text); --bg: var(--light-bg); --pink: var(--light-pink);
+  --warn: var(--light-warn); --error: var(--light-error);
+  --wordmark-stroke: var(--plum);
+  --panel: #f4f2ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --text: var(--dark-text); --bg: var(--dark-bg); --pink: var(--dark-pink);
+    --warn: var(--dark-warn); --error: var(--dark-error);
+    --wordmark-stroke: var(--dark-text);
+    --panel: #252422;
+  }
+}
+:root[data-theme="dark"] {
+  --text: var(--dark-text); --bg: var(--dark-bg); --pink: var(--dark-pink);
+  --warn: var(--dark-warn); --error: var(--dark-error);
+  --wordmark-stroke: var(--dark-text);
+  --panel: #252422;
+}
+:root {
+  --ink-2: color-mix(in srgb, var(--text) 60%, transparent);
+  --ink-3: var(--mid-gray);
+  --line: color-mix(in srgb, var(--mid-gray) 20%, transparent);
+  --line-strong: color-mix(in srgb, var(--mid-gray) 80%, transparent);
+  --wash: color-mix(in srgb, var(--mid-gray) 10%, transparent);
+  --pink-soft: color-mix(in srgb, var(--pink) 20%, transparent);
+  --pink-pick: color-mix(in srgb, var(--pink) 80%, transparent);
+}

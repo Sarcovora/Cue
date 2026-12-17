@@ -21,3 +21,26 @@ jobs:
       # The tests use a fake translator and no microphone, so no models are downloaded.
       # They include the public-repo hygiene check (tests/test_repo_hygiene.py).
       - run: python -m pytest -q
+
+  app-rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - run: cargo test --manifest-path app/src-tauri/Cargo.toml
+
+  app-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test "app/ui/tests/*.test.js"

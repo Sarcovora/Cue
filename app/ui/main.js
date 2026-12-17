@@ -1,0 +1,269 @@
+// Main window: the interpreter's teleprompter (layout A). Talks to the engine's event feed
+// (docs/protocol.md) and to the Rust shell through Tauri commands and events.
+import { barHeight, smooth, pillLabel, dbToLevel } from "./lib.js";
+
+const TAURI = window.__TAURI__;
+const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
+const listen = (ev, fn) => (TAURI ? TAURI.event.listen(ev, (e) => fn(e.payload)) : null);
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------- settings
+const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, theme: "system" };
+let settings = null;     // the full AppSettings from the shell, saved back on change
+
+function applySettings() {
+  document.body.style.setProperty("--size", S.text_size + "px");
+  document.body.classList.toggle("nosrc", !S.show_english);
+  document.body.classList.toggle("side", S.scripture_panel);
+  if (S.theme === "light" || S.theme === "dark") document.documentElement.dataset.theme = S.theme;
+  else delete document.documentElement.dataset.theme;
+  document.documentElement.lang = S.script === "hans" ? "zh-Hans" : "zh-Hant";
+  document.querySelectorAll("#scriptSel button").forEach((b) => b.classList.toggle("on", b.dataset.s === S.script));
+  $("srcBtn").classList.toggle("on", S.show_english);
+  $("sideBtn").classList.toggle("on", S.scripture_panel);
+  for (const id of nodes.keys()) render(id);
+  renderSide();
+  renderPill();
+}
+
+function saveSettings() {
+  if (!settings) return;
+  Object.assign(settings, S);
+  invoke("set_settings", { s: settings }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- recording pill
+const pill = { engine: "loading", input: null, builtin: false, bars: new Array(9).fill(0) };
+
+function pillState() {
+  if (pill.engine === "engine-down") return "engine-down";
+  if (pill.engine !== "ready") return "loading";
+  if (pill.input === "no-input") return "no-input";
+  return pill.input === "listening" ? "listening" : "idle";
+}
+
+function renderPill() {
+  const el = $("pill"), state = pillState();
+  el.dataset.state = state;
+  el.classList.toggle("builtin", state === "listening" && pill.builtin);
+  const label = state === "listening" && pill.builtin
+    ? (S.script === "hans" ? "内建麦克风" : "內建麥克風") : pillLabel(state, S.script);
+  el.querySelector(".label").textContent = label;
+  el.title = state === "listening" && pill.builtin
+    ? "The built-in microphone will hear your own voice. Use the meeting microphone feed." : "";
+}
+
+function renderBars() {
+  const bars = $("pill").querySelectorAll(".wave i");
+  const live = pillState() === "listening";
+  bars.forEach((b, i) => { b.style.height = (live ? barHeight(pill.bars[i]) : 3) + "px"; });
+}
+
+listen("engine-state", (st) => {
+  pill.engine = st.state === "ready" ? "ready" : st.state === "starting" ? "loading" : "engine-down";
+  renderPill(); renderBars();
+});
+listen("input-state", (st) => {
+  pill.input = st.state === "listening" ? "listening" : "no-input";
+  pill.builtin = !!st.builtin;
+  renderPill(); renderBars();
+});
+listen("audio-level", (lv) => {
+  pill.bars = smooth(pill.bars, lv.bars.map((x) => x));
+  renderBars();
+});
+
+// ---------------------------------------------------------------- feed
+const KEEP = 60;
+const feed = $("feed"), partialEl = $("partial");
+const segs = new Map(), nodes = new Map();
+let targets = ["zh"];
+
+function textFor(seg) {
+  const o = seg.out[targets[0]];
+  if (!o) return { text: "", done: false, error: null };
+  const t = targets[0] === "zh" && S.script === "hans" ? (o.hans ?? o.text) : o.text;
+  return { text: t || "", done: !!o.done, error: o.error || null };
+}
+
+function ensureNode(id) {
+  let el = nodes.get(id);
+  if (el) return el;
+  el = document.createElement("div");
+  el.className = "line";
+  const tx = document.createElement("div"); tx.className = "tx";
+  const src = document.createElement("div"); src.className = "src";
+  el.append(tx, src);
+  feed.appendChild(el);
+  nodes.set(id, el);
+  while (nodes.size > KEEP) {
+    const [oldId, oldEl] = nodes.entries().next().value;
+    oldEl.remove(); nodes.delete(oldId); segs.delete(oldId);
+  }
+  return el;
+}
+
+function render(id) {
+  const seg = segs.get(id); if (!seg) return;
+  const el = ensureNode(id);
+  const { text, done, error } = textFor(seg);
+  el.firstChild.textContent = text || "…";
+  el.firstChild.className = "tx " + (targets[0] === "zh" ? (S.script === "hans" ? "zh-hans" : "zh-hant") : "");
+  el.lastChild.textContent = seg.src;
+  el.classList.toggle("pending", !text);
+  el.classList.toggle("done", done);
+  el.classList.toggle("err", !!error);
+}
+
+function markLive() {
+  const ids = [...nodes.keys()];
+  ids.forEach((id, i) => {
+    const el = nodes.get(id);
+    el.classList.toggle("live", i >= ids.length - 2);
+    el.classList.toggle("old", i < ids.length - 8);
+  });
+}
+
+const nearBottom = () => feed.scrollHeight - feed.scrollTop - feed.clientHeight < 200;
+const scrollDown = (force) => { if (force || nearBottom()) feed.scrollTop = feed.scrollHeight; };
+
+// ---------------------------------------------------------------- 經文 panel with preloaded pages
+const SITE = "https://www.recoveryversion.com.tw/";
+const POOL_MAX = 5, READY_MS = 900;   // their page needs ~2.5 s; keep chapters loaded ahead
+const pool = new Map();               // chapter url -> {frame, url, used}
+const chapterOf = (url) => url.split("?")[0];
+let refList = [], shownUrl = "";
+
+function refLabel(ev) { return S.script === "hans" ? ev.zh.hans : ev.zh.text; }
+
+function makeFrame(url) {
+  const f = document.createElement("iframe");
+  f.title = "聖經恢復本"; f.referrerPolicy = "no-referrer";
+  f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
+  const slot = { frame: f, url, used: Date.now() };
+  f.src = url;
+  $("frames").appendChild(f);
+  return slot;
+}
+
+function trimPool() {
+  const shownCh = chapterOf(shownUrl);
+  const idle = [...pool.entries()].filter(([ch]) => ch !== shownCh).sort((a, b) => a[1].used - b[1].used);
+  while (pool.size > POOL_MAX && idle.length) { const [ch, s] = idle.shift(); s.frame.remove(); pool.delete(ch); }
+}
+
+function preload(url) {
+  if (!S.scripture_panel || !url || !url.startsWith(SITE)) return;
+  const ch = chapterOf(url), slot = pool.get(ch);
+  if (slot) { slot.used = Date.now(); return; }
+  pool.set(ch, makeFrame(url)); trimPool();
+}
+
+function reveal(slot) { for (const s of pool.values()) s.frame.classList.toggle("shown", s === slot); }
+
+function showRef(ev) {
+  shownUrl = ev.url;
+  const ch = chapterOf(ev.url);
+  let slot = pool.get(ch);
+  if (!slot) { slot = makeFrame(ev.url); pool.set(ch, slot); }
+  else if (slot.url !== ev.url) {        // chapter ready: show it now, swap in the exact verse later
+    const next = makeFrame(ev.url);
+    next.frame.addEventListener("load", () => setTimeout(() => {
+      if (pool.get(ch) !== slot || chapterOf(shownUrl) !== ch) { next.frame.remove(); return; }
+      pool.set(ch, next); slot.frame.remove();
+      if (shownUrl === ev.url) reveal(next);
+    }, READY_MS));
+  }
+  slot.used = Date.now(); reveal(slot); trimPool(); renderSide();
+}
+
+function addRef(ev) {
+  if (!ev || !ev.url || !ev.url.startsWith(SITE)) return;
+  refList = [ev, ...refList.filter((r) => r.ref !== ev.ref)].slice(0, 30);
+  showRef(ev);
+}
+
+function renderSide() {
+  const cur = refList.find((r) => r.url === shownUrl);
+  const curEl = $("curRef"); curEl.textContent = "";
+  if (cur) {
+    const a = document.createElement("a");
+    a.href = cur.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = refLabel(cur) + " ↗";
+    curEl.appendChild(a);
+  }
+  const box = $("refs"); box.textContent = "";
+  for (const r of refList) {
+    const b = document.createElement("button");
+    b.textContent = refLabel(r); b.classList.toggle("on", r.url === shownUrl);
+    b.onclick = () => showRef(r);
+    box.appendChild(b);
+  }
+  $("sideEmpty").style.display = refList.length ? "none" : "";
+  $("frames").style.display = refList.length ? "block" : "none";
+}
+
+// ---------------------------------------------------------------- engine events
+function handle(ev) {
+  const stick = nearBottom();
+  switch (ev.type) {
+    case "hello": targets = ev.targets || ["zh"]; break;
+    case "snapshot":
+      feed.textContent = ""; nodes.clear(); segs.clear();
+      for (const s of ev.segments) { segs.set(s.id, { src: s.src, out: s.out || {} }); render(s.id); }
+      partialEl.textContent = ev.partial || "";
+      if (ev.scripture && !refList.some((r) => r.ref === ev.scripture.ref)) addRef(ev.scripture);
+      markLive(); scrollDown(true);
+      return;
+    case "segment": segs.set(ev.id, { src: ev.src, out: {} }); render(ev.id); markLive(); break;
+    case "delta": {
+      const s = segs.get(ev.id); if (!s) return;
+      s.out[ev.target] = { text: ev.text, hans: ev.hans, done: ev.done, error: ev.error };
+      if (ev.target === targets[0]) render(ev.id);
+      break;
+    }
+    case "partial": partialEl.textContent = ev.text; break;
+    case "scripture": addRef(ev); (ev.near || []).forEach(preload); break;
+    case "scripture_preload": (ev.urls || []).forEach(preload); break;
+    case "clear":
+      feed.textContent = ""; nodes.clear(); segs.clear(); refList = []; shownUrl = "";
+      for (const s of pool.values()) s.frame.remove();
+      pool.clear(); renderSide(); partialEl.textContent = ""; break;
+  }
+  if (stick) scrollDown(true);
+}
+
+// ---------------------------------------------------------------- connection
+// The shell tells us the engine's port and token (engine_info). In a plain browser, for testing,
+// they can be given as ?port=…&token=…. Until either is known the pill shows "loading".
+async function engineInfo() {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("port")) return { port: +qs.get("port"), token: qs.get("token") || "" };
+  try { return await invoke("engine_info"); } catch { return null; }
+}
+
+async function connect() {
+  const info = await engineInfo();
+  if (!info) { setTimeout(connect, 1000); return; }
+  if (!TAURI) { pill.engine = "ready"; renderPill(); }
+  const ws = new WebSocket(`ws://127.0.0.1:${info.port}/ws?token=${encodeURIComponent(info.token)}`);
+  ws.onmessage = (e) => { try { handle(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+  ws.onclose = () => setTimeout(connect, 1000);     // engine restarted: ask for the new port
+  ws.onerror = () => ws.close();
+}
+
+// ---------------------------------------------------------------- controls
+document.querySelectorAll("#scriptSel button").forEach((b) =>
+  (b.onclick = () => { S.script = b.dataset.s; applySettings(); saveSettings(); }));
+$("smaller").onclick = () => { S.text_size = Math.max(16, S.text_size - 3); applySettings(); saveSettings(); };
+$("bigger").onclick = () => { S.text_size = Math.min(80, S.text_size + 3); applySettings(); saveSettings(); };
+$("srcBtn").onclick = () => { S.show_english = !S.show_english; applySettings(); saveSettings(); };
+$("sideBtn").onclick = () => { S.scripture_panel = !S.scripture_panel; applySettings(); saveSettings(); };
+
+invoke("get_settings").then((s) => {
+  settings = s;
+  for (const k of Object.keys(S)) if (k in s) S[k] = s[k];
+  applySettings();
+}).catch(() => applySettings());
+renderPill(); renderBars();
+connect();

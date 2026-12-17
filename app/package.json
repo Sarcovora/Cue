@@ -1,0 +1,12 @@
+{
+  "name": "cue-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"ui/tests/*.test.js\"",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

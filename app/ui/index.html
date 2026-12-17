@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue</title>
+<link rel="preconnect" href="https://www.recoveryversion.com.tw">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="main.css">
+</head>
+<body>
+<header id="bar">
+  <span class="wordmark">cue</span>
+  <span id="pill" class="pill" data-state="loading" title="">
+    <span class="dot"></span>
+    <span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="label"></span>
+  </span>
+  <span class="grow"></span>
+  <span class="seg" id="scriptSel"><button data-s="hant">繁</button><button data-s="hans">简</button></span>
+  <span class="seg"><button id="smaller" title="smaller text">A−</button><button id="bigger" title="larger text">A+</button></span>
+  <button id="srcBtn" class="ctl" title="show English">EN</button>
+  <button id="sideBtn" class="ctl" title="scripture panel">經文</button>
+  <button id="gear" class="ctl" title="settings (coming soon)" disabled>⚙︎</button>
+</header>
+
+<div id="wrap">
+  <main id="main">
+    <div id="feed"></div>
+    <div id="partial"></div>
+  </main>
+  <aside id="side">
+    <div class="head"><span class="cur" id="curRef"></span></div>
+    <div id="refs"></div>
+    <div class="empty" id="sideEmpty">經文會在講員引用時出現。<br>Verses appear here when the speaker cites them.</div>
+    <!-- the publisher's own pages (網上聖經恢復本), loaded from their site; Cue stores no verse
+         text. Several stay loaded in the background so a cited chapter appears instantly. -->
+    <div id="frames"></div>
+  </aside>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
