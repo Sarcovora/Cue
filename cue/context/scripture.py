@@ -177,9 +177,17 @@ _EXPLICIT = [
                rf"[\s,]+(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE})?", _I),
 ]
 # follow-ups that need the passage already open
+_NOT_A_TIME = r"(?!\s*(?:a\.?m\.?|p\.?m\.?|o'?clock|in\s+the\s+(?:morning|afternoon|evening))\b)"
+_NOT_A_COUNT = (r"(?!\s*(?:st|nd|rd|th|%|percent|minutes?|hours?|days?|weeks?|months?|years?|"
+                r"people|times|of)\b)")
 _FOLLOW = [
     re.compile(rf"(?<![\w])(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE})?", _I),
     re.compile(rf"(?<![\w])verses?\s+(?P<v1>{_N})\b{_RANGE}", _I),
+    # "look at 1:26" in the open book (not a time of day)
+    re.compile(rf"(?<![\w:])(?P<ch>{_N})\s*:\s*(?P<v1>{_N})\b{_RANGE}{_NOT_A_TIME}", _I),
+    # "also in 1 26" / "and then in 2 7": two bare numbers after a little lead-in word
+    re.compile(rf"(?<![\w])(?:in|at|to|and|also|see|read)\s+(?P<ch>{_N})\s+(?P<v1>{_N})\b{_RANGE}"
+               rf"{_NOT_A_COUNT}", _I),
 ]
 _TOO_AMBIGUOUS_ALONE = {"Psalms"}   # "Psalm 23" is a complete citation; "John 3" is not
 

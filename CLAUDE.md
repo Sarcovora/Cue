@@ -54,7 +54,7 @@ mic -> cue/asr/sources.py   Nemotron Speech Streaming en 0.6B (ONNX int8, 560 ms
                                warms the model up and keeps it loaded in Ollama
 cue/context/store.py        layered glossary (base + import + user + session), ASR corrections, hans overrides
 cue/context/scripture.py    reference detection in any order (scan_refs), follow-ups against the open
-                               passage, preload_chapters, Ref.url / neighbours; books.py has names + chapter counts
+                               passage ("verse 18", "chapter 4", bare "1:26" / "also in 1 26"), preload_chapters, Ref.url / neighbours; books.py has names + chapter counts
 cue/web/interpreter.html    interpreter screen: feed, 繁/简, 經文 sidebar with a pool of preloaded frames
 cue/web/context.html        glossary, per-meeting context, ASR corrections, live controls
 packs/base/                 shipped context; packs/user/ is local edits (gitignored)

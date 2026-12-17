@@ -516,3 +516,33 @@ def test_scan_refs_new_from_only_reports_refs_ending_in_new_text():
     old2 = "eight verse two. The law of the Spirit "
     refs, ctx = scan_refs(old2 + "Amen!", scan_refs("Ephesians 3:8")[0][0], new_from=len(old2))
     assert refs == []                                    # "verse two" is old text: not re-read
+
+
+# ---------------- bare chapter and verse after a passage is open ("also in 1 26")
+@pytest.mark.parametrize("said, key", [
+    ("also in 1 26", "Genesis 1:26"),
+    ("also in one twenty six", "Genesis 1:26"),
+    ("look at 1:26", "Genesis 1:26"),
+    ("and then in 2 7, the Lord God formed man", "Genesis 2:7"),
+    ("see 1:26 through 28", "Genesis 1:26-28"),
+])
+def test_bare_chapter_verse_follows_the_open_book(said, key):
+    ctx = scan_refs("gen 1:1")[0][0]
+    assert _keys(said, ctx) == [key]
+
+
+@pytest.mark.parametrize("said", [
+    "we met at 1:30 pm",          # a time
+    "at 7:30 in the morning",
+    "in 2 weeks",                  # one number only
+    "in 51 3",                     # Genesis has 50 chapters
+    "he was 1 of 12",
+])
+def test_bare_numbers_that_are_not_references(said):
+    ctx = scan_refs("gen 1:1")[0][0]
+    assert _keys(said, ctx) == []
+
+
+def test_bare_chapter_verse_needs_an_open_book():
+    assert _keys("also in 1 26") == []
+    assert _keys("look at 1:26") == []
