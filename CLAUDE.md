@@ -58,7 +58,19 @@ cue/context/scripture.py    reference detection in any order (scan_refs), follow
 cue/web/interpreter.html    interpreter screen: feed, 繁/简, 經文 sidebar with a pool of preloaded frames
 cue/web/context.html        glossary, per-meeting context, ASR corrections, live controls
 packs/base/                 shipped context; packs/user/ is local edits (gitignored)
+app/src-tauri/              desktop app (Tauri 2, Rust): engine supervisor (engine.rs), settings store,
+                               audio path in audio/ (cpal capture, gain, noise gate, meter, 16 kHz, sender)
+app/ui/                     the app's window (plain HTML/JS, no bundler); pure helpers in lib.js
+docs/protocol.md            the shell <-> engine contract (launch, ready line, token, /audio, events)
 ```
+
+Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. Plan 1 (shell, main
+window, Rust audio) is done: `docs/superpowers/plans/2026-12-16-desktop-shell-and-audio.md`. Next
+plans follow the design's build order: 2 settings window (Audio with calibration and sound cues,
+Display), 3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
+5 Glossary / This meeting pages, 6 packaging. Deferred review items from plan 1 are listed in its
+final report (git log of b1d78dd and the conversation); notable: pill state only from events,
+one automatic engine restart per run, ~110 ms gate look-ahead to measure against the browser.
 
 Service context ("This service" on /context): title/speaker/notes go into the per-phrase user
 message (`<session_context>`), never the system prompt, so the system prompt stays cacheable.
@@ -124,6 +136,8 @@ python -m cue.server                                  # live mic per config.toml
 python -m cue.tools devices | bench-asr X.wav | transcribe X.wav --translate
 python -m cue.tools bench-translate [--model M] [--prompt chat|hymt] [--extra JSON]
 python -m pytest
+cd app && npm install && npx tauri dev                 # the desktop app (engine started for you)
+cargo test --manifest-path app/src-tauri/Cargo.toml    # app tests; UI: node --test "app/ui/tests/*.test.js"
 ```
 
 ## Conventions
