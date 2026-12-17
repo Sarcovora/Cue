@@ -140,6 +140,10 @@ def create_app(cfg: Config) -> FastAPI:
                 print(f"[server] listening ({cfg.asr})")
             except Exception as e:
                 print(f"[server] could not start ASR: {e}")
+                if cfg.asr == "pcm":
+                    # under the desktop app: never report ready without a recognizer; failing
+                    # startup lets the app show the engine as stopped (docs/protocol.md)
+                    raise
         elif cfg.asr == "replay":
             await state.start_source("demo")
         keeper = None

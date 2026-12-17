@@ -24,3 +24,25 @@ export function pillLabel(state, script) {
 export function dbToLevel(db) {
   return Math.max(0, Math.min(1, (db + 60) / 60));
 }
+
+/** The screen's key for an engine line: which engine run (its port) plus the engine's own id. */
+export function lineKey(port, id) {
+  return `${port}:${id}`;
+}
+
+/**
+ * Merge an engine snapshot into what is on screen. Lines from this same engine run are replaced
+ * by the snapshot's; lines from an earlier run (before a restart) stay. Returns the new order;
+ * `segs` (key -> {src, out}) is updated in place. Only an explicit `clear` wipes the screen.
+ */
+export function applySnapshot(order, segs, port, segments) {
+  const prefix = `${port}:`;
+  const kept = order.filter((k) => !k.startsWith(prefix));
+  for (const k of order) if (k.startsWith(prefix)) segs.delete(k);
+  for (const s of segments) {
+    const k = lineKey(port, s.id);
+    segs.set(k, { src: s.src, out: s.out || {} });
+    kept.push(k);
+  }
+  return kept;
+}

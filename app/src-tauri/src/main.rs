@@ -72,8 +72,10 @@ fn get_settings(state: tauri::State<Settings>) -> AppSettings {
     state.current.lock().unwrap().clone()
 }
 
+/// Async so that restarting audio after an input change never runs on the window's main thread.
 #[tauri::command]
-fn set_settings(app: tauri::AppHandle, state: tauri::State<Settings>, s: AppSettings) -> Result<(), String> {
+async fn set_settings(app: tauri::AppHandle, s: AppSettings) -> Result<(), String> {
+    let state = app.state::<Settings>();
     s.save(&state.dir).map_err(|e| e.to_string())?;
     let old = std::mem::replace(&mut *state.current.lock().unwrap(), s.clone());
     if old.input_device != s.input_device {

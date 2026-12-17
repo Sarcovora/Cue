@@ -1,6 +1,6 @@
 // Main window: the interpreter's teleprompter (layout A). Talks to the engine's event feed
 // (docs/protocol.md) and to the Rust shell through Tauri commands and events.
-import { barHeight, smooth, pillLabel, dbToLevel } from "./lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot } from "./lib.js";
 
 const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
@@ -76,7 +76,9 @@ listen("audio-level", (lv) => {
 // ---------------------------------------------------------------- feed
 const KEEP = 60;
 const feed = $("feed"), partialEl = $("partial");
-const segs = new Map(), nodes = new Map();
+const segs = new Map(), nodes = new Map();   // keyed by lineKey(engine port, engine id)
+let order = [];                               // keys in screen order
+let port = 0;                                 // the engine run we are connected to
 let targets = ["zh"];
 
 function textFor(seg) {
@@ -99,6 +101,7 @@ function ensureNode(id) {
   while (nodes.size > KEEP) {
     const [oldId, oldEl] = nodes.entries().next().value;
     oldEl.remove(); nodes.delete(oldId); segs.delete(oldId);
+    order = order.filter((k) => k !== oldId);
   }
   return el;
 }
@@ -209,24 +212,29 @@ function handle(ev) {
   switch (ev.type) {
     case "hello": targets = ev.targets || ["zh"]; break;
     case "snapshot":
-      feed.textContent = ""; nodes.clear(); segs.clear();
-      for (const s of ev.segments) { segs.set(s.id, { src: s.src, out: s.out || {} }); render(s.id); }
+      // merge: lines from before an engine restart stay on screen (only "clear" wipes it)
+      order = applySnapshot(order, segs, port, ev.segments);
+      for (const [k, el] of nodes) if (!segs.has(k)) { el.remove(); nodes.delete(k); }
+      for (const k of order) render(k);
       partialEl.textContent = ev.partial || "";
       if (ev.scripture && !refList.some((r) => r.ref === ev.scripture.ref)) addRef(ev.scripture);
       markLive(); scrollDown(true);
       return;
-    case "segment": segs.set(ev.id, { src: ev.src, out: {} }); render(ev.id); markLive(); break;
+    case "segment": {
+      const k = lineKey(port, ev.id);
+      segs.set(k, { src: ev.src, out: {} }); order.push(k); render(k); markLive(); break;
+    }
     case "delta": {
-      const s = segs.get(ev.id); if (!s) return;
+      const k = lineKey(port, ev.id), s = segs.get(k); if (!s) return;
       s.out[ev.target] = { text: ev.text, hans: ev.hans, done: ev.done, error: ev.error };
-      if (ev.target === targets[0]) render(ev.id);
+      if (ev.target === targets[0]) render(k);
       break;
     }
     case "partial": partialEl.textContent = ev.text; break;
     case "scripture": addRef(ev); (ev.near || []).forEach(preload); break;
     case "scripture_preload": (ev.urls || []).forEach(preload); break;
     case "clear":
-      feed.textContent = ""; nodes.clear(); segs.clear(); refList = []; shownUrl = "";
+      feed.textContent = ""; nodes.clear(); segs.clear(); order = []; refList = []; shownUrl = "";
       for (const s of pool.values()) s.frame.remove();
       pool.clear(); renderSide(); partialEl.textContent = ""; break;
   }
@@ -246,6 +254,7 @@ async function connect() {
   const info = await engineInfo();
   if (!info) { setTimeout(connect, 1000); return; }
   if (!TAURI) { pill.engine = "ready"; renderPill(); }
+  port = info.port;
   const ws = new WebSocket(`ws://127.0.0.1:${info.port}/ws?token=${encodeURIComponent(info.token)}`);
   ws.onmessage = (e) => { try { handle(JSON.parse(e.data)); } catch (err) { console.error(err); } };
   ws.onclose = () => setTimeout(connect, 1000);     // engine restarted: ask for the new port

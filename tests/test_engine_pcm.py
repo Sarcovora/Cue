@@ -89,3 +89,15 @@ def test_engine_exits_when_the_shell_goes_away():
     assert not fired2.wait(0.3)                          # pipe still open: keep running
     __import__("os").close(w)
     assert fired2.wait(2)
+
+
+def test_no_ready_line_when_speech_recognition_cannot_start(capsys):
+    """Review finding: with the recognizer broken (e.g. model missing) the engine must not say
+    ready, or the window shows 聆聽中 while nothing can ever appear. It fails startup instead, so
+    the shell reports the engine as stopped."""
+    import pytest
+    app = create_app(Config(asr="pcm", translator="mock", asr_model_dir="models/does-not-exist"))
+    with pytest.raises(Exception):
+        with TestClient(app):
+            pass
+    assert "CUE_ENGINE_READY" not in capsys.readouterr().out

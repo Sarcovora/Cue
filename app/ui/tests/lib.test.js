@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -22,4 +22,33 @@ test("dBFS maps -60..0 onto 0..1", () => {
   assert.equal(dbToLevel(-90), 0);
   assert.equal(dbToLevel(0), 1);
   assert.equal(dbToLevel(-30), 0.5);
+});
+
+// Review finding: an engine restart (new port, ids starting again at 1) must not wipe what the
+// interpreter is reading, and the new engine's lines must not collide with the old ones.
+const seg = (id, src) => ({ id, src, out: {} });
+
+test("first snapshot fills the screen", () => {
+  const segs = new Map();
+  const order = applySnapshot([], segs, 100, [seg(1, "a"), seg(2, "b")]);
+  assert.deepEqual(order, ["100:1", "100:2"]);
+  assert.equal(segs.get(lineKey(100, 2)).src, "b");
+});
+
+test("reconnecting to the same engine does not duplicate lines", () => {
+  const segs = new Map();
+  let order = applySnapshot([], segs, 100, [seg(1, "a"), seg(2, "b")]);
+  order = applySnapshot(order, segs, 100, [seg(1, "a"), seg(2, "b"), seg(3, "c")]);
+  assert.deepEqual(order, ["100:1", "100:2", "100:3"]);
+});
+
+test("a restarted engine keeps the old lines and adds its own after them", () => {
+  const segs = new Map();
+  let order = applySnapshot([], segs, 100, [seg(1, "a"), seg(2, "b")]);
+  order = applySnapshot(order, segs, 200, []);
+  assert.deepEqual(order, ["100:1", "100:2"]);
+  order = applySnapshot(order, segs, 200, [seg(1, "new")]);
+  assert.deepEqual(order, ["100:1", "100:2", "200:1"]);
+  assert.equal(segs.get("100:1").src, "a");
+  assert.equal(segs.get("200:1").src, "new");
 });

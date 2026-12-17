@@ -138,8 +138,19 @@ fn capture_loop(
             }
         };
         report(InputState::Listening { device: dev.name.clone(), builtin: dev.is_builtin });
+        // Keep checking which device is wanted: when an unplugged interface comes back (or the
+        // system default changes), move to it instead of staying on the built-in microphone.
+        let mut next_check = std::time::Instant::now() + retry;
         while !stop.load(Ordering::SeqCst) && failed.lock().unwrap().is_none() {
             std::thread::sleep(Duration::from_millis(20));
+            if std::time::Instant::now() >= next_check {
+                next_check = std::time::Instant::now() + retry;
+                let now = source.devices();
+                let picked = capture::pick_device(&now, &wanted).map(|i| now[i].name.clone());
+                if picked.is_some() && picked.as_deref() != Some(dev.name.as_str()) {
+                    break;
+                }
+            }
         }
         drop(guard);
         let reason = failed.lock().unwrap().take();
@@ -285,6 +296,49 @@ mod tests {
         p.stop();
         let v = states.lock().unwrap().clone();
         (v, levels.load(Ordering::SeqCst))
+    }
+
+    /// A fake whose device list can change while running, like plugging in a USB interface.
+    struct SwitchingSource { devices: Mutex<Vec<InputDevice>> }
+
+    impl InputSource for SwitchingSource {
+        fn devices(&self) -> Vec<InputDevice> { self.devices.lock().unwrap().clone() }
+        fn open(&self, _d: &InputDevice, mut data: DataFn, _err: ErrFn) -> anyhow::Result<StreamGuard> {
+            let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let s2 = stop.clone();
+            std::thread::spawn(move || {
+                let tone = crate::audio::testsig::sine(440.0, 48_000, 0.01, 0.3);
+                while !s2.load(Ordering::SeqCst) { data(&tone); std::thread::sleep(Duration::from_millis(10)); }
+            });
+            struct StopOnDrop(Arc<std::sync::atomic::AtomicBool>);
+            impl Drop for StopOnDrop { fn drop(&mut self) { self.0.store(true, Ordering::SeqCst); } }
+            Ok(Box::new(StopOnDrop(stop)))
+        }
+    }
+
+    fn input(name: &str, default: bool) -> InputDevice {
+        InputDevice { name: name.into(), channels: 1, sample_rate: 48_000,
+                      is_builtin: crate::audio::capture::is_builtin(name), is_default: default }
+    }
+
+    #[test]
+    fn follows_the_default_back_to_the_interface_when_it_returns() {
+        // Review finding: with no input chosen, an unplug moves capture to the built-in mic; when
+        // the interface comes back, capture must move back to it (not keep hearing the interpreter).
+        let src = Arc::new(SwitchingSource { devices: Mutex::new(vec![input("MacBook Pro Microphone", true)]) });
+        let states = Arc::new(Mutex::new(Vec::<InputState>::new()));
+        let s2 = states.clone();
+        let p = AudioPipeline::start_with(src.clone(), &AppSettings::default(), crate::engine::free_port(), "t".into(),
+            |_| {}, move |st| s2.lock().unwrap().push(st), Duration::from_millis(50));
+        std::thread::sleep(Duration::from_millis(200));
+        *src.devices.lock().unwrap() = vec![input("MacBook Pro Microphone", false), input("Scarlett 2i2 USB", true)];
+        let end = Instant::now() + Duration::from_secs(3);
+        let on_interface = |v: &[InputState]| v.iter().any(|s| matches!(s, InputState::Listening { device, .. } if device == "Scarlett 2i2 USB"));
+        while !on_interface(&states.lock().unwrap()) && Instant::now() < end { std::thread::sleep(Duration::from_millis(20)); }
+        p.stop();
+        let v = states.lock().unwrap().clone();
+        assert!(matches!(&v[0], InputState::Listening { device, builtin: true } if device == "MacBook Pro Microphone"), "{v:?}");
+        assert!(on_interface(&v), "never moved back to the interface: {v:?}");
     }
 
     #[test]

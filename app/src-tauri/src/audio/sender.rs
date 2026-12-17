@@ -1,34 +1,47 @@
 //! Streams 16 kHz audio to the engine's /audio WebSocket (docs/protocol.md).
 
-use std::net::TcpStream;
-use tungstenite::{stream::MaybeTlsStream, Message, WebSocket};
+use std::net::{SocketAddr, TcpStream};
+use std::time::Duration;
+use tungstenite::{Message, WebSocket};
+
+/// Never let a frozen engine block the audio thread for long: quitting the app and changing the
+/// input both wait for that thread.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(1);
+const IO_TIMEOUT: Duration = Duration::from_millis(500);
 
 /// 100 ms at 16 kHz: the unit sent to the engine.
 pub const FRAME: usize = 1600;
 
 pub struct PcmSender {
     url: String,
-    ws: Option<WebSocket<MaybeTlsStream<TcpStream>>>,
+    addr: SocketAddr,
+    ws: Option<WebSocket<TcpStream>>,
     buf: Vec<f32>,
 }
 
 impl PcmSender {
     pub fn connect(port: u16, token: &str) -> anyhow::Result<PcmSender> {
-        let mut s = PcmSender { url: format!("ws://127.0.0.1:{port}/audio?token={token}"), ws: None, buf: Vec::new() };
+        let mut s = PcmSender::lazy(port, token);
         s.reconnect()?;
         Ok(s)
     }
 
     /// A sender that connects on first use (the engine may not be listening yet).
     pub fn lazy(port: u16, token: &str) -> PcmSender {
-        PcmSender { url: format!("ws://127.0.0.1:{port}/audio?token={token}"), ws: None, buf: Vec::new() }
+        PcmSender {
+            url: format!("ws://127.0.0.1:{port}/audio?token={token}"),
+            addr: SocketAddr::from(([127, 0, 0, 1], port)),
+            ws: None,
+            buf: Vec::new(),
+        }
     }
 
     fn reconnect(&mut self) -> anyhow::Result<()> {
-        let (ws, _) = tungstenite::connect(self.url.as_str())?;
-        if let MaybeTlsStream::Plain(s) = ws.get_ref() {
-            let _ = s.set_nodelay(true); // small frames, send at once
-        }
+        let stream = TcpStream::connect_timeout(&self.addr, CONNECT_TIMEOUT)?;
+        stream.set_read_timeout(Some(IO_TIMEOUT))?;
+        stream.set_write_timeout(Some(IO_TIMEOUT))?;
+        stream.set_nodelay(true)?; // small frames, send at once
+        let (ws, _) = tungstenite::client(self.url.as_str(), stream).map_err(|e| anyhow::anyhow!("{e}"))?;
         self.ws = Some(ws);
         Ok(())
     }
@@ -88,6 +101,21 @@ mod tests {
             }
         });
         (port, rx)
+    }
+
+    #[test]
+    fn gives_up_quickly_on_a_frozen_engine() {
+        // Review finding: an engine that accepts the connection but never answers must not hang
+        // the audio thread (which quitting the app and changing the input both wait for).
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            let _held = listener.accept().unwrap();      // accept, then say nothing
+            std::thread::sleep(std::time::Duration::from_secs(10));
+        });
+        let t = std::time::Instant::now();
+        assert!(PcmSender::connect(port, "t").is_err());
+        assert!(t.elapsed() < std::time::Duration::from_secs(2), "took {:?}", t.elapsed());
     }
 
     #[test]

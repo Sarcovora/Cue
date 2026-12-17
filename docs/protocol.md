@@ -29,7 +29,9 @@ line to stdout and flushes it:
 CUE_ENGINE_READY {"port": 51234, "version": "0.1.0"}
 ```
 
-The shell waits up to 180 s for it (a first model load can take 20 s or more), then connects.
+If the audio source cannot start (for example the speech model is missing), the engine does not
+print the line; it fails startup and exits, so the shell never shows "listening" for an engine
+that cannot hear. The shell waits up to 180 s for it (a first model load can take 20 s or more), then connects.
 If the engine exits, the shell restarts it once with a new port; a second exit is reported as a
 failure.
 
