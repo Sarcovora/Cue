@@ -16,7 +16,11 @@ always speaks the output.
   Simplified is derived with OpenCC tw2sp plus glossary overrides.
 - Output is for interpreters only. No congregation captions.
 - The app's controls and status words are in English (interpreters read English); the content is
-  Chinese: the translation, the 繁/简 switch, scripture references and the publisher's page.
+  Chinese: the translation, the 繁/简 switch, scripture references and the publisher's page. English
+  controls also let an English -> Spanish interpreter use the same app with the content swapped:
+  the target language is a per-machine setting (Display page, settings plan). For `es`: hide 繁/简,
+  show references with Spanish book names (books.py has none yet), and find a Spanish Recovery
+  Version source for the scripture panel (recoveryversion.com.tw is Chinese only).
 - Runs locally on one computer in the interpreters' room, with its own microphone input. Mac now,
   Windows later. Multi-device use (interpreter tablets over Wi-Fi) is not a goal for now; the
   server supports it but don't build for it. Smaller machines are out of scope for now.
