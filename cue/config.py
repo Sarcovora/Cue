@@ -14,6 +14,7 @@ class Config:
     host: str = "127.0.0.1"      # use "0.0.0.0" so interpreter tablets on the LAN can connect
     port: int = 8765
     admin_token: str = ""        # required for editing context if host is not loopback-only
+    token: str = ""              # set by the desktop app per launch: required on every request
 
     # --- speech recognition ---
     asr: str = "sherpa"          # sherpa (live mic) | wav (feed a recording) | replay (text) | none

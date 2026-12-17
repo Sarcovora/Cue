@@ -7,11 +7,15 @@ from __future__ import annotations
 import argparse
 import asyncio
 import ipaddress
+import json
+import secrets
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+
+from . import __version__
 
 import numpy as np
 
@@ -90,6 +94,18 @@ class App:
         self.source_name = "idle"
 
 
+def ready_line(port: int) -> str:
+    """The one line the engine prints when the desktop shell may connect (docs/protocol.md)."""
+    return "CUE_ENGINE_READY " + json.dumps({"port": port, "version": __version__})
+
+
+def _token_ok(cfg: Config, query, headers) -> bool:
+    if not cfg.token:
+        return True
+    given = query.get("token") or headers.get("x-cue-token") or ""
+    return secrets.compare_digest(given, cfg.token)
+
+
 def create_app(cfg: Config) -> FastAPI:
     state = App(cfg)
 
@@ -111,12 +127,19 @@ def create_app(cfg: Config) -> FastAPI:
         keeper = None
         if hasattr(state.translator, "keep_loaded"):
             keeper = asyncio.create_task(state.translator.keep_loaded())
+        print(ready_line(cfg.port), flush=True)
         yield
         if keeper:
             keeper.cancel()
         await state.stop_source()
 
     app = FastAPI(title="Cue", lifespan=lifespan)
+
+    @app.middleware("http")
+    async def require_token(request: Request, call_next):
+        if not _token_ok(cfg, request.query_params, request.headers):
+            return JSONResponse({"detail": "token required"}, status_code=403)
+        return await call_next(request)
     app.state.core = state
 
     def admin(request: Request) -> None:
@@ -146,6 +169,9 @@ def create_app(cfg: Config) -> FastAPI:
     @app.websocket("/audio")
     async def audio(websocket: WebSocket):
         """16 kHz mono float32 little-endian frames from the desktop shell (docs/protocol.md)."""
+        if not _token_ok(cfg, websocket.query_params, websocket.headers):
+            await websocket.close(code=4403)
+            return
         await websocket.accept()
         try:
             while True:
@@ -158,6 +184,9 @@ def create_app(cfg: Config) -> FastAPI:
 
     @app.websocket("/ws")
     async def ws(websocket: WebSocket):
+        if not _token_ok(cfg, websocket.query_params, websocket.headers):
+            await websocket.close(code=4403)
+            return
         await websocket.accept()
         q = state.hub.subscribe()
         recv = get = None
@@ -273,9 +302,10 @@ def main() -> None:
     ap.add_argument("--translator", help="override: anthropic | openai | mock")
     ap.add_argument("--host")
     ap.add_argument("--port", type=int)
+    ap.add_argument("--token", help="require this token on every request (set by the desktop app)")
     a = ap.parse_args()
     cfg = load_config(a.config)
-    for k in ("asr", "translator", "host", "port"):
+    for k in ("asr", "translator", "host", "port", "token"):
         if getattr(a, k):
             setattr(cfg, k, getattr(a, k))
     import uvicorn

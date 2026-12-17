@@ -45,3 +45,30 @@ def test_audio_dropped_when_not_listening():
     with TestClient(app) as c, c.websocket_connect("/audio") as ws:
         ws.send_bytes(np.ones(1600, "<f4").tobytes())
     assert app.state.core.pcm.get(0.05) is None
+
+
+def test_token_required_when_set():
+    app = create_app(Config(asr="none", translator="mock", token="s3cret"))
+    with TestClient(app) as c:
+        assert c.get("/api/state").status_code == 403
+        assert c.get("/api/state?token=s3cret").status_code == 200
+        assert c.get("/api/state", headers={"X-Cue-Token": "s3cret"}).status_code == 200
+
+
+def test_ready_line_format():
+    from cue.server import ready_line
+    assert ready_line(51234).startswith('CUE_ENGINE_READY {"port": 51234')
+
+
+def test_websockets_rejected_without_token():
+    import pytest
+    from starlette.websockets import WebSocketDisconnect
+    app = create_app(Config(asr="none", translator="mock", token="s3cret"))
+    with TestClient(app) as c:
+        for path in ("/ws", "/audio"):
+            with pytest.raises(WebSocketDisconnect) as e:
+                with c.websocket_connect(path) as ws:
+                    ws.receive_text()
+            assert e.value.code == 4403
+        with c.websocket_connect("/ws?token=s3cret") as ws:
+            assert ws.receive_json()["type"] == "hello"
