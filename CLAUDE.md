@@ -15,6 +15,8 @@ always speaks the output.
   Per-interpreter toggle 繁體 / 简体 on their own screen. Translator writes Taiwan Traditional;
   Simplified is derived with OpenCC tw2sp plus glossary overrides.
 - Output is for interpreters only. No congregation captions.
+- The app's controls and status words are in English (interpreters read English); the content is
+  Chinese: the translation, the 繁/简 switch, scripture references and the publisher's page.
 - Runs locally on one computer in the interpreters' room, with its own microphone input. Mac now,
   Windows later. Multi-device use (interpreter tablets over Wi-Fi) is not a goal for now; the
   server supports it but don't build for it. Smaller machines are out of scope for now.

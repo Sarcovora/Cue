@@ -44,16 +44,15 @@ function renderPill() {
   const el = $("pill"), state = pillState();
   el.dataset.state = state;
   el.classList.toggle("builtin", state === "listening" && pill.builtin);
-  const label = state === "listening" && pill.builtin
-    ? (S.script === "hans" ? "内建麦克风" : "內建麥克風") : pillLabel(state, S.script);
+  const label = state === "listening" && pill.builtin ? "Built-in mic" : pillLabel(state);
   el.querySelector(".label").textContent = label;
   el.title = state === "listening" && pill.builtin
     ? "The built-in microphone will hear your own voice. Use the meeting microphone feed." : "";
 }
 
 function renderMeeting() {
-  const b = $("meetBtn"), hans = S.script === "hans";
-  b.textContent = meeting.active ? (hans ? "结束聚会" : "結束聚會") : (hans ? "开始聚会" : "開始聚會");
+  const b = $("meetBtn");
+  b.textContent = meeting.active ? "End meeting" : "Start meeting";
   b.title = meeting.active ? "End meeting: close the microphone" : "Start meeting: clear the screen and open the microphone";
   b.classList.toggle("end", meeting.active);
   const m = $("muteBtn");

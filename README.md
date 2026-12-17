@@ -89,11 +89,11 @@ an `admin_token` in `config.toml`, then open `http://<this computer's IP>:8765/`
   that device.
 * The number at the top right is the measured time from a phrase being committed to its first
   translated characters.
-* In the desktop app, **開始聚會 / 結束聚會** (Start / End meeting) opens and closes the
-  microphone; Start also clears the screen from last time. The round microphone button at the
-  bottom mutes during a meeting (for singing or announcements): Cue then hears silence, so the
-  phrase in progress still finishes, and the pill reads 已靜音.
-* **經文** opens the scripture sidebar: the cited passage on the publisher's own site
+* In the desktop app, **Start meeting / End meeting** opens and closes the microphone; Start also
+  clears the screen from last time. The round microphone button at the bottom mutes during a
+  meeting (for singing or announcements): Cue then hears silence, so the phrase in progress still
+  finishes, and the pill reads "Muted".
+* **Scripture** (經文 in the browser version) opens the scripture sidebar: the cited passage on the publisher's own site
   (網上聖經恢復本, recoveryversion.com.tw), with the cited verse highlighted, and a list of every
   reference cited in this meeting. Cue copies no verse text; the page comes straight from their site,
   so the sidebar needs internet. Their page takes about 2.5 s to load, so Cue loads chapters ahead

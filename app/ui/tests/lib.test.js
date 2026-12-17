@@ -12,10 +12,12 @@ test("smoothing keeps 70% of the previous level", () => {
   assert.deepEqual(smooth([1, 0], [0, 1]).map((x) => +x.toFixed(2)), [0.7, 0.3]);
 });
 
-test("pill labels follow the reader's script", () => {
-  assert.equal(pillLabel("listening", "hant"), "聆聽中");
-  assert.equal(pillLabel("idle", "hans"), "未开始");
-  assert.equal(pillLabel("engine-down", "hant"), "引擎已停止");
+test("pill labels are plain English", () => {
+  assert.equal(pillLabel("idle"), "Not started");
+  assert.equal(pillLabel("loading"), "Loading");
+  assert.equal(pillLabel("listening"), "Listening");
+  assert.equal(pillLabel("no-input"), "No sound");
+  assert.equal(pillLabel("engine-down"), "Engine stopped");
 });
 
 test("dBFS maps -60..0 onto 0..1", () => {
@@ -76,7 +78,6 @@ test("pill: listening and no-input during a meeting", () => {
   assert.equal(st({ input: null }), "loading");   // meeting started, mic still opening
 });
 
-test("pill: muted label in both scripts", () => {
-  assert.equal(pillLabel("muted", "hant"), "已靜音");
-  assert.equal(pillLabel("muted", "hans"), "已静音");
+test("pill: muted label", () => {
+  assert.equal(pillLabel("muted"), "Muted");
 });

@@ -10,14 +10,15 @@ export function smooth(prev, next) {
   return next.map((x, i) => (prev[i] ?? 0) * 0.7 + x * 0.3);
 }
 
+// The app's controls are in English; the content (translation, scripture) is Chinese.
 const LABELS = {
-  hant: { idle: "未開始", loading: "載入中", listening: "聆聽中", muted: "已靜音", "no-input": "沒有聲音", "engine-down": "引擎已停止" },
-  hans: { idle: "未开始", loading: "载入中", listening: "聆听中", muted: "已静音", "no-input": "没有声音", "engine-down": "引擎已停止" },
+  idle: "Not started", loading: "Loading", listening: "Listening", muted: "Muted",
+  "no-input": "No sound", "engine-down": "Engine stopped",
 };
 
-/** The word shown in the recording pill for a state, in the reader's script. */
-export function pillLabel(state, script) {
-  return (LABELS[script] || LABELS.hant)[state] || "";
+/** The word shown in the recording pill for a state. */
+export function pillLabel(state) {
+  return LABELS[state] || "";
 }
 
 /** Map a level in dBFS onto 0..1 for the pill: -60 dBFS and below is 0, 0 dBFS is 1. */
