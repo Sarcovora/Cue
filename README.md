@@ -206,3 +206,7 @@ Cue downloads these at setup; they are not part of this repository and each has 
 The Recovery Version text is copyrighted by Living Stream Ministry and is not included. The 經文
 sidebar shows the publisher's own website (網上聖經恢復本, recoveryversion.com.tw).
 
+## License
+
+The code is released under the [MIT License](LICENSE). The models Cue downloads and the Recovery
+Version text keep their own licenses (see above).
