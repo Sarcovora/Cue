@@ -74,9 +74,23 @@ Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. P
 window, Rust audio) is done: `docs/superpowers/plans/2026-12-16-desktop-shell-and-audio.md`. Next
 plans follow the design's build order: 2 settings window (Audio with calibration and sound cues,
 Display), 3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
-5 Glossary / This meeting pages, 6 packaging. Deferred review items from plan 1 are listed in its
-final report (git log of b1d78dd and the conversation); notable: pill state only from events,
-one automatic engine restart per run, ~110 ms gate look-ahead to measure against the browser.
+5 Glossary / This meeting pages, 6 packaging.
+
+Deferred minor items from plan 1's final review (fix when touching that code):
+- Pill input state comes only from events: a window reload leaves it stale (add get_input_state).
+- The engine prints its ready line before uvicorn binds the port; the port is unreserved meanwhile.
+- Only one automatic engine restart per app run; the failure reason is not shown in the pill.
+- Race: set_settings reading the port while the engine restarts (use one audio-control mutex).
+- The engine token is visible in argv to other local users (could be passed on stdin).
+- EngineSupervisor::drop has a tiny window between spawn and storing the child; only
+  --watch-parent covers it. Keep that flag and add a comment.
+- Downmix picks the loudest sample per sample; two different mics on L/R would distort (pick the
+  louder channel per window instead).
+- pick_device("") falls back to the first device when there is no default (should be None).
+- list_inputs is a sync command (slow on Windows WASAPI): make it async.
+- The Scripture panel's ↗ link (target=_blank) probably does nothing in the Tauri window without
+  the opener plugin.
+- The gate's ~110 ms look-ahead plus resampler chunking: measure lag against the browser version.
 
 Service context ("This service" on /context): title/speaker/notes go into the per-phrase user
 message (`<session_context>`), never the system prompt, so the system prompt stays cacheable.
