@@ -1,7 +1,203 @@
 //! The audio path: capture, gain, noise gate, meter, resample to 16 kHz, send to the engine.
 
+pub mod capture;
 pub mod dsp;
 pub mod resample;
+pub mod sender;
+
+pub use capture::{CpalSource, DataFn, ErrFn, InputSource, StreamGuard};
+pub use dsp::Level;
+
+use crate::settings::AppSettings;
+use serde::Serialize;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{self, RecvTimeoutError};
+use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
+use std::time::Duration;
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "state", rename_all = "kebab-case")]
+pub enum InputState {
+    Listening { device: String, builtin: bool },
+    NoInput { reason: String },
+}
+
+enum Msg {
+    Format { rate: u32, channels: usize },
+    Data(Vec<f32>),
+}
+
+/// Capture -> downmix -> gain -> meter -> noise gate -> 16 kHz -> engine. Two threads: one owns the
+/// device (open, watch, reopen), one does the processing, so a slow device never stalls sending.
+pub struct AudioPipeline {
+    stop: Arc<AtomicBool>,
+    params: Arc<Mutex<(f32, f32)>>, // (gain_db, gate_db)
+    threads: Vec<JoinHandle<()>>,
+}
+
+impl AudioPipeline {
+    pub fn start(
+        settings: &AppSettings,
+        port: u16,
+        token: String,
+        on_level: impl Fn(Level) + Send + 'static,
+        on_state: impl Fn(InputState) + Send + 'static,
+    ) -> AudioPipeline {
+        Self::start_with(Arc::new(CpalSource), settings, port, token, on_level, on_state, Duration::from_secs(2))
+    }
+
+    pub fn start_with(
+        source: Arc<dyn InputSource>,
+        settings: &AppSettings,
+        port: u16,
+        token: String,
+        on_level: impl Fn(Level) + Send + 'static,
+        on_state: impl Fn(InputState) + Send + 'static,
+        retry: Duration,
+    ) -> AudioPipeline {
+        let stop = Arc::new(AtomicBool::new(false));
+        let params = Arc::new(Mutex::new((settings.gain_db, settings.gate_db)));
+        // bounded: if processing ever falls behind, the audio thread drops buffers instead of blocking
+        let (tx, rx) = mpsc::sync_channel::<Msg>(256);
+        let wanted = settings.input_device.clone();
+        let cap = {
+            let stop = stop.clone();
+            std::thread::spawn(move || capture_loop(source, wanted, tx, on_state, retry, stop))
+        };
+        let proc = {
+            let (stop, params) = (stop.clone(), params.clone());
+            std::thread::spawn(move || process_loop(rx, port, token, params, on_level, stop))
+        };
+        AudioPipeline { stop, params, threads: vec![cap, proc] }
+    }
+
+    /// New gain / gate values take effect on the next buffer.
+    pub fn update(&self, gain_db: f32, gate_db: f32) {
+        *self.params.lock().unwrap() = (gain_db, gate_db);
+    }
+
+    pub fn stop(self) {}
+}
+
+impl Drop for AudioPipeline {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::SeqCst);
+        for t in self.threads.drain(..) {
+            let _ = t.join();
+        }
+    }
+}
+
+fn capture_loop(
+    source: Arc<dyn InputSource>,
+    wanted: String,
+    tx: mpsc::SyncSender<Msg>,
+    on_state: impl Fn(InputState),
+    retry: Duration,
+    stop: Arc<AtomicBool>,
+) {
+    let mut last: Option<InputState> = None;
+    let mut report = |st: InputState| {
+        let same_kind = matches!((&last, &st), (Some(InputState::NoInput { .. }), InputState::NoInput { .. }));
+        if last.as_ref() != Some(&st) && !same_kind {
+            on_state(st.clone());
+        }
+        last = Some(st);
+    };
+    let wait = |d: Duration| {
+        let end = std::time::Instant::now() + d;
+        while !stop.load(Ordering::SeqCst) && std::time::Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    while !stop.load(Ordering::SeqCst) {
+        let devices = source.devices();
+        let Some(i) = capture::pick_device(&devices, &wanted) else {
+            report(InputState::NoInput { reason: format!("input {wanted:?} is not connected") });
+            wait(retry);
+            continue;
+        };
+        let dev = devices[i].clone();
+        let failed = Arc::new(Mutex::new(None::<String>));
+        let _ = tx.send(Msg::Format { rate: dev.sample_rate, channels: dev.channels as usize });
+        let data_tx = tx.clone();
+        let data: DataFn = Box::new(move |x: &[f32]| {
+            let _ = data_tx.try_send(Msg::Data(x.to_vec()));
+        });
+        let f2 = failed.clone();
+        let err: ErrFn = Box::new(move |e: String| {
+            *f2.lock().unwrap() = Some(e);
+        });
+        let guard = match source.open(&dev, data, err) {
+            Ok(g) => g,
+            Err(e) => {
+                report(InputState::NoInput { reason: e.to_string() });
+                wait(retry);
+                continue;
+            }
+        };
+        report(InputState::Listening { device: dev.name.clone(), builtin: dev.is_builtin });
+        while !stop.load(Ordering::SeqCst) && failed.lock().unwrap().is_none() {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        drop(guard);
+        let reason = failed.lock().unwrap().take();
+        if let Some(reason) = reason {
+            report(InputState::NoInput { reason });
+            wait(retry);
+        }
+    }
+}
+
+fn process_loop(
+    rx: mpsc::Receiver<Msg>,
+    port: u16,
+    token: String,
+    params: Arc<Mutex<(f32, f32)>>,
+    on_level: impl Fn(Level),
+    stop: Arc<AtomicBool>,
+) {
+    let mut sender = sender::PcmSender::lazy(port, &token);
+    let mut chain: Option<(usize, dsp::NoiseGate, dsp::LevelMeter, resample::Resampler16k)> = None;
+    let mut gate_db = f32::NAN;
+    let mut warned = false;
+    while !stop.load(Ordering::SeqCst) {
+        match rx.recv_timeout(Duration::from_millis(100)) {
+            Ok(Msg::Format { rate, channels }) => {
+                let gate = params.lock().unwrap().1;
+                gate_db = gate;
+                chain = resample::Resampler16k::new(rate)
+                    .ok()
+                    .map(|r| (channels.max(1), dsp::NoiseGate::new(rate, gate), dsp::LevelMeter::new(rate), r));
+            }
+            Ok(Msg::Data(x)) => {
+                let Some((channels, gate, meter, resampler)) = chain.as_mut() else { continue };
+                let (gain_db, new_gate) = *params.lock().unwrap();
+                if new_gate != gate_db {
+                    gate.set_threshold(new_gate);
+                    gate_db = new_gate;
+                }
+                let mut mono = dsp::downmix(&x, *channels);
+                dsp::apply_gain(&mut mono, dsp::db_to_gain(gain_db));
+                if let Some(level) = meter.push(&mono) {
+                    on_level(level);
+                }
+                let out = resampler.process(&gate.process(&mono));
+                if let Err(e) = sender.send(&out) {
+                    if !warned {
+                        eprintln!("[audio] engine not reachable yet: {e}");
+                        warned = true;
+                    }
+                } else {
+                    warned = false;
+                }
+            }
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) => break,
+        }
+    }
+}
 
 #[cfg(test)]
 pub(crate) mod testsig {
@@ -25,5 +221,86 @@ pub(crate) mod testsig {
     }
     pub fn zero_crossings(x: &[f32]) -> usize {
         x.windows(2).filter(|w| (w[0] < 0.0) != (w[1] < 0.0)).count()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::audio::capture::{InputDevice, InputSource};
+    use crate::settings::AppSettings;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+    use std::time::{Duration, Instant};
+
+    /// A fake microphone: fails to open `fail_opens` times, then delivers a tone. The first
+    /// `breaks` streams it opens report an error after `break_after` buffers (like a USB unplug).
+    struct FakeSource { fail_opens: AtomicUsize, breaks: AtomicUsize, break_after: usize }
+
+    impl InputSource for FakeSource {
+        fn devices(&self) -> Vec<InputDevice> {
+            vec![InputDevice { name: "Scarlett 2i2 USB".into(), channels: 1, sample_rate: 48_000, is_builtin: false, is_default: true }]
+        }
+        fn open(&self, _d: &InputDevice, mut data: DataFn, mut err: ErrFn) -> anyhow::Result<StreamGuard> {
+            if self.fail_opens.load(Ordering::SeqCst) > 0 {
+                self.fail_opens.fetch_sub(1, Ordering::SeqCst);
+                anyhow::bail!("device not available");
+            }
+            let break_after = if self.breaks.load(Ordering::SeqCst) > 0 {
+                self.breaks.fetch_sub(1, Ordering::SeqCst);
+                Some(self.break_after)
+            } else {
+                None
+            };
+            std::thread::spawn(move || {
+                let tone = crate::audio::testsig::sine(440.0, 48_000, 0.01, 0.3);
+                for i in 0..50 {
+                    if break_after == Some(i) { err("device unplugged".into()); return; }
+                    data(&tone);
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+            });
+            Ok(Box::new(()))
+        }
+    }
+
+    fn run(src: FakeSource, secs: u64, until: impl Fn(&[String]) -> bool) -> (Vec<String>, usize) {
+        let states = Arc::new(Mutex::new(Vec::<String>::new()));
+        let levels = Arc::new(AtomicUsize::new(0));
+        let (s2, l2) = (states.clone(), levels.clone());
+        let p = AudioPipeline::start_with(
+            Arc::new(src), &AppSettings::default(), crate::engine::free_port(), "t".into(),
+            move |_lv| { l2.fetch_add(1, Ordering::SeqCst); },
+            move |st| s2.lock().unwrap().push(match st {
+                InputState::Listening { .. } => "listening".to_string(),
+                InputState::NoInput { .. } => "no-input".to_string(),
+            }),
+            Duration::from_millis(50),
+        );
+        let end = Instant::now() + Duration::from_secs(secs);
+        while !until(&states.lock().unwrap()) && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        std::thread::sleep(Duration::from_millis(150)); // let a few level readings arrive
+        p.stop();
+        let v = states.lock().unwrap().clone();
+        (v, levels.load(Ordering::SeqCst))
+    }
+
+    #[test]
+    fn reopen_after_device_error() {
+        let src = FakeSource { fail_opens: AtomicUsize::new(2), breaks: AtomicUsize::new(0), break_after: 0 };
+        let (states, levels) = run(src, 5, |v| v.contains(&"listening".to_string()));
+        assert_eq!(states.first().map(String::as_str), Some("no-input"));
+        assert!(states.contains(&"listening".to_string()), "{states:?}");
+        assert!(levels > 0, "no level readings once listening");
+    }
+
+    #[test]
+    fn reopen_after_stream_error_and_meter_runs() {
+        let src = FakeSource { fail_opens: AtomicUsize::new(0), breaks: AtomicUsize::new(1), break_after: 5 };
+        let (states, levels) = run(src, 5, |v| v.iter().filter(|s| *s == "listening").count() >= 2);
+        assert_eq!(&states[..3], ["listening", "no-input", "listening"], "{states:?}");
+        assert!(levels > 0, "no level readings");
     }
 }
