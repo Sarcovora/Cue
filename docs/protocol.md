@@ -7,17 +7,21 @@ language must honour the same contract, so the shell never needs to know which o
 ## Launch
 
 ```
-<engine> --asr pcm --watch-parent --host 127.0.0.1 --port <PORT> --token <TOKEN>
+<engine> --asr pcm --watch-parent --token-stdin --host 127.0.0.1 --port 0
 ```
 
-- `PORT`: a free local port the shell picked for this launch.
-- `TOKEN`: a random secret the shell made for this launch (32 hex characters).
+- `--port 0`: the engine picks a free local port itself, binds it at once (before loading any
+  model, so the port is never left unreserved) and reports it in the ready line.
+- `--token-stdin`: the first line the shell writes to the engine's stdin is the token, a random
+  secret made for this launch (32 hex characters). It is not passed in argv, where other local
+  users could read it. An empty first line stops the engine. (`--token <TOKEN>` still exists for
+  the command line.)
 - In development `<engine>` is `.venv/bin/python -m cue.server` (Windows:
   `.venv\Scripts\python.exe -m cue.server`), run from the repository root. The environment variable
   `CUE_ENGINE_CMD` overrides it.
-- `--watch-parent`: the shell holds the engine's stdin open and never writes to it. When the shell
-  ends for any reason, including a crash, the pipe closes and the engine exits at once, so it never
-  keeps a model in memory on its own.
+- `--watch-parent`: after the token line the shell holds the engine's stdin open and writes
+  nothing more. When the shell ends for any reason, including a crash, the pipe closes and the
+  engine exits at once, so it never keeps a model in memory on its own.
 - Stdout: the ready line, plus log lines, which the shell passes through to its own log.
 
 ## Ready
@@ -31,9 +35,10 @@ CUE_ENGINE_READY {"port": 51234, "version": "0.1.0"}
 
 If the audio source cannot start (for example the speech model is missing), the engine does not
 print the line; it fails startup and exits, so the shell never shows "listening" for an engine
-that cannot hear. The shell waits up to 180 s for it (a first model load can take 20 s or more), then connects.
-If the engine exits, the shell restarts it once with a new port; a second exit is reported as a
-failure.
+that cannot hear. `port` is the port the engine bound; it already accepts connections when the
+line is printed. The shell waits up to 180 s for it (a first model load can take 20 s or more), then
+connects. If the engine exits, the shell starts it again, unless it has already stopped twice in
+the last 5 minutes: then it reports a failure with the reason, and the user can restart it.
 
 ## Token
 
@@ -46,7 +51,7 @@ code 4403. When no token is given at launch (the command-line server), nothing i
 The shell streams the meeting microphone feed after its own gain and noise gate:
 
 - binary messages only; each is 16 kHz, mono, 32-bit float, little-endian samples;
-- any whole number of samples per message (the shell sends 1600 samples = 100 ms);
+- any whole number of samples per message (the shell sends 320 samples = 20 ms, to keep lag low);
 - a message whose byte length is not a multiple of 4 is ignored;
 - audio received while the engine's source is not `pcm` is dropped;
 - silence produced by the noise gate is sent as zeros, so the recognizer still sees the pause.

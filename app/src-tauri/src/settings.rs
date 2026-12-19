@@ -20,6 +20,10 @@ pub struct AppSettings {
     pub text_size: u32,
     pub show_english: bool,
     pub scripture_panel: bool,
+    /// A soft chime in the headphones at Start meeting and End meeting.
+    pub sound_cues: bool,
+    /// The last room calibration, if any (what was measured, what was suggested, when).
+    pub calibration: Option<crate::audio::calibrate::Calibration>,
 }
 
 impl Default for AppSettings {
@@ -33,17 +37,57 @@ impl Default for AppSettings {
             text_size: 34,
             show_english: true,
             scripture_panel: true,
+            sound_cues: true,
+            calibration: None,
         }
     }
 }
 
+pub const GAIN_DB: (f32, f32) = (-12.0, 24.0);
+pub const GATE_DB: (f32, f32) = (-90.0, 0.0);
+pub const TEXT_SIZE: (u32, u32) = (16, 80);
+
+fn clamp_db(v: f32, (lo, hi): (f32, f32), default: f32) -> f32 {
+    if v.is_finite() { v.clamp(lo, hi) } else { default }
+}
+
 impl AppSettings {
-    /// Never fails: a missing or damaged file gives the defaults.
+    /// Never fails: a missing or damaged file gives the defaults; odd values are brought in range.
     pub fn load(dir: &Path) -> AppSettings {
         std::fs::read_to_string(dir.join(FILE))
             .ok()
-            .and_then(|s| serde_json::from_str(&s).ok())
+            .and_then(|s| serde_json::from_str::<AppSettings>(&s).ok())
             .unwrap_or_default()
+            .sanitized()
+    }
+
+    /// Values the audio path and the windows can trust: ranges clamped, unknown words replaced.
+    pub fn sanitized(mut self) -> AppSettings {
+        let d = AppSettings::default();
+        self.gain_db = clamp_db(self.gain_db, GAIN_DB, d.gain_db);
+        self.gate_db = clamp_db(self.gate_db, GATE_DB, d.gate_db);
+        self.text_size = self.text_size.clamp(TEXT_SIZE.0, TEXT_SIZE.1);
+        if !["system", "light", "dark"].contains(&self.theme.as_str()) {
+            self.theme = d.theme;
+        }
+        if !["hant", "hans"].contains(&self.script.as_str()) {
+            self.script = d.script;
+        }
+        self
+    }
+
+    /// These settings with the keys of `patch` (a JSON object) replaced, then sanitized. Each
+    /// window sends only what it changed, so two windows never undo each other's changes.
+    pub fn patched(&self, patch: &serde_json::Value) -> anyhow::Result<AppSettings> {
+        let serde_json::Value::Object(changes) = patch else {
+            anyhow::bail!("settings patch must be an object");
+        };
+        let mut v = serde_json::to_value(self)?;
+        let obj = v.as_object_mut().expect("settings serialize to an object");
+        for (k, val) in changes {
+            obj.insert(k.clone(), val.clone());
+        }
+        Ok(serde_json::from_value::<AppSettings>(v)?.sanitized())
     }
 
     /// Atomic: write a temporary file, then rename it over the old one.
@@ -59,6 +103,48 @@ impl AppSettings {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn patch_keeps_other_fields() {
+        // two windows change settings at once: a patch only touches its own keys
+        let mut s = AppSettings::default();
+        s.script = "hans".into();
+        let p = s.patched(&json!({"gain_db": 6.0})).unwrap();
+        assert_eq!((p.gain_db, p.script.as_str()), (6.0, "hans"));
+    }
+
+    #[test]
+    fn patch_clamps_and_rejects() {
+        let s = AppSettings::default();
+        let p = s.patched(&json!({"gain_db": 99.0, "gate_db": -200.0, "theme": "blue", "text_size": 3, "script": "x"})).unwrap();
+        assert_eq!((p.gain_db, p.gate_db, p.theme.as_str(), p.text_size, p.script.as_str()), (24.0, -90.0, "system", 16, "hant"));
+        assert!(s.patched(&json!([1, 2])).is_err());
+        assert!(s.patched(&json!({"gain_db": "loud"})).is_err());
+    }
+
+    #[test]
+    fn load_sanitizes_a_hand_edited_file() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("settings.json"), r#"{"gain_db": 50, "text_size": 500}"#).unwrap();
+        let s = AppSettings::load(dir.path());
+        assert_eq!((s.gain_db, s.text_size), (24.0, 80));
+    }
+
+    #[test]
+    fn calibration_is_stored_by_patch() {
+        let s = AppSettings::default();
+        assert_eq!(s.calibration, None);
+        let c = crate::audio::calibrate::recommend(-70.0, -30.0, 1_766_000_000);
+        let p = s.patched(&json!({"gain_db": c.gain_db, "gate_db": c.gate_db, "calibration": c})).unwrap();
+        assert_eq!((p.gain_db, p.gate_db), (10.0, -54.0));
+        assert_eq!(p.calibration, Some(c));
+    }
+
+    #[test]
+    fn sound_cues_default_on() {
+        assert!(AppSettings::default().sound_cues);
+    }
 
     #[test]
     fn defaults_when_missing() {

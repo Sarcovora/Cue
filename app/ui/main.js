@@ -1,6 +1,6 @@
 // Main window: the interpreter's teleprompter (layout A). Talks to the engine's event feed
 // (docs/protocol.md) and to the Rust shell through Tauri commands and events.
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState as statePill } from "./lib.js";
+import { barHeight, smooth, pillLabel, lineKey, applySnapshot, pillState as statePill, isQuiet } from "./lib.js";
 
 const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
@@ -9,7 +9,6 @@ const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- settings
 const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, theme: "system" };
-let settings = null;     // the full AppSettings from the shell, saved back on change
 
 function applySettings() {
   document.body.style.setProperty("--size", S.text_size + "px");
@@ -26,18 +25,27 @@ function applySettings() {
   renderMeeting();
 }
 
-function saveSettings() {
-  if (!settings) return;
-  Object.assign(settings, S);
-  invoke("set_settings", { s: settings }).catch(() => {});
+/** Send only the keys this window changed, so a change made in Settings is never undone. */
+function saveSettings(...keys) {
+  const patch = {};
+  for (const k of keys) patch[k] = S[k];
+  invoke("update_settings", { patch }).catch(() => {});
 }
 
+function takeSettings(s) {
+  for (const k of Object.keys(S)) if (k in s) S[k] = s[k];
+  applySettings();
+}
+listen("settings-changed", takeSettings);
+
 // ---------------------------------------------------------------- recording pill
-const pill = { engine: "loading", input: null, builtin: false, bars: new Array(9).fill(0) };
+const pill = { engine: "loading", reason: "", input: null, builtin: false, bars: new Array(9).fill(0),
+  lastOpen: Date.now() };   // when sound last passed the noise gate
 const meeting = { active: false, muted: false };
 
 function pillState() {
-  return statePill({ engine: pill.engine, input: pill.input, meeting: meeting.active, muted: meeting.muted });
+  const quiet = isQuiet(pill.lastOpen, Date.now());
+  return statePill({ engine: pill.engine, input: pill.input, meeting: meeting.active, muted: meeting.muted, quiet });
 }
 
 function renderPill() {
@@ -47,7 +55,9 @@ function renderPill() {
   const label = state === "listening" && pill.builtin ? "Built-in mic" : pillLabel(state);
   el.querySelector(".label").textContent = label;
   el.title = state === "listening" && pill.builtin
-    ? "The built-in microphone will hear your own voice. Use the meeting microphone feed." : "";
+    ? "The built-in microphone will hear your own voice. Use the meeting microphone feed."
+    : state === "quiet" ? "Nothing above the noise gate for 20 s. Check the input and the gate in Settings."
+    : state === "engine-down" ? `${pill.reason || "The engine stopped."} Click to start it again.` : "";
 }
 
 function renderMeeting() {
@@ -64,24 +74,43 @@ function renderMeeting() {
 
 function renderBars() {
   const bars = $("pill").querySelectorAll(".wave i");
-  const live = pillState() === "listening";
+  const live = ["listening", "quiet"].includes(pillState());
   bars.forEach((b, i) => { b.style.height = (live ? barHeight(pill.bars[i]) : 3) + "px"; });
 }
 
 listen("engine-state", (st) => {
-  pill.engine = st.state === "ready" ? "ready" : st.state === "starting" ? "loading" : "engine-down";
+  // "exited" is followed by "starting" (automatic restart) or "failed" (with the reason)
+  pill.engine = st.state === "ready" ? "ready" : st.state === "failed" ? "engine-down" : "loading";
+  pill.reason = st.reason || "";
   renderPill(); renderBars();
 });
-listen("input-state", (st) => {
-  pill.input = st.state === "listening" ? "listening" : "no-input";
-  pill.builtin = !!st.builtin;
+function takeInputState(st) {
+  pill.input = !st || st.state === "closed" ? null : st.state === "listening" ? "listening" : "no-input";
+  pill.builtin = !!(st && st.builtin);
   renderPill(); renderBars();
-});
-listen("meeting-state", (m) => { Object.assign(meeting, m); renderMeeting(); });
+}
+listen("input-state", takeInputState);
+invoke("get_input_state").then(takeInputState).catch(() => {});
+
+function takeMeeting(m) {
+  // the silence clock starts again at Start meeting and at unmute
+  if ((m.active && !meeting.active) || (meeting.muted && !m.muted)) pill.lastOpen = Date.now();
+  Object.assign(meeting, m);
+  renderMeeting();
+}
+listen("meeting-state", takeMeeting);
 listen("audio-level", (lv) => {
+  if (lv.gate_open) pill.lastOpen = Date.now();
   pill.bars = smooth(pill.bars, lv.bars.map((x) => x));
   renderBars();
 });
+setInterval(() => { if (meeting.active) renderPill(); }, 1000);   // "No sound" after 20 s
+
+$("pill").onclick = () => {
+  if (pill.engine !== "engine-down") return;
+  pill.engine = "loading"; renderPill();
+  invoke("restart_engine").catch(() => {});
+};
 
 // ---------------------------------------------------------------- feed
 const KEEP = 60;
@@ -202,6 +231,7 @@ function renderSide() {
   if (cur) {
     const a = document.createElement("a");
     a.href = cur.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    if (TAURI) a.onclick = (e) => { e.preventDefault(); invoke("open_reference", { url: cur.url }).catch(() => {}); };
     a.textContent = refLabel(cur) + " ↗";
     curEl.appendChild(a);
   }
@@ -275,10 +305,10 @@ async function connect() {
 
 // ---------------------------------------------------------------- controls
 document.querySelectorAll("#scriptSel button").forEach((b) =>
-  (b.onclick = () => { S.script = b.dataset.s; applySettings(); saveSettings(); }));
-$("smaller").onclick = () => { S.text_size = Math.max(16, S.text_size - 3); applySettings(); saveSettings(); };
-$("bigger").onclick = () => { S.text_size = Math.min(80, S.text_size + 3); applySettings(); saveSettings(); };
-$("srcBtn").onclick = () => { S.show_english = !S.show_english; applySettings(); saveSettings(); };
+  (b.onclick = () => { S.script = b.dataset.s; applySettings(); saveSettings("script"); }));
+$("smaller").onclick = () => { S.text_size = Math.max(16, S.text_size - 3); applySettings(); saveSettings("text_size"); };
+$("bigger").onclick = () => { S.text_size = Math.min(80, S.text_size + 3); applySettings(); saveSettings("text_size"); };
+$("srcBtn").onclick = () => { S.show_english = !S.show_english; applySettings(); saveSettings("show_english"); };
 $("meetBtn").onclick = async () => {
   const b = $("meetBtn"); b.disabled = true;
   try {
@@ -287,21 +317,18 @@ $("meetBtn").onclick = async () => {
       await fetch(`http://127.0.0.1:${engine.port}/api/clear?token=${encodeURIComponent(engine.token)}`,
         { method: "POST" }).catch(() => {});
     }
-    Object.assign(meeting, await invoke(meeting.active ? "end_meeting" : "start_meeting"));
+    takeMeeting(await invoke(meeting.active ? "end_meeting" : "start_meeting"));
   } catch { /* the shell reports state through events too */ }
   b.disabled = false; renderMeeting();
 };
 $("muteBtn").onclick = async () => {
-  try { Object.assign(meeting, await invoke("set_muted", { muted: !meeting.muted })); } catch {}
+  try { takeMeeting(await invoke("set_muted", { muted: !meeting.muted })); } catch {}
   renderMeeting();
 };
-$("sideBtn").onclick = () => { S.scripture_panel = !S.scripture_panel; applySettings(); saveSettings(); };
+$("sideBtn").onclick = () => { S.scripture_panel = !S.scripture_panel; applySettings(); saveSettings("scripture_panel"); };
+$("gear").onclick = () => invoke("open_settings", { section: null }).catch((e) => console.error(e));
 
-invoke("get_settings").then((s) => {
-  settings = s;
-  for (const k of Object.keys(S)) if (k in s) S[k] = s[k];
-  applySettings();
-}).catch(() => applySettings());
-invoke("meeting_state").then((m) => { Object.assign(meeting, m); renderMeeting(); }).catch(() => {});
+invoke("get_settings").then(takeSettings).catch(() => applySettings());
+invoke("meeting_state").then(takeMeeting).catch(() => {});
 renderMeeting();
 connect();

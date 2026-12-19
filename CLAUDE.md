@@ -18,7 +18,7 @@ always speaks the output.
 - The app's controls and status words are in English (interpreters read English); the content is
   Chinese: the translation, the 繁/简 switch, scripture references and the publisher's page. English
   controls also let an English -> Spanish interpreter use the same app with the content swapped:
-  the target language is a per-machine setting (Display page, settings plan). For `es`: hide 繁/简,
+  the target language will be a per-machine setting (Display page, in a later plan; not built). For `es`: hide 繁/简,
   show references with Spanish book names (books.py has none yet), and find a Spanish Recovery
   Version source for the scripture panel (recoveryversion.com.tw is Chinese only).
 - Runs locally on one computer in the interpreters' room, with its own microphone input. Mac now,
@@ -65,32 +65,21 @@ cue/web/interpreter.html    interpreter screen: feed, 繁/简, 經文 sidebar wi
 cue/web/context.html        glossary, per-meeting context, ASR corrections, live controls
 packs/base/                 shipped context; packs/user/ is local edits (gitignored)
 app/src-tauri/              desktop app (Tauri 2, Rust): engine supervisor (engine.rs), settings store,
-                               audio path in audio/ (cpal capture, gain, noise gate, meter, 16 kHz, sender)
-app/ui/                     the app's window (plain HTML/JS, no bundler); pure helpers in lib.js
+                               audio path in audio/ (cpal capture, gain, noise gate, meter, 16 kHz, sender,
+                               calibrate.rs room calibration, play.rs sound cues and input test)
+app/ui/                     the app's windows (plain HTML/JS, no bundler): index.html main, settings.html
+                               (+ settings-audio.js); pure helpers in lib.js
 docs/protocol.md            the shell <-> engine contract (launch, ready line, token, /audio, events)
 ```
 
-Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. Plan 1 (shell, main
-window, Rust audio) is done: `docs/superpowers/plans/2026-12-16-desktop-shell-and-audio.md`. Next
-plans follow the design's build order: 2 settings window (Audio with calibration and sound cues,
-Display), 3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
+Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. Plans live in
+`docs/superpowers/plans/`: 1 shell, main window, Rust audio (done); 2 settings window: Audio with
+calibration, sound cues and input test, Display, About (built). Next, in the design's build order:
+3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
 5 Glossary / This meeting pages, 6 packaging.
 
-Deferred minor items from plan 1's final review (fix when touching that code):
-- Pill input state comes only from events: a window reload leaves it stale (add get_input_state).
-- The engine prints its ready line before uvicorn binds the port; the port is unreserved meanwhile.
-- Only one automatic engine restart per app run; the failure reason is not shown in the pill.
-- Race: set_settings reading the port while the engine restarts (use one audio-control mutex).
-- The engine token is visible in argv to other local users (could be passed on stdin).
-- EngineSupervisor::drop has a tiny window between spawn and storing the child; only
-  --watch-parent covers it. Keep that flag and add a comment.
-- Downmix picks the loudest sample per sample; two different mics on L/R would distort (pick the
-  louder channel per window instead).
-- pick_device("") falls back to the first device when there is no default (should be None).
-- list_inputs is a sync command (slow on Windows WASAPI): make it async.
-- The Scripture panel's ↗ link (target=_blank) probably does nothing in the Tauri window without
-  the opener plugin.
-- The gate's ~110 ms look-ahead plus resampler chunking: measure lag against the browser version.
+Shell-to-engine audio lag, measured by a test: 133 ms (gate look-ahead 100 ms + 10 ms window,
+20 ms frames, resampler). Keep `--watch-parent` on every engine launch (see EngineSupervisor::drop).
 
 Service context ("This service" on /context): title/speaker/notes go into the per-phrase user
 message (`<session_context>`), never the system prompt, so the system prompt stays cacheable.
@@ -114,7 +103,7 @@ NOT yet verified:
 
 ## Roadmap (ideas partly borrowed from Handy, handy.computer)
 Order is a suggestion; check with the maintainer before starting the next item.
-In progress: UX work (items 5, 6, 7 below) while real-meeting recordings are pending.
+Items 5 and 6 are built in the desktop app (plans 1 and 2); 7 is partly done (Handy look).
 1. Glossary editing for interpreters: "edit this term" from the interpreter screen, edits tagged
    for review. (Separate operator/interpreter roles only matter once screens are on other devices.)
 2. Silence filtering (VAD, e.g. Silero) so pauses and hall noise never reach the translator; it also

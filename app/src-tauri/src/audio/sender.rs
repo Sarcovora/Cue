@@ -9,8 +9,9 @@ use tungstenite::{Message, WebSocket};
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(1);
 const IO_TIMEOUT: Duration = Duration::from_millis(500);
 
-/// 100 ms at 16 kHz: the unit sent to the engine.
-pub const FRAME: usize = 1600;
+/// 20 ms at 16 kHz: the unit sent to the engine. Small, so framing adds at most 20 ms of lag
+/// (measured end to end in the shell: 222 ms with 100 ms frames, 133 ms with 20 ms frames).
+pub const FRAME: usize = 320;
 
 pub struct PcmSender {
     url: String,
@@ -46,7 +47,7 @@ impl PcmSender {
         Ok(())
     }
 
-    /// Sends whole 100 ms frames as soon as they are complete; keeps the remainder. After an
+    /// Sends whole 20 ms frames as soon as they are complete; keeps the remainder. After an
     /// error the connection is dropped and re-made on the next call; audio from a failed send is
     /// lost rather than delayed.
     pub fn send(&mut self, samples_16k: &[f32]) -> anyhow::Result<()> {
@@ -122,16 +123,16 @@ mod tests {
     fn sender_frames_are_contiguous_f32le() {
         let (port, rx) = fake_engine("t0k");
         let mut s = PcmSender::connect(port, "t0k").unwrap();
-        let ramp: Vec<f32> = (0..4000).map(|i| i as f32).collect();
-        s.send(&ramp[..700]).unwrap();
-        s.send(&ramp[700..2000]).unwrap();
-        s.send(&ramp[2000..]).unwrap();
+        let ramp: Vec<f32> = (0..800).map(|i| i as f32).collect();
+        s.send(&ramp[..140]).unwrap();
+        s.send(&ramp[140..400]).unwrap();
+        s.send(&ramp[400..]).unwrap();
         let a = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
         let b = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
-        assert_eq!((a.len(), b.len()), (6400, 6400));
+        assert_eq!((a.len(), b.len()), (FRAME * 4, FRAME * 4));
         let got: Vec<f32> = a.iter().chain(b.iter()).copied().collect::<Vec<u8>>()
             .chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
-        assert_eq!(got, (0..3200).map(|i| i as f32).collect::<Vec<_>>());
-        assert!(rx.recv_timeout(std::time::Duration::from_millis(200)).is_err()); // 800 still buffered
+        assert_eq!(got, (0..640).map(|i| i as f32).collect::<Vec<_>>());
+        assert!(rx.recv_timeout(std::time::Duration::from_millis(200)).is_err()); // 160 still buffered
     }
 }

@@ -1,6 +1,8 @@
 //! The audio path: capture, gain, noise gate, meter, resample to 16 kHz, send to the engine.
 
+pub mod calibrate;
 pub mod capture;
+pub mod play;
 pub mod dsp;
 pub mod resample;
 pub mod sender;
@@ -21,6 +23,40 @@ use std::time::Duration;
 pub enum InputState {
     Listening { device: String, builtin: bool },
     NoInput { reason: String },
+    /// The pipeline stopped (meeting ended, settings closed): the microphone is closed.
+    Closed,
+}
+
+/// Which point of the pipeline a recording is taken from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Tap {
+    /// Mono, before mute and gain: what the room gives (calibration).
+    Raw,
+    /// After gain and noise gate, at the device rate: what the engine hears (input test).
+    Gated,
+}
+
+/// A recording in progress; filled on the processing thread, never written anywhere.
+struct TapReq {
+    tap: Tap,
+    secs: f32,
+    want: usize,
+    buf: Vec<f32>,
+    rate: u32,
+    done: mpsc::Sender<calibrate::Recording>,
+}
+
+pub struct Recorder(Arc<Mutex<Option<TapReq>>>);
+
+impl Recorder {
+    /// See AudioPipeline::record. If the pipeline stops meanwhile, this fails after the timeout.
+    pub fn record(&self, tap: Tap, secs: f32) -> anyhow::Result<calibrate::Recording> {
+        let (tx, rx) = mpsc::channel();
+        *self.0.lock().unwrap() = Some(TapReq { tap, secs, want: 0, buf: Vec::new(), rate: 0, done: tx });
+        let got = rx.recv_timeout(Duration::from_secs_f32(secs + 2.0));
+        self.0.lock().unwrap().take(); // gave up or done: stop filling
+        got.map_err(|_| anyhow::anyhow!("No audio from the input."))
+    }
 }
 
 /// Silence sent when capture stops; longer than the engine's 1.2 s end-of-speech wait.
@@ -37,13 +73,14 @@ pub struct AudioPipeline {
     stop: Arc<AtomicBool>,
     muted: Arc<AtomicBool>,
     params: Arc<Mutex<(f32, f32)>>, // (gain_db, gate_db)
+    tap: Arc<Mutex<Option<TapReq>>>,
     threads: Vec<JoinHandle<()>>,
 }
 
 impl AudioPipeline {
     pub fn start(
         settings: &AppSettings,
-        port: u16,
+        port: Option<u16>,
         token: String,
         on_level: impl Fn(Level) + Send + 'static,
         on_state: impl Fn(InputState) + Send + 'static,
@@ -51,10 +88,11 @@ impl AudioPipeline {
         Self::start_with(Arc::new(CpalSource), settings, port, token, on_level, on_state, Duration::from_secs(2))
     }
 
+    /// `port`: the engine to send to; None = monitor (meter and taps only, nothing sent).
     pub fn start_with(
         source: Arc<dyn InputSource>,
         settings: &AppSettings,
-        port: u16,
+        port: Option<u16>,
         token: String,
         on_level: impl Fn(Level) + Send + 'static,
         on_state: impl Fn(InputState) + Send + 'static,
@@ -70,11 +108,23 @@ impl AudioPipeline {
             let stop = stop.clone();
             std::thread::spawn(move || capture_loop(source, wanted, tx, on_state, retry, stop))
         };
+        let tap = Arc::new(Mutex::new(None));
         let proc = {
-            let (stop, params, muted) = (stop.clone(), params.clone(), muted.clone());
-            std::thread::spawn(move || process_loop(rx, port, token, params, muted, on_level, stop))
+            let (stop, params, muted, tap) = (stop.clone(), params.clone(), muted.clone(), tap.clone());
+            std::thread::spawn(move || process_loop(rx, port, token, params, muted, tap, on_level, stop))
         };
-        AudioPipeline { stop, muted, params, threads: vec![cap, proc] }
+        AudioPipeline { stop, muted, params, tap, threads: vec![cap, proc] }
+    }
+
+    /// Record `secs` seconds from a point of the pipeline, into memory. Blocks until done; fails
+    /// with "No audio from the input." if the input does not deliver it in time.
+    pub fn record(&self, tap: Tap, secs: f32) -> anyhow::Result<calibrate::Recording> {
+        self.recorder().record(tap, secs)
+    }
+
+    /// A handle for recording without holding on to the pipeline (or the lock around it).
+    pub fn recorder(&self) -> Recorder {
+        Recorder(self.tap.clone())
     }
 
     /// New gain / gate values take effect on the next buffer.
@@ -171,18 +221,38 @@ fn capture_loop(
             wait(retry);
         }
     }
+    report(InputState::Closed);
 }
 
+/// Copy into a recording in progress at this point of the pipeline; send it when complete.
+fn feed_tap(req: &mut Option<TapReq>, at: Tap, x: &[f32], rate: u32) {
+    let Some(r) = req.as_mut().filter(|r| r.tap == at) else { return };
+    if r.rate != rate {
+        // first buffer (or the device changed): (re)start at this rate
+        r.rate = rate;
+        r.want = (rate as f32 * r.secs) as usize;
+        r.buf = Vec::with_capacity(r.want);
+    }
+    let take = (r.want - r.buf.len()).min(x.len());
+    r.buf.extend_from_slice(&x[..take]);
+    if r.buf.len() >= r.want {
+        let r = req.take().unwrap();
+        let _ = r.done.send(calibrate::Recording { rate: r.rate, samples: r.buf });
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn process_loop(
     rx: mpsc::Receiver<Msg>,
-    port: u16,
+    port: Option<u16>,
     token: String,
     params: Arc<Mutex<(f32, f32)>>,
     muted: Arc<AtomicBool>,
+    tap: Arc<Mutex<Option<TapReq>>>,
     on_level: impl Fn(Level),
     stop: Arc<AtomicBool>,
 ) {
-    let mut sender = sender::PcmSender::lazy(port, &token);
+    let mut sender = port.map(|p| sender::PcmSender::lazy(p, &token));
     // (channels, device rate, gate, meter, resampler)
     let mut chain: Option<(usize, u32, dsp::NoiseGate, dsp::LevelMeter, resample::Resampler16k)> = None;
     let mut gate_db = f32::NAN;
@@ -197,22 +267,29 @@ fn process_loop(
                     .map(|r| (channels.max(1), rate, dsp::NoiseGate::new(rate, gate), dsp::LevelMeter::new(rate), r));
             }
             Ok(Msg::Data(x)) => {
-                let Some((channels, _, gate, meter, resampler)) = chain.as_mut() else { continue };
+                let Some((channels, rate, gate, meter, resampler)) = chain.as_mut() else { continue };
                 let (gain_db, new_gate) = *params.lock().unwrap();
                 if new_gate != gate_db {
                     gate.set_threshold(new_gate);
                     gate_db = new_gate;
                 }
                 let mut mono = dsp::downmix(&x, *channels);
+                let mut tap_req = tap.lock().unwrap();
+                feed_tap(&mut tap_req, Tap::Raw, &mono, *rate);
                 if muted.load(Ordering::SeqCst) {
                     mono.fill(0.0);
                 } else {
                     dsp::apply_gain(&mut mono, dsp::db_to_gain(gain_db));
                 }
-                if let Some(level) = meter.push(&mono) {
+                let gated = gate.process(&mono);
+                feed_tap(&mut tap_req, Tap::Gated, &gated, *rate);
+                drop(tap_req);
+                if let Some(mut level) = meter.push(&mono) {
+                    level.gate_open = gate.is_open();
                     on_level(level);
                 }
-                let out = resampler.process(&gate.process(&mono));
+                let Some(sender) = sender.as_mut() else { continue }; // monitor: nothing sent
+                let out = resampler.process(&gated);
                 if let Err(e) = sender.send(&out) {
                     if !warned {
                         eprintln!("[audio] engine not reachable yet: {e}");
@@ -229,7 +306,7 @@ fn process_loop(
     // End of capture: push silence through the gate and resampler (which also releases the audio
     // they still hold), long enough for the engine's end-of-speech detection (1.2 s) to finish
     // the last phrase.
-    if let Some((_, rate, gate, _, resampler)) = chain.as_mut() {
+    if let (Some((_, rate, gate, _, resampler)), Some(sender)) = (chain.as_mut(), sender.as_mut()) {
         let tail = (*rate as f32 * TRAILING_SILENCE_S) as usize;
         let silence = vec![0.0f32; gate.delay() + tail];
         let out = resampler.process(&gate.process(&silence));
@@ -308,11 +385,12 @@ mod tests {
         let levels = Arc::new(AtomicUsize::new(0));
         let (s2, l2) = (states.clone(), levels.clone());
         let p = AudioPipeline::start_with(
-            Arc::new(src), &AppSettings::default(), crate::engine::free_port(), "t".into(),
+            Arc::new(src), &AppSettings::default(), Some(crate::engine::free_port()), "t".into(),
             move |_lv| { l2.fetch_add(1, Ordering::SeqCst); },
             move |st| s2.lock().unwrap().push(match st {
                 InputState::Listening { .. } => "listening".to_string(),
                 InputState::NoInput { .. } => "no-input".to_string(),
+                InputState::Closed => "closed".to_string(),
             }),
             Duration::from_millis(50),
         );
@@ -356,7 +434,7 @@ mod tests {
         let src = Arc::new(SwitchingSource { devices: Mutex::new(vec![input("MacBook Pro Microphone", true)]) });
         let states = Arc::new(Mutex::new(Vec::<InputState>::new()));
         let s2 = states.clone();
-        let p = AudioPipeline::start_with(src.clone(), &AppSettings::default(), crate::engine::free_port(), "t".into(),
+        let p = AudioPipeline::start_with(src.clone(), &AppSettings::default(), Some(crate::engine::free_port()), "t".into(),
             |_| {}, move |st| s2.lock().unwrap().push(st), Duration::from_millis(50));
         std::thread::sleep(Duration::from_millis(200));
         *src.devices.lock().unwrap() = vec![input("MacBook Pro Microphone", false), input("Scarlett 2i2 USB", true)];
@@ -396,10 +474,11 @@ mod tests {
         let (port, got) = collector();
         let levels = Arc::new(Mutex::new(Vec::<Level>::new()));
         let l2 = levels.clone();
-        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), port, "t".into(),
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), Some(port), "t".into(),
             move |lv| l2.lock().unwrap().push(lv), |_| {}, Duration::from_millis(50));
         std::thread::sleep(Duration::from_millis(500));
         assert!(got.lock().unwrap().iter().any(|v| *v != 0.0), "tone never reached the engine");
+        assert!(levels.lock().unwrap().last().unwrap().gate_open, "a loud tone must open the gate");
         p.set_muted(true);
         std::thread::sleep(Duration::from_millis(300));      // let the gate's look-ahead drain
         let mark = got.lock().unwrap().len();
@@ -409,6 +488,7 @@ mod tests {
         assert!(after.len() >= 3200, "audio stopped flowing while muted ({} samples)", after.len());
         assert!(after.iter().all(|v| *v == 0.0), "sound sent while muted");
         assert!(levels.lock().unwrap()[lv_mark..].iter().all(|l| l.bars.iter().all(|b| *b == 0.0)));
+        assert!(!levels.lock().unwrap().last().unwrap().gate_open, "muted: the gate is closed");
         p.set_muted(false);
         std::thread::sleep(Duration::from_millis(500));
         assert!(got.lock().unwrap()[mark + after.len()..].iter().any(|v| *v != 0.0), "no sound after unmute");
@@ -417,7 +497,7 @@ mod tests {
     #[test]
     fn stopping_sends_trailing_silence_so_the_last_phrase_finishes() {
         let (port, got) = collector();
-        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), port, "t".into(),
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), Some(port), "t".into(),
             |_| {}, |_| {}, Duration::from_millis(50));
         std::thread::sleep(Duration::from_millis(500));
         p.stop();
@@ -425,6 +505,133 @@ mod tests {
         let v = got.lock().unwrap().clone();
         let trailing = v.iter().rev().take_while(|x| **x == 0.0).count();
         assert!(trailing >= 16_000 * 13 / 10, "only {trailing} samples of silence after stop");
+    }
+
+    /// A source that sends real-time 10 ms buffers of silence and, once, a 20 ms burst; it records
+    /// when the burst was handed to the pipeline.
+    struct BurstSource { sent_at: Arc<Mutex<Option<Instant>>> }
+
+    impl InputSource for BurstSource {
+        fn devices(&self) -> Vec<InputDevice> { vec![input("Scarlett 2i2 USB", true)] }
+        fn open(&self, _d: &InputDevice, mut data: DataFn, _err: ErrFn) -> anyhow::Result<StreamGuard> {
+            let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let (s2, at) = (stop.clone(), self.sent_at.clone());
+            std::thread::spawn(move || {
+                let quiet = vec![0.0f32; 480];
+                let burst = crate::audio::testsig::sine(440.0, 48_000, 0.01, 0.5);
+                let start = Instant::now();
+                let mut i: u32 = 0;
+                while !s2.load(Ordering::SeqCst) {
+                    if i == 50 || i == 51 {
+                        if i == 50 { *at.lock().unwrap() = Some(Instant::now()); }
+                        data(&burst);
+                    } else {
+                        data(&quiet);
+                    }
+                    i += 1;
+                    let next = start + Duration::from_millis(10 * i as u64);
+                    if let Some(d) = next.checked_duration_since(Instant::now()) { std::thread::sleep(d); }
+                }
+            });
+            struct StopOnDrop(Arc<std::sync::atomic::AtomicBool>);
+            impl Drop for StopOnDrop { fn drop(&mut self) { self.0.store(true, Ordering::SeqCst); } }
+            Ok(Box::new(StopOnDrop(stop)))
+        }
+    }
+
+    #[test]
+    fn pipeline_adds_little_lag() {
+        // Wall-clock time from the device handing over a sound to the engine receiving it. The
+        // gate's look-ahead (100 ms) and decision window (10 ms) are the floor; framing and the
+        // resampler must add little on top.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let got_at = Arc::new(Mutex::new(None::<Instant>));
+        let g = got_at.clone();
+        std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut ws = tungstenite::accept(stream).unwrap();
+            while let Ok(msg) = ws.read() {
+                if let tungstenite::Message::Binary(b) = msg {
+                    let loud = b.chunks_exact(4).any(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).abs() > 0.1);
+                    if loud && g.lock().unwrap().is_none() { *g.lock().unwrap() = Some(Instant::now()); }
+                }
+            }
+        });
+        let sent_at = Arc::new(Mutex::new(None::<Instant>));
+        let p = AudioPipeline::start_with(Arc::new(BurstSource { sent_at: sent_at.clone() }), &AppSettings::default(),
+            Some(port), "t".into(), |_| {}, |_| {}, Duration::from_millis(50));
+        let end = Instant::now() + Duration::from_secs(3);
+        while got_at.lock().unwrap().is_none() && Instant::now() < end { std::thread::sleep(Duration::from_millis(5)); }
+        p.stop();
+        let (s, r) = (sent_at.lock().unwrap().unwrap(), got_at.lock().unwrap().expect("burst never arrived"));
+        let lag = r.duration_since(s);
+        eprintln!("pipeline lag: {} ms", lag.as_millis());
+        assert!(lag <= Duration::from_millis(160), "lag {} ms", lag.as_millis());
+    }
+
+    #[test]
+    fn monitor_meters_but_sends_nothing() {
+        // an engine listening, but the pipeline is not given its port: nothing may reach it
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let levels = Arc::new(AtomicUsize::new(0));
+        let l2 = levels.clone();
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), None, "t".into(),
+            move |_| { l2.fetch_add(1, Ordering::SeqCst); }, |_| {}, Duration::from_millis(50));
+        std::thread::sleep(Duration::from_millis(400));
+        p.stop();
+        assert!(levels.load(Ordering::SeqCst) > 0, "monitor must drive the meter");
+        assert!(listener.accept().is_err(), "monitor connected to the engine");
+    }
+
+    #[test]
+    fn stop_reports_closed() {
+        let states = Arc::new(Mutex::new(Vec::<InputState>::new()));
+        let s2 = states.clone();
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), None, "t".into(),
+            |_| {}, move |st| s2.lock().unwrap().push(st), Duration::from_millis(50));
+        std::thread::sleep(Duration::from_millis(200));
+        p.stop();
+        let v = states.lock().unwrap().clone();
+        assert!(matches!(v.first(), Some(InputState::Listening { .. })), "{v:?}");
+        assert_eq!(v.last(), Some(&InputState::Closed));
+    }
+
+    #[test]
+    fn record_taps_the_live_pipeline() {
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), None, "t".into(),
+            |_| {}, |_| {}, Duration::from_millis(50));
+        let raw = p.record(Tap::Raw, 0.3).unwrap();
+        assert_eq!((raw.rate, raw.samples.len()), (48_000, 14_400));
+        assert!(raw.samples.iter().any(|v| *v != 0.0));
+        let gated = p.record(Tap::Gated, 0.3).unwrap();
+        assert_eq!(gated.samples.len(), 14_400);
+        assert!(gated.samples.iter().any(|v| *v != 0.0), "a loud tone passes the gate");
+        p.stop();
+    }
+
+    #[test]
+    fn record_raw_is_before_gain() {
+        let mut s = AppSettings::default();
+        s.gain_db = 12.0;
+        let p = AudioPipeline::start_with(live_tone(), &s, None, "t".into(), |_| {}, |_| {}, Duration::from_millis(50));
+        let raw = p.record(Tap::Raw, 0.2).unwrap();
+        let peak = raw.samples.iter().fold(0f32, |m, v| m.max(v.abs()));
+        assert!((peak - 0.3).abs() < 0.01, "raw peak {peak}: gain must not apply");
+        p.stop();
+    }
+
+    #[test]
+    fn record_without_audio_fails() {
+        let src = FakeSource { fail_opens: AtomicUsize::new(1000), breaks: AtomicUsize::new(0), break_after: 0 };
+        let p = AudioPipeline::start_with(Arc::new(src), &AppSettings::default(), None, "t".into(),
+            |_| {}, |_| {}, Duration::from_millis(50));
+        let t = Instant::now();
+        let e = p.record(Tap::Raw, 0.2).unwrap_err();
+        assert_eq!(e.to_string(), "No audio from the input.");
+        assert!(t.elapsed() < Duration::from_secs(3));
+        p.stop();
     }
 
     #[test]

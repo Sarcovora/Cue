@@ -13,7 +13,7 @@ export function smooth(prev, next) {
 // The app's controls are in English; the content (translation, scripture) is Chinese.
 const LABELS = {
   idle: "Not started", loading: "Loading", listening: "Listening", muted: "Muted",
-  "no-input": "No sound", "engine-down": "Engine stopped",
+  "no-input": "No input", quiet: "No sound", "engine-down": "Engine stopped",
 };
 
 /** The word shown in the recording pill for a state. */
@@ -50,14 +50,81 @@ export function applySnapshot(order, segs, port, segments) {
 
 /**
  * What the recording pill shows, most important first: engine problems, then whether a meeting
- * is running, then mute, then the input. `engine`: "ready" | "loading" | "engine-down";
- * `input`: "listening" | "no-input" | null (not reported yet).
+ * is running, then mute, then the input, then a long silence. `engine`: "ready" | "loading" |
+ * "engine-down"; `input`: "listening" | "no-input" | null (not reported yet); `quiet`: nothing
+ * has passed the noise gate for a long time (see isQuiet).
  */
-export function pillState({ engine, input, meeting, muted }) {
+export function pillState({ engine, input, meeting, muted, quiet = false }) {
   if (engine === "engine-down") return "engine-down";
   if (engine !== "ready") return "loading";
   if (!meeting) return "idle";
   if (muted) return "muted";
   if (input === "no-input") return "no-input";
-  return input === "listening" ? "listening" : "loading";
+  if (input !== "listening") return "loading";
+  return quiet ? "quiet" : "listening";
+}
+
+/** Nothing has passed the noise gate since `lastOpenMs` for `limitMs` (20 s by default). */
+export function isQuiet(lastOpenMs, nowMs, limitMs = 20000) {
+  return nowMs - lastOpenMs >= limitMs;
+}
+
+// ---------------------------------------------------------------- settings window
+
+/** Inputs for the picker: the computer's own microphones last (they would hear the interpreter). */
+export function sortInputs(devices) {
+  return [...devices.filter((d) => !d.is_builtin), ...devices.filter((d) => d.is_builtin)];
+}
+
+/** Where a level in dBFS sits on the settings meter, 0..100 (percent): -60 dBFS left, 0 right. */
+export function meterPos(db) {
+  return Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+}
+
+const RATINGS = {
+  good: "Good",
+  usable: "Usable",
+  poor: "Poor: move the microphone closer or use the sound desk feed.",
+};
+
+/** What a calibration's rating means, for the interpreter. */
+export function ratingText(rating) {
+  return RATINGS[rating] || "";
+}
+
+/** Gain for display: "+6.0 dB", "-3.5 dB". */
+export function fmtDb(db) {
+  return (db > 0 ? "+" : "") + db.toFixed(1) + " dB";
+}
+
+/** A level or threshold: "-54 dBFS". */
+export function fmtDbfs(db) {
+  return Math.round(db) + " dBFS";
+}
+
+/**
+ * Subscribers that also get the last value when they subscribe late. Settings pages register
+ * from their own modules, which can run after the shell has already answered get_settings.
+ */
+export function replayList() {
+  const fns = [];
+  let last, has = false;
+  return {
+    add(fn) { fns.push(fn); if (has) fn(last); },
+    emit(v) { last = v; has = true; for (const fn of fns) fn(v); },
+  };
+}
+
+// Meter zones, as on most level meters: green is normal speech, yellow is loud, red is near clipping.
+const YELLOW_DB = -18, RED_DB = -6;
+
+/** The meter zone a level in dBFS falls in. */
+export function meterZone(db) {
+  return db >= RED_DB ? "red" : db >= YELLOW_DB ? "yellow" : "green";
+}
+
+/** CSS gradient for the meter, laid out on the meter's own scale (see meterPos). */
+export function meterGradient() {
+  const y = meterPos(YELLOW_DB), r = meterPos(RED_DB);
+  return `linear-gradient(to right, var(--meter-green) 0% ${y}%, var(--meter-yellow) ${y}% ${r}%, var(--meter-red) ${r}% 100%)`;
 }

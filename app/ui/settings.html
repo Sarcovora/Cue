@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue settings</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<!-- icons: Lucide (ISC license, lucide.dev) -->
+<nav id="side">
+  <span class="wordmark">cue</span>
+  <a href="#audio" data-section="audio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+    Audio</a>
+  <a href="#display" data-section="display">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+    Display</a>
+  <a href="#about" data-section="about">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+    About</a>
+</nav>
+
+<main>
+  <!-- ------------------------------------------------------------ Audio -->
+  <section id="audio" hidden>
+    <h1>Audio</h1>
+
+    <h2>Input</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><b>Meeting microphone feed</b>
+          <span>The sound desk or the hall microphones, for example through a USB audio interface.</span></div>
+        <select id="input"></select>
+      </div>
+      <div class="note warn" id="builtinWarn" hidden>Will hear your own voice. Use the meeting microphone feed.</div>
+      <div class="note" id="inputNow"></div>
+    </div>
+
+    <h2>Level</h2>
+    <div class="card">
+      <div class="row meter-row">
+        <div class="meter" id="meter" aria-label="Input level">
+          <div class="zones" id="meterZones"></div>
+          <div class="fill" id="meterFill"></div>
+          <div class="mark" id="gateMark" title="Noise gate"></div>
+        </div>
+        <span class="val" id="meterDb">-</span>
+      </div>
+      <div class="row">
+        <div class="what"><b>Gain</b><span>Make the speaker louder or quieter before anything else.</span></div>
+        <input type="range" id="gain" min="-12" max="24" step="0.5">
+        <span class="val" id="gainVal"></span>
+      </div>
+      <div class="row">
+        <div class="what"><b>Noise gate</b><span>Sound below this line is sent as silence, so room noise is never translated.</span></div>
+        <input type="range" id="gate" min="-80" max="-20" step="1">
+        <span class="val" id="gateVal"></span>
+      </div>
+    </div>
+
+    <h2>Calibrate for this room</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><b>1. Room quiet</b><span>Nobody speaks for 5 seconds.</span></div>
+        <button id="calNoise">Measure room quiet (5 s)</button>
+      </div>
+      <div class="row">
+        <div class="what"><b>2. Speech</b><span>Someone speaks at the pulpit for 10 seconds.</span></div>
+        <button id="calSpeech" disabled>Measure speech (10 s)</button>
+      </div>
+      <div class="note" id="calStatus"></div>
+      <div class="result" id="calResult" hidden>
+        <div class="figures" id="calFigures"></div>
+        <div class="rating" id="calRating"></div>
+        <div class="actions"><button class="primary" id="calUse">Use these settings</button><button id="calCancel">Cancel</button></div>
+      </div>
+      <div class="note" id="calLast"></div>
+    </div>
+
+    <h2>Sound cues</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><b>Chime at Start meeting and End meeting</b><span>Played softly in your headphones.</span></div>
+        <label class="switch"><input type="checkbox" id="cues"><i></i></label>
+      </div>
+    </div>
+
+    <h2>Test input</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><b>Hear what Cue hears</b><span>Records 5 seconds after gain and noise gate, plays them back, then forgets them.</span></div>
+        <button id="testBtn">Test input (5 s)</button>
+      </div>
+      <div class="note" id="testStatus"></div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ Display -->
+  <section id="display" hidden>
+    <h1>Display</h1>
+    <div class="card">
+      <div class="row">
+        <div class="what"><b>Theme</b></div>
+        <span class="seg" id="theme"><button data-v="system">System</button><button data-v="light">Light</button><button data-v="dark">Dark</button></span>
+      </div>
+      <div class="row">
+        <div class="what"><b>Text size</b><span id="sizeVal"></span></div>
+        <input type="range" id="size" min="16" max="80" step="1">
+      </div>
+      <div class="sample" id="sample">這就是神的經綸，</div>
+      <div class="row">
+        <div class="what"><b>Chinese script</b><span>Each interpreter can also switch on the main window.</span></div>
+        <span class="seg" id="script"><button data-v="hant">繁體</button><button data-v="hans">简体</button></span>
+      </div>
+      <div class="row">
+        <div class="what"><b>Show English under each line</b></div>
+        <label class="switch"><input type="checkbox" id="english"><i></i></label>
+      </div>
+      <div class="row">
+        <div class="what"><b>Scripture panel</b><span>The publisher's page for each verse the speaker cites.</span></div>
+        <label class="switch"><input type="checkbox" id="panel"><i></i></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ About -->
+  <section id="about" hidden>
+    <h1>About</h1>
+    <div class="card">
+      <div class="row"><div class="what"><b id="version">Cue</b><span>A live prompter for church interpreters. Everything runs on this computer.</span></div></div>
+      <div class="row"><div class="what"><b>Code</b><span>MIT license</span></div></div>
+      <div class="row"><div class="what"><b>Speech model</b><span>Nemotron Speech Streaming (NVIDIA Open Model License)</span></div></div>
+      <div class="row"><div class="what"><b>Translation</b><span>Gemma 4 (Gemma Terms of Use)</span></div></div>
+      <div class="row"><div class="what"><b>Recovery Version</b><span>Recovery Version text belongs to Living Stream Ministry. Cue does not store it; references open the publisher's site.</span></div></div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="settings.js"></script>
+<script type="module" src="settings-audio.js"></script>
+</body>
+</html>

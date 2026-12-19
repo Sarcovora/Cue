@@ -101,3 +101,62 @@ def test_no_ready_line_when_speech_recognition_cannot_start(capsys):
         with TestClient(app):
             pass
     assert "CUE_ENGINE_READY" not in capsys.readouterr().out
+
+
+def test_bind_socket_listens_before_the_app_starts():
+    """The engine takes its port at once (before the slow model load) and reports the real port,
+    so the port is never unreserved while the shell waits for the ready line."""
+    import socket
+    from cue.server import bind_socket
+    s = bind_socket("127.0.0.1", 0)
+    port = s.getsockname()[1]
+    assert port > 0
+    socket.create_connection(("127.0.0.1", port), timeout=1).close()   # queued in the backlog
+    s.close()
+
+
+def test_token_from_stdin_leaves_the_rest_for_watch_parent():
+    """The shell sends the token as the first stdin line (not in argv, where other local users
+    can read it), then holds stdin open for --watch-parent."""
+    import os
+    from cue.server import read_token_line, watch_parent
+    r, w = os.pipe()
+    os.write(w, b"abc123\n")
+    stream = open(r, "rb")
+    assert read_token_line(stream) == "abc123"
+    fired = threading.Event()
+    watch_parent(stream, fired.set)
+    assert not fired.wait(0.2)           # pipe still open: the shell is alive
+    os.close(w)
+    assert fired.wait(2)
+
+
+def test_launched_like_the_shell_reports_a_real_port_and_requires_the_token(tmp_path):
+    """The launch in docs/protocol.md: --port 0 and the token on stdin. The ready line names the
+    port the engine actually bound, which answers at once and wants the token."""
+    import json
+    import subprocess
+    import sys
+    import urllib.error
+    import urllib.request
+    p = subprocess.Popen(
+        [sys.executable, "-m", "cue.server", "--asr", "none", "--translator", "mock",
+         "--watch-parent", "--token-stdin", "--host", "127.0.0.1", "--port", "0"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    try:
+        p.stdin.write("t0k3n\n"); p.stdin.flush()
+        for line in p.stdout:
+            if line.startswith("CUE_ENGINE_READY "):
+                port = json.loads(line.split(" ", 1)[1])["port"]
+                break
+        assert port not in (0, Config().port)
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state?token=t0k3n", timeout=5) as r:
+            assert r.status == 200
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=5)
+            raise AssertionError("answered without the token")
+        except urllib.error.HTTPError as e:
+            assert e.code == 403
+    finally:
+        p.stdin.close()            # the shell going away: the engine exits by itself
+        assert p.wait(5) == 0

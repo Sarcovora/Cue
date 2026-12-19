@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -16,7 +16,7 @@ test("pill labels are plain English", () => {
   assert.equal(pillLabel("idle"), "Not started");
   assert.equal(pillLabel("loading"), "Loading");
   assert.equal(pillLabel("listening"), "Listening");
-  assert.equal(pillLabel("no-input"), "No sound");
+  assert.equal(pillLabel("no-input"), "No input");
   assert.equal(pillLabel("engine-down"), "Engine stopped");
 });
 
@@ -80,4 +80,78 @@ test("pill: listening and no-input during a meeting", () => {
 
 test("pill: muted label", () => {
   assert.equal(pillLabel("muted"), "Muted");
+});
+
+test("built-in inputs go last, otherwise in the order given", () => {
+  const d = [{ name: "MacBook Pro Microphone", is_builtin: true }, { name: "Scarlett 2i2 USB", is_builtin: false },
+    { name: "Zoom H6", is_builtin: false }];
+  assert.deepEqual(sortInputs(d).map((x) => x.name), ["Scarlett 2i2 USB", "Zoom H6", "MacBook Pro Microphone"]);
+  assert.equal(d[0].name, "MacBook Pro Microphone", "does not change the list it is given");
+});
+
+test("meter position: -60 dBFS at the left, 0 dBFS at the right", () => {
+  assert.equal(meterPos(-60), 0); assert.equal(meterPos(-90), 0);
+  assert.equal(meterPos(-30), 50); assert.equal(meterPos(0), 100); assert.equal(meterPos(3), 100);
+});
+
+test("rating text gives advice when poor", () => {
+  assert.equal(ratingText("good"), "Good");
+  assert.equal(ratingText("usable"), "Usable");
+  assert.match(ratingText("poor"), /closer/);
+  assert.match(ratingText("poor"), /sound desk/);
+});
+
+test("decibels are shown with a sign and no em-dash", () => {
+  assert.equal(fmtDb(6), "+6.0 dB"); assert.equal(fmtDb(-3.5), "-3.5 dB"); assert.equal(fmtDb(0), "0.0 dB");
+  assert.equal(fmtDbfs(-54), "-54 dBFS");
+});
+
+test("quiet after 20 s with nothing through the gate in a meeting", () => {
+  assert.equal(isQuiet(0, 19_999), false);
+  assert.equal(isQuiet(0, 20_000), true);
+  const base = { engine: "ready", input: "listening", meeting: true, muted: false };
+  assert.equal(pillState({ ...base, quiet: true }), "quiet");
+  assert.equal(pillState({ ...base, quiet: false }), "listening");
+  assert.equal(pillState({ ...base, muted: true, quiet: true }), "muted");
+  assert.equal(pillState({ ...base, input: "no-input", quiet: true }), "no-input");
+  assert.equal(pillState({ ...base, meeting: false, quiet: true }), "idle");
+  assert.equal(pillLabel("quiet"), "No sound");
+  assert.equal(pillLabel("no-input"), "No input");
+});
+
+test("a renderer added after the settings arrived is called with them at once", () => {
+  // regression: the Audio page registered after get_settings answered and showed slider defaults
+  const r = replayList();
+  const early = [];
+  r.add((v) => early.push(v));
+  r.emit({ gain_db: 17 });
+  const late = [];
+  r.add((v) => late.push(v));
+  assert.deepEqual(early, [{ gain_db: 17 }]);
+  assert.deepEqual(late, [{ gain_db: 17 }]);
+  r.emit({ gain_db: 3 });
+  assert.deepEqual(late, [{ gain_db: 17 }, { gain_db: 3 }]);
+});
+
+test("a renderer added before anything arrived waits", () => {
+  const r = replayList();
+  const got = [];
+  r.add((v) => got.push(v));
+  assert.deepEqual(got, []);
+});
+
+test("meter zones: green below -18 dBFS, yellow to -6, red above", () => {
+  assert.equal(meterZone(-40), "green");
+  assert.equal(meterZone(-18.1), "green");
+  assert.equal(meterZone(-18), "yellow");
+  assert.equal(meterZone(-6.1), "yellow");
+  assert.equal(meterZone(-6), "red");
+  assert.equal(meterZone(0), "red");
+});
+
+test("meter gradient changes colour where the zones meet on the meter", () => {
+  const g = meterGradient();
+  assert.match(g, /^linear-gradient\(to right/);
+  assert.ok(g.includes(` ${meterPos(-18)}%`), g);
+  assert.ok(g.includes(` ${meterPos(-6)}%`), g);
 });
