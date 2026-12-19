@@ -218,3 +218,13 @@ def test_glossary_edits_flag():
     from cue.server import config_from_args
     assert config_from_args(["--glossary-edits", "/x/g.yaml"]).glossary_edits == "/x/g.yaml"
     assert config_from_args(["--port", "0"]).port == 0
+
+
+def test_curly_apostrophes_are_straightened(packs):
+    # regression: a term typed on a Mac ("Christ’s body") never matched the speech ("Christ's body")
+    ctx = ContextStore(packs)
+    with pytest.raises(DuplicateEnglish):
+        ctx.upsert({"en": ["God’s economy"], "zh_hant": "甲"})
+    e = ctx.upsert({"en": ["Christ’s bride"], "zh_hant": "基督的新婦"})
+    assert e.en == ["Christ's bride"]
+    assert e.id in [x.id for x in ctx.hits("the church is Christ's bride")]

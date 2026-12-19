@@ -30,8 +30,13 @@ TARGETS = ("zh", "es")
 
 def norm_key(v: str, lower: bool = True) -> str:
     """'Life-giving  Spirit' -> 'life giving spirit' (hyphens and spacing don't matter)."""
-    v = re.sub(r"[\s\-‐–]+", " ", v.strip())
+    v = re.sub(r"[\s\-‐–]+", " ", straight(v).strip())
     return v.lower() if lower else v
+
+
+def straight(v: str) -> str:
+    """A Mac turns ' into ’ while typing; the speech recognizer writes '."""
+    return re.sub(r"[‘’ʼ]", "'", v)
 
 
 def slug(s: str) -> str:
@@ -60,7 +65,7 @@ class Entry:
         en = d.get("en") or []
         if isinstance(en, str):
             en = [en]
-        en = [str(x).strip() for x in en if str(x).strip()]
+        en = [straight(str(x)).strip() for x in en if str(x).strip()]
         eid = str(d.get("id") or (slug(en[0]) if en else "")).strip()
         if not eid:
             raise ValueError("entry needs an id or at least one English variant")

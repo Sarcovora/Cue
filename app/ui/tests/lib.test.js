@@ -233,3 +233,17 @@ test("buttons by where the term came from", () => {
   assert.deepEqual(buttonsFor("turned_off"), ["turn_on"]);
   assert.deepEqual(buttonsFor("added"), ["save", "delete"]);
 });
+
+test("curly apostrophes typed on a Mac count as straight ones", () => {
+  // regression: macOS turned "god's" into "god’s" and the duplicate went unnoticed
+  const rows = [row({ id: "eco", en: ["God's economy"] })];
+  assert.equal(findDuplicate(rows, "god’s economy", "").id, "eco");
+  assert.deepEqual(formToEntry({ english: "Christ’s body", others: [], chinese: "基督的身體", note: "" }, null).en, ["Christ's body"]);
+});
+
+test("a case-sensitive term only clashes with the same capitals", () => {
+  // regression: "the economy of God" was flagged against the book "The Economy of God"
+  const rows = [row({ id: "book", en: ["The Economy of God"], case_sensitive: true })];
+  assert.equal(findDuplicate(rows, "the economy of God", ""), null);
+  assert.equal(findDuplicate(rows, "The  Economy of God", "").id, "book");
+});

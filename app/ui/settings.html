@@ -17,6 +17,9 @@
   <a href="#display" data-section="display">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
     Display</a>
+  <a href="#glossary" data-section="glossary">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+    Glossary</a>
   <a href="#about" data-section="about">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
     About</a>
@@ -125,6 +128,56 @@
     </div>
   </section>
 
+  <!-- ------------------------------------------------------------ Glossary -->
+  <section id="glossary" hidden>
+    <div class="g-head">
+      <h1>Glossary</h1>
+      <span class="spacer"></span>
+      <button id="gExport">Export…</button>
+      <button id="gImport">Import…</button>
+    </div>
+    <p class="g-sub">How Cue translates church words. When the translation gets a word wrong, add it here.</p>
+    <div class="g-offline" id="gOffline" hidden>Starting the translator…</div>
+    <div class="g-body">
+      <div class="g-listcol">
+        <div class="g-tools">
+          <input id="gSearch" type="search" placeholder="Search English or Chinese" autocomplete="off">
+          <button class="primary" id="gAdd">+ Add a term</button>
+        </div>
+        <div class="card g-list" id="gList" role="list"></div>
+      </div>
+
+      <form class="card g-form" id="gForm" autocomplete="off">
+        <h3 id="gFormTitle">Add a term</h3>
+        <label for="gEnglish">English the speaker says</label>
+        <input id="gEnglish" placeholder="for example: God's economy">
+        <div class="g-dup" id="gDup" hidden><span id="gDupText"></span> <button type="button" class="link" id="gDupOpen">Open it</button></div>
+        <label>Other ways it is said <span>(optional)</span></label>
+        <div id="gOthers"></div>
+        <button type="button" class="link" id="gAddOther">+ Add another way</button>
+        <label for="gChinese">Chinese to use <span>繁體 or 简体, either is fine</span></label>
+        <input id="gChinese" class="zh" placeholder="for example: 神的經綸">
+        <div class="g-preview" id="gPreview"></div>
+        <label for="gNote">Note <span>(optional)</span></label>
+        <input id="gNote" placeholder="for example: not 經濟">
+        <div class="g-confirm" id="gConfirm" hidden>
+          <span id="gConfirmText"></span>
+          <span class="g-confirm-buttons"><button type="button" id="gConfirmNo"></button><button type="button" class="primary" id="gConfirmYes"></button></span>
+        </div>
+        <div class="g-buttons">
+          <button type="button" id="gCancel">Cancel</button>
+          <span class="spacer"></span>
+          <button type="button" id="gTurnOff">Turn off</button>
+          <button type="button" id="gRestore">Put back the original</button>
+          <button type="button" id="gDelete">Delete</button>
+          <button type="button" class="primary" id="gTurnOn">Turn back on</button>
+          <button type="submit" class="primary" id="gSave">Save term</button>
+        </div>
+        <div class="g-msg" id="gMsg" role="status"></div>
+      </form>
+    </div>
+  </section>
+
   <!-- ------------------------------------------------------------ About -->
   <section id="about" hidden>
     <h1>About</h1>
@@ -140,5 +193,6 @@
 
 <script type="module" src="settings.js"></script>
 <script type="module" src="settings-audio.js"></script>
+<script type="module" src="settings-glossary.js"></script>
 </body>
 </html>

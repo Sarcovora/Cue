@@ -148,7 +148,13 @@ export function originLabel(origin) {
 }
 
 /** English as the glossary matches it: case, hyphens and spacing do not matter. */
-const loose = (s) => String(s || "").toLowerCase().replace(/[\s\-‐–]+/g, " ").trim();
+const loose = (s) => spaced(s).toLowerCase();
+
+/** Hyphens and spacing do not matter; capitals still do (for case-sensitive terms). */
+const spaced = (s) => straight(s).replace(/[\s\-‐–]+/g, " ").trim();
+
+/** A Mac turns ' into ’ while typing; the speech recognizer writes '. */
+const straight = (s) => String(s || "").replace(/[‘’ʼ]/g, "'");
 
 /** Does a glossary row match the search box? Any English variant, either script, or the note. */
 export function matchesSearch(row, q) {
@@ -171,7 +177,7 @@ export function sortRows(rows) {
 export function formToEntry(form, row) {
   const en = [], seen = new Set();
   for (const v of [form.english, ...(form.others || [])]) {
-    const t = String(v || "").trim();
+    const t = straight(v).trim();
     if (t && !seen.has(loose(t))) { seen.add(loose(t)); en.push(t); }
   }
   const hidden = row
@@ -186,11 +192,14 @@ export function entryToForm(row) {
   return { english: row.en[0] || "", others: row.en.slice(1), chinese: row.zh_hant, note: row.note };
 }
 
-/** The active term (not turned off, not `selfId`) that already has this English, or null. */
+/**
+ * The active term (not turned off, not `selfId`) that already has this English, or null.
+ * Compared as the engine matches speech: a case-sensitive term only clashes with the same capitals.
+ */
 export function findDuplicate(rows, english, selfId) {
-  const k = loose(english);
-  if (!k) return null;
-  return rows.find((r) => r.id !== selfId && r.origin !== "turned_off" && r.en.some((v) => loose(v) === k)) || null;
+  if (!loose(english)) return null;
+  const same = (r, v) => (r.case_sensitive ? spaced(v) === spaced(english) : loose(v) === loose(english));
+  return rows.find((r) => r.id !== selfId && r.origin !== "turned_off" && r.en.some((v) => same(r, v))) || null;
 }
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
