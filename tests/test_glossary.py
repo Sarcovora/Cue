@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from cue.chinese import script_forms
 from cue.context.store import ContextStore, DuplicateEnglish
+from cue.context.transfer import NotAGlossary, apply, export_text, preview
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -94,3 +96,69 @@ def test_english_of_a_turned_off_term_is_free(packs):
     ctx.delete("vision")
     ctx.upsert({"en": ["vision"], "zh_hant": "新異象"})
     assert any(e.zh_hant == "新異象" for e in ctx.hits("we need a vision"))
+
+
+# ---------------- script forms
+def test_script_forms():
+    assert script_forms(" 神的经纶 ") == {"hant": "神的經綸", "hans": "神的经纶", "typed": "hans"}
+    assert script_forms("神的經綸") == {"hant": "神的經綸", "hans": "神的经纶", "typed": "hant"}
+    assert script_forms("神的經纶")["hant"] == "神的經綸"     # mixed scripts
+
+
+# ---------------- export and import
+def test_export_holds_only_edits(packs):
+    ctx = ContextStore(packs)
+    ctx.upsert({"en": ["sister church"], "zh_hant": "姊妹召會"}, today="2026-12-19")
+    text = export_text(ctx, today="2026-12-19")
+    head = "\n".join(text.splitlines()[:3])
+    assert text.startswith("#") and "1 term" in head and "2026-12-19" in head
+    assert "sister-church" in text and "church-life" not in text
+
+
+def test_preview_and_apply(packs, tmp_path):
+    here = ContextStore(packs)
+    here.upsert({"id": "pray-read", "en": ["pray-read"], "zh_hant": "禱讀甲"}, today="2026-12-01")
+    there = ContextStore(packs, edits=tmp_path / "there.yaml")
+    there.upsert({"en": ["sister church"], "zh_hant": "姊妹召會"}, today="2026-12-10")
+    there.upsert({"id": "pray-read", "en": ["pray-read"], "zh_hant": "禱讀乙"}, today="2026-12-10")
+    there.upsert({"id": "vision", "en": ["vision"], "zh_hant": "異象乙"}, today="2026-12-10")
+    text = export_text(there, "2026-12-10")
+    p = preview(here, text)
+    assert p["error"] is None
+    assert [r["id"] for r in p["new"]] == ["sister-church"]
+    assert [r["id"] for r in p["base_changes"]] == ["vision"]
+    assert [d["id"] for d in p["different"]] == ["pray-read"] and p["different"][0]["newer"] == "theirs"
+    assert apply(here, text, keep={"pray-read": "mine"}) == {"added": 1, "updated": 1}
+    assert here.entries["pray-read"].zh_hant == "禱讀甲"
+    assert here.entries["vision"].zh_hant == "異象乙"
+    assert ContextStore(packs).entries["sister-church"].zh_hant == "姊妹召會"   # saved
+
+
+def test_importing_your_own_export_changes_nothing(packs):
+    ctx = ContextStore(packs)
+    ctx.upsert({"en": ["sister church"], "zh_hant": "姊妹召會"})
+    p = preview(ctx, export_text(ctx, "2026-12-19"))
+    assert (p["new"], p["base_changes"], p["different"], p["same"]) == ([], [], [], 1)
+
+
+def test_same_english_under_another_id_is_a_difference(packs, tmp_path):
+    here = ContextStore(packs)
+    here.upsert({"en": ["sister church"], "zh_hant": "甲"})
+    there = ContextStore(packs, edits=tmp_path / "t.yaml")
+    there.upsert({"id": "sis", "en": ["Sister Church"], "zh_hant": "乙"})
+    text = export_text(there, "2026-12-19")
+    d = preview(here, text)["different"][0]
+    assert d["id"] == "sis" and d["replaces"] == "sister-church"
+    apply(here, text, keep={"sis": "theirs"})
+    assert "sister-church" not in here.entries and here.entries["sis"].zh_hant == "乙"
+
+
+@pytest.mark.parametrize("bad", ["", "title: hello\n", "\x00\x01binary", "- just a string\n", "- id: [x\n"])
+def test_not_a_glossary_is_refused(packs, bad):
+    ctx = ContextStore(packs)
+    ctx.upsert({"en": ["sister church"], "zh_hant": "姊妹召會"})
+    before = ctx.list_entries()
+    assert preview(ctx, bad)["error"]
+    with pytest.raises(NotAGlossary):
+        apply(ctx, bad, keep={})
+    assert ctx.list_entries() == before
