@@ -414,7 +414,14 @@ mod tests {
             let s2 = stop.clone();
             std::thread::spawn(move || {
                 let tone = crate::audio::testsig::sine(440.0, 48_000, 0.01, 0.3);
-                while !s2.load(Ordering::SeqCst) { data(&tone); std::thread::sleep(Duration::from_millis(10)); }
+                // Paced by the clock, like a real device: a late wake-up (a busy CI runner can
+                // sleep 40 ms for 10) sends every buffer it owes instead of falling behind.
+                let start = Instant::now();
+                let mut sent: u128 = 0;
+                while !s2.load(Ordering::SeqCst) {
+                    while sent <= start.elapsed().as_millis() / 10 { data(&tone); sent += 1; }
+                    std::thread::sleep(Duration::from_millis(10));
+                }
             });
             struct StopOnDrop(Arc<std::sync::atomic::AtomicBool>);
             impl Drop for StopOnDrop { fn drop(&mut self) { self.0.store(true, Ordering::SeqCst); } }
