@@ -2,6 +2,7 @@
 
 pub mod calibrate;
 pub mod capture;
+pub mod play;
 pub mod dsp;
 pub mod resample;
 pub mod sender;

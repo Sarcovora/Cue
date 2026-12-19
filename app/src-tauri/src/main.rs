@@ -127,12 +127,56 @@ fn meeting_state(state: tauri::State<Audio>) -> Meeting {
 /// Async: changing the audio path joins audio threads; never on the window's main thread.
 #[tauri::command]
 async fn start_meeting(app: tauri::AppHandle) -> Meeting {
-    set_meeting(&app, |m| m.start())
+    let was = app.state::<Audio>().ctl.lock().unwrap().meeting.active;
+    let m = set_meeting(&app, |m| m.start());
+    if !was {
+        sound_cue(&app, true);
+    }
+    m
 }
 
 #[tauri::command]
 async fn end_meeting(app: tauri::AppHandle) -> Meeting {
-    set_meeting(&app, |m| m.end())
+    let was = app.state::<Audio>().ctl.lock().unwrap().meeting.active;
+    let m = set_meeting(&app, |m| m.end());
+    if was {
+        sound_cue(&app, false);
+    }
+    m
+}
+
+/// The soft chime in the headphones at Start meeting (rising) and End meeting (falling).
+fn sound_cue(app: &tauri::AppHandle, start: bool) {
+    if app.state::<Settings>().current.lock().unwrap().sound_cues {
+        audio::play::play_async(audio::play::chime(start, 48_000), 48_000);
+    }
+}
+
+const TEST_SECS: f32 = 5.0;
+
+/// Record 5 s of what the engine would hear (after gain and gate), play it back, forget it.
+#[tauri::command]
+async fn test_input(app: tauri::AppHandle) -> Result<(), String> {
+    if app.state::<Audio>().ctl.lock().unwrap().meeting.active {
+        return Err("End the meeting to test the input.".into());
+    }
+    let rec = recorder(&app)?;
+    let phase = |p: &str| {
+        let _ = app.emit("test-input", serde_json::json!({ "phase": p }));
+    };
+    phase("recording");
+    let got = rec.record(audio::Tap::Gated, TEST_SECS);
+    let got = match got {
+        Ok(r) => r,
+        Err(e) => {
+            phase("done");
+            return Err(e.to_string());
+        }
+    };
+    phase("playing");
+    let played = audio::play::play(got.samples, got.rate).map_err(|e| e.to_string());
+    phase("done");
+    played
 }
 
 #[tauri::command]
@@ -296,7 +340,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_settings, update_settings, engine_info, list_inputs, get_input_state, set_monitor,
-            calibrate_noise, calibrate_speech,
+            calibrate_noise, calibrate_speech, test_input,
             meeting_state, start_meeting, end_meeting, set_muted, restart_engine
         ])
         .build(tauri::generate_context!())
