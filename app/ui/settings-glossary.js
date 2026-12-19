@@ -1,7 +1,8 @@
 // Settings > Glossary: the term list on the left, a plain form on the right. The engine owns the
 // glossary (packs/edits/glossary.yaml); this page only asks it, over HTTP with the app's token.
 import { onRender, whenShown, current } from "./settings.js";
-import { originLabel, matchesSearch, sortRows, formToEntry, entryToForm, findDuplicate, buttonsFor } from "./lib.js";
+import { originLabel, matchesSearch, sortRows, formToEntry, entryToForm, findDuplicate, buttonsFor,
+         importSummary } from "./lib.js";
 
 const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
@@ -287,6 +288,102 @@ document.getElementById("side").addEventListener("click", (e) => {
 
 // Enter in the last box saves (the form's submit does the same from any box)
 $("gNote").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); save(); } });
+
+// ---------------------------------------------------------------- export and import
+// Export writes only this computer's changes; Import shows what a file would change before anything
+// is saved, and for a term changed on both sides lets the interpreter pick (the newer one chosen).
+
+$("gExport").onclick = () => leaveForm(async () => {
+  try {
+    const ex = await api("GET", "/api/context/glossary/export");
+    if (!ex.count) { say("There are no changes to export yet. Terms you add or change are exported."); return; }
+    const path = await invoke("export_glossary", { text: ex.text, filename: ex.filename });
+    if (!path) return;   // cancelled
+    const folder = path.split(/[\\/]/).slice(-2, -1)[0] || "the folder you chose";
+    say(`Saved ${ex.count} ${ex.count === 1 ? "term" : "terms"} to ${folder}.`);
+  } catch (e) { say(String(e.message || e), true); }
+});
+
+let importText = "";
+let importDiffs = [];
+
+function showImport(on) {
+  $("gImportPanel").hidden = !on;
+  $("gForm").hidden = on;
+  $("gExport").disabled = $("gImport").disabled = on || !engine;
+}
+
+$("gImport").onclick = () => leaveForm(async () => {
+  let text;
+  try { text = await invoke("import_glossary"); } catch (e) { say(String(e.message || e), true); return; }
+  if (text == null) return;   // cancelled
+  let p;
+  try { p = await api("POST", "/api/context/glossary/import/preview", { text }); }
+  catch (e) { say(e.message, true); return; }
+  importText = text;
+  importDiffs = p.different || [];
+  $("gImpMsg").textContent = "";
+  $("gImpMsg").classList.remove("err");
+  $("gImpDiffs").textContent = "";
+  if (p.error) {
+    $("gImpSummary").textContent = p.error;
+    $("gImpApply").hidden = true;
+  } else {
+    $("gImpSummary").textContent = importSummary(p) +
+      (p.unreadable ? ` ${p.unreadable} ${p.unreadable === 1 ? "entry" : "entries"} could not be read and will be left out.` : "");
+    const nothing = !p.new.length && !p.base_changes.length && !importDiffs.length;
+    $("gImpApply").hidden = nothing;
+    for (const d of importDiffs) $("gImpDiffs").appendChild(diffCard(d));
+  }
+  $("gImpCancel").textContent = $("gImpApply").hidden ? "Close" : "Cancel";
+  showImport(true);
+});
+
+function choice(d, side, label) {
+  const r = d[side];
+  const el = document.createElement("label");
+  el.className = "g-choice";
+  const radio = Object.assign(document.createElement("input"), {
+    type: "radio", name: `keep-${d.id}`, value: side, checked: d.newer === side });
+  const body = document.createElement("span");
+  const zh = Object.assign(document.createElement("span"), { className: "zh", textContent: r.zh_hant || r.es });
+  const meta = Object.assign(document.createElement("small"), {
+    textContent: `${label}${r.updated ? `, changed ${r.updated}` : ", as shipped"}${r.disabled ? ", turned off" : ""}. ` +
+      `English: ${r.en.join(", ")}` });
+  body.append(zh, meta);
+  el.append(radio, body);
+  return el;
+}
+
+function diffCard(d) {
+  const card = document.createElement("div");
+  card.className = "g-diff";
+  const title = Object.assign(document.createElement("b"), { textContent: `“${d.theirs.en[0] || d.id}”: keep which one?` });
+  card.append(title, choice(d, "mine", "On this computer"), choice(d, "theirs", "In the file"));
+  return card;
+}
+
+$("gImpCancel").onclick = () => showImport(false);
+$("gImpApply").onclick = async () => {
+  const keep = {};
+  for (const d of importDiffs) {
+    const sel = document.querySelector(`input[name="keep-${CSS.escape(d.id)}"]:checked`);
+    keep[d.id] = sel ? sel.value : d.newer;
+  }
+  try {
+    const r = await api("POST", "/api/context/glossary/import", { text: importText, keep });
+    showImport(false);
+    await load();
+    newTerm();
+    const parts = [];
+    if (r.added) parts.push(`added ${r.added} ${r.added === 1 ? "term" : "terms"}`);
+    if (r.updated) parts.push(`updated ${r.updated}` + (r.added ? "" : ` ${r.updated === 1 ? "term" : "terms"}`));
+    say(parts.length ? parts.join(" and ").replace(/^./, (c) => c.toUpperCase()) + "." : "Nothing needed to change.");
+  } catch (e) {
+    $("gImpMsg").textContent = e.message;
+    $("gImpMsg").classList.add("err");
+  }
+};
 
 // ---------------------------------------------------------------- start
 let started = false;

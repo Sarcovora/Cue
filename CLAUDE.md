@@ -67,17 +67,21 @@ packs/base/                 shipped context; packs/edits/glossary.yaml is the ap
                                (committed); packs/user/ is other local context (gitignored)
 app/src-tauri/              desktop app (Tauri 2, Rust): engine supervisor (engine.rs), settings store,
                                audio path in audio/ (cpal capture, gain, noise gate, meter, 16 kHz, sender,
-                               calibrate.rs room calibration, play.rs sound cues and input test)
+                               calibrate.rs room calibration, play.rs sound cues and input test),
+                               glossary_files.rs (export/import files behind the system dialogs)
 app/ui/                     the app's windows (plain HTML/JS, no bundler): index.html main, settings.html
-                               (+ settings-audio.js); pure helpers in lib.js
+                               (+ settings-audio.js, settings-glossary.js); pure helpers in lib.js
+cue/context/transfer.py     glossary export, import preview and apply (for Settings > Glossary)
 docs/protocol.md            the shell <-> engine contract (launch, ready line, token, /audio, events)
 ```
 
 Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. Plans live in
 `docs/superpowers/plans/`: 1 shell, main window, Rust audio (done); 2 settings window: Audio with
-calibration, sound cues and input test, Display, About (built). Next, in the design's build order:
+calibration, sound cues and input test, Display, About (built); Glossary page with export and
+import (built ahead of order, `2026-12-19-glossary-page.md`). Next, in the design's build order:
 3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
-5 Glossary / This meeting pages, 6 packaging.
+5 This meeting page, 6 packaging (the packaged app passes `--glossary-edits` with a file in its
+app data folder).
 
 Shell-to-engine audio lag, measured by a test: 133 ms (gate look-ahead 100 ms + 10 ms window,
 20 ms frames, resampler). Keep `--watch-parent` on every engine launch (see EngineSupervisor::drop).
