@@ -36,7 +36,8 @@ from .segmenter import PROFILES
 from .translate.backends import make_translator
 
 WEB = Path(__file__).parent / "web"
-APP_ORIGINS = ["tauri://localhost", "http://tauri.localhost"]   # the desktop app's windows (Mac, Windows)
+# The desktop app's windows: packaged (Mac, Windows), and `tauri dev`, which serves them itself on 1430.
+APP_ORIGINS = ["tauri://localhost", "http://tauri.localhost", "http://127.0.0.1:1430", "http://localhost:1430"]
 
 
 class App:

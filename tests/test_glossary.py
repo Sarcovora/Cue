@@ -228,3 +228,14 @@ def test_curly_apostrophes_are_straightened(packs):
     e = ctx.upsert({"en": ["Christ’s bride"], "zh_hant": "基督的新婦"})
     assert e.en == ["Christ's bride"]
     assert e.id in [x.id for x in ctx.hits("the church is Christ's bride")]
+
+
+@pytest.mark.parametrize("origin", ["http://127.0.0.1:1430", "http://localhost:1430"])
+def test_api_answers_the_app_in_tauri_dev(packs, origin):
+    # regression: `tauri dev` serves the windows from its own server on port 1430, and the
+    # Glossary page showed "No terms yet." because the engine refused that origin
+    with _client(packs) as c:
+        got = c.get("/api/context/glossary", headers={"Origin": origin})
+        assert got.headers.get("access-control-allow-origin") == origin
+        other = c.get("/api/context/glossary", headers={"Origin": "http://localhost:8080"})
+        assert "access-control-allow-origin" not in other.headers

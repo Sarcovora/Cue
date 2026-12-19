@@ -46,9 +46,11 @@ listen("engine-state", (st) => {
 let rows = [];
 let selected = null;     // the row in the form, or null for a new term
 let justSaved = "";
+let loadError = "";      // shown in the list instead of an empty "No terms yet."
 
 async function load() {
-  try { rows = (await api("GET", "/api/context/glossary")).entries; } catch { return; }
+  try { rows = (await api("GET", "/api/context/glossary")).entries; loadError = ""; }
+  catch (e) { loadError = `Could not load the glossary: ${e.message}`; renderList(); return; }
   if (selected) selected = rows.find((r) => r.id === selected.id) || null;
   renderList();
   renderButtons();
@@ -64,10 +66,10 @@ function renderList() {
   list.textContent = "";
   const q = $("gSearch").value;
   const shown = sortRows(rows).filter((r) => matchesSearch(r, q));
-  if (!shown.length) {
+  if (loadError || !shown.length) {
     const p = document.createElement("div");
-    p.className = "g-empty";
-    p.textContent = q ? "No term matches. Use “+ Add a term” to add it." : "No terms yet.";
+    p.className = "g-empty" + (loadError ? " err" : "");
+    p.textContent = loadError || (q ? "No term matches. Use “+ Add a term” to add it." : "No terms yet.");
     list.appendChild(p);
     return;
   }
