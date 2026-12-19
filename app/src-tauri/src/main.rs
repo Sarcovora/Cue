@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod audio;
+mod glossary_files;
 mod engine;
 mod meeting;
 mod settings;
@@ -266,6 +267,35 @@ fn engine_info(state: tauri::State<Engine>) -> Option<EngineInfo> {
     state.info.lock().unwrap().clone()
 }
 
+/// Settings > Glossary > Export: the system's Save dialog in Documents, then the file.
+/// Ok(None) when the interpreter cancels.
+#[tauri::command]
+async fn export_glossary(app: tauri::AppHandle, text: String, filename: String) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let mut dlg = app.dialog().file().set_file_name(&filename).add_filter("Glossary", &["yaml", "yml"]);
+    if let Ok(docs) = app.path().document_dir() {
+        dlg = dlg.set_directory(docs);
+    }
+    let Some(chosen) = dlg.blocking_save_file() else { return Ok(None) };
+    let path = chosen.into_path().map_err(|e| e.to_string())?;
+    glossary_files::write_export(&path, &text)?;
+    Ok(Some(path.to_string_lossy().into_owned()))
+}
+
+/// Settings > Glossary > Import: the system's Open dialog, then the file's text.
+/// Ok(None) when the interpreter cancels.
+#[tauri::command]
+async fn import_glossary(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let mut dlg = app.dialog().file().add_filter("Glossary", &["yaml", "yml"]);
+    if let Ok(docs) = app.path().document_dir() {
+        dlg = dlg.set_directory(docs);
+    }
+    let Some(chosen) = dlg.blocking_pick_file() else { return Ok(None) };
+    let path = chosen.into_path().map_err(|e| e.to_string())?;
+    glossary_files::read_import(&path).map(Some)
+}
+
 /// The repository root in development builds (release packaging is a later plan).
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap_or_default()
@@ -312,7 +342,7 @@ async fn open_settings(app: tauri::AppHandle, section: Option<String>) -> Result
     let page = format!("settings.html#{}", section.unwrap_or_else(|| "audio".into()));
     tauri::WebviewWindowBuilder::new(&app, "settings", tauri::WebviewUrl::App(page.into()))
         .title("Cue settings")
-        .inner_size(780.0, 560.0)
+        .inner_size(980.0, 680.0)
         .min_inner_size(640.0, 460.0)
         .build()
         .map(|_| ())
@@ -351,6 +381,7 @@ mod tests {
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             let current = Mutex::new(AppSettings::load(&dir));
@@ -389,7 +420,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             get_settings, update_settings, engine_info, list_inputs, get_input_state, set_monitor,
             calibrate_noise, calibrate_speech, test_input, open_settings, open_reference,
-            meeting_state, start_meeting, end_meeting, set_muted, restart_engine
+            meeting_state, start_meeting, end_meeting, set_muted, restart_engine,
+            export_glossary, import_glossary
         ])
         .build(tauri::generate_context!())
         .expect("error while building Cue");
