@@ -1,6 +1,6 @@
 # Glossary page in the desktop app: design
 
-Date: 2026-12-20. Status: for the maintainer's approval.
+Date: 2026-12-19. Status: for the maintainer's approval.
 Comes before plans 3 (models) and 4 (meetings) in the desktop app's build order, at the
 maintainer's request. Covers the Glossary half of the design's "Glossary / This meeting pages".
 
