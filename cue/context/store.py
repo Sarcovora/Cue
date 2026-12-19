@@ -4,7 +4,8 @@ or through the /context page.
 
 packs/base/*.yaml      glossary entries (shipped, reviewed over time)
 packs/base/style.yaml  extra translator instructions per target language
-packs/user/glossary.yaml   entries added or edited by users (overrides base by id)
+packs/edits/glossary.yaml  entries added, changed or turned off in the app (overrides base by
+                           id); tracked in git on purpose. The packaged app passes its own path.
 packs/user/style.yaml      extra user instructions
 packs/user/session.json    title / speaker / passage / notes / quick terms for this service
 """
@@ -13,8 +14,10 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import tempfile
 from dataclasses import asdict, dataclass, field
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -49,6 +52,7 @@ class Entry:
     case_sensitive: bool = False
     review: bool = False       # starter entry that a native speaker should confirm
     disabled: bool = False
+    updated: str = ""          # YYYY-MM-DD of the last change made in the app (edits file only)
     layer: str = "base"        # base | user | session | bible (not stored)
 
     @classmethod
@@ -71,6 +75,7 @@ class Entry:
             case_sensitive=bool(d.get("case_sensitive", False)),
             review=bool(d.get("review", False)),
             disabled=bool(d.get("disabled", False)),
+            updated=str(d.get("updated") or "").strip(),
             layer=layer,
         )
 
@@ -79,7 +84,8 @@ class Entry:
         d.pop("layer")
         # keep the file tidy: drop defaults
         for k, default in (("zh_hans", ""), ("es", ""), ("note", ""), ("always", False),
-                           ("case_sensitive", False), ("review", False), ("disabled", False)):
+                           ("case_sensitive", False), ("review", False), ("disabled", False),
+                           ("updated", "")):
             if d.get(k) == default:
                 d.pop(k)
         return d
@@ -158,11 +164,25 @@ def _bible_entries() -> list[Entry]:
     return out
 
 
+class DuplicateEnglish(ValueError):
+    """An English variant already belongs to another active entry."""
+
+    def __init__(self, english: str, existing: Entry):
+        super().__init__(f"'{english}' is already in the glossary as {existing.zh_hant or existing.es}.")
+        self.existing_id = existing.id
+
+
+def _today(today: str | None) -> str:
+    return today or date.today().isoformat()
+
+
 class ContextStore:
-    def __init__(self, packs_dir: Path):
+    def __init__(self, packs_dir: Path, edits: Path | None = None):
         self.base_dir = packs_dir / "base"
         self.user_dir = packs_dir / "user"
-        self.user_glossary = self.user_dir / "glossary.yaml"
+        self.user_glossary = edits or packs_dir / "edits" / "glossary.yaml"
+        self._legacy_glossary = self.user_dir / "glossary.yaml"   # before the edits file existed
+        self._damaged_edits = False   # the edits file did not parse: keep a copy before writing it
         self.session_path = self.user_dir / "session.json"
         self.version = 0
         self.entries: dict[str, Entry] = {}
@@ -211,8 +231,18 @@ class ContextStore:
                 for e in self._read_entries(p, "base" if layer == "base" else "import"):
                     self.base_entries[e.id] = e
         self.user_entries = {}
+        if not self.user_glossary.exists() and self._legacy_glossary.exists():
+            self.user_glossary.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(self._legacy_glossary), self.user_glossary)
+            print(f"[context] moved the user glossary to {self.user_glossary}")
+        self._damaged_edits = False
         if self.user_glossary.exists():
-            self.user_entries = {e.id: e for e in self._read_entries(self.user_glossary, "user")}
+            try:
+                self.user_entries = {e.id: e for e in self._read_entries(self.user_glossary, "user")}
+            except Exception as e:
+                self._damaged_edits = True
+                print(f"[context] cannot read {self.user_glossary.name} ({e}); it is kept as it is "
+                      "and copied aside before the next save")
         self._load_asr_fixes()
         if self.session_path.exists():
             try:
@@ -321,48 +351,99 @@ class ContextStore:
         return sorted(out, key=lambda x: len(x[0]), reverse=True)
 
     # ---------- editing ----------
+    def origin(self, e: Entry) -> str:
+        """built_in | added | changed | turned_off, as the Glossary page shows it."""
+        if e.layer != "user":
+            return "built_in"
+        if e.id not in self.base_entries:
+            return "added"
+        return "turned_off" if e.disabled else "changed"
+
     def list_entries(self) -> list[dict]:
+        """Every glossary entry, with its origin; generated Bible-book names are left out."""
         rows = []
         merged = dict(self.base_entries)
         merged.update(self.user_entries)
         for e in merged.values():
+            if e.layer == "bible":
+                continue
             d = asdict(e)
             d["zh_hans_auto"] = e.hans
             d["overrides_base"] = e.layer == "user" and e.id in self.base_entries
+            d["origin"] = self.origin(e)
             rows.append(d)
         rows.sort(key=lambda d: (d["category"] == "bible book", d["category"],
                                  d["en"][0].lower() if d["en"] else ""))
         return rows
 
-    def _save_user(self) -> None:
-        data = [e.to_yaml_dict() for e in self.user_entries.values()]
-        header = "# User glossary. Entries here override base entries with the same id.\n"
+    def _save_user(self, today: str | None = None) -> None:
+        if self._damaged_edits and self.user_glossary.exists():
+            shutil.copyfile(self.user_glossary,
+                            self.user_glossary.with_name(f"{self.user_glossary.name}.broken-{_today(today)}"))
+            self._damaged_edits = False
+        data = [self.user_entries[k].to_yaml_dict() for k in sorted(self.user_entries)]
+        header = ("# Glossary changes made in the Cue app. Entries here override the shipped\n"
+                  "# glossary (packs/base) with the same id; disabled: true turns one off.\n")
         _atomic_write(self.user_glossary,
                       header + yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
 
-    def upsert(self, d: dict) -> Entry:
+    def find_english(self, english: str, exclude_id: str = "") -> Entry | None:
+        """The active entry that owns this English (case, spacing and hyphens ignored, except for
+        case-sensitive entries), other than `exclude_id`."""
+        for e in self.entries.values():
+            if e.id == exclude_id:
+                continue
+            for v in e.en:
+                if norm_key(v, lower=not e.case_sensitive) == norm_key(english, lower=not e.case_sensitive):
+                    return e
+        return None
+
+    def _new_id(self, english: str) -> str:
+        base = slug(english)
+        eid, n = base, 1
+        while eid in self.base_entries or eid in self.user_entries:
+            n += 1
+            eid = f"{base}-{n}"
+        return eid
+
+    def upsert(self, d: dict, today: str | None = None) -> Entry:
         e = Entry.from_dict(d, "user")
         if not e.en:
             raise ValueError("at least one English variant is required")
         if not (e.zh_hant or e.es or e.disabled):
             raise ValueError("give a Chinese or Spanish rendering")
+        if not str(d.get("id") or "").strip():
+            e.id = self._new_id(e.en[0])
+        if not e.disabled:
+            for v in e.en:
+                other = self.find_english(v, exclude_id=e.id)
+                if other:
+                    raise DuplicateEnglish(v, other)
+        e.updated = _today(today)
         self.user_entries[e.id] = e
-        self._save_user()
+        self._save_user(today)
         self._rebuild()
         return e
 
-    def delete(self, eid: str) -> str:
+    def replace_user_entries(self, entries: dict[str, Entry]) -> None:
+        """All of the edits at once (an import): one save, one rebuild."""
+        self.user_entries = dict(entries)
+        self._save_user()
+        self._rebuild()
+
+    def delete(self, eid: str, today: str | None = None) -> str:
         """Remove a user entry. Deleting a base entry (with no user override) disables it."""
         if eid in self.user_entries:
             del self.user_entries[eid]
             result = "reverted to base" if eid in self.base_entries else "deleted"
         elif eid in self.base_entries:
             b = self.base_entries[eid]
-            self.user_entries[eid] = Entry(**{**asdict(b), "disabled": True, "layer": "user"})
+            self.user_entries[eid] = Entry(**{**asdict(b), "disabled": True, "layer": "user",
+                                              "updated": _today(today)})
             result = "disabled"
         else:
             raise KeyError(eid)
-        self._save_user()
+        self._save_user(today)
         self._rebuild()
         return result
 
