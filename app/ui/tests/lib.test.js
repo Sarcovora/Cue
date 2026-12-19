@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient, sideFraction } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient, sideFraction, originLabel, matchesSearch, sortRows, formToEntry, entryToForm, findDuplicate, importSummary, buttonsFor } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -164,4 +164,72 @@ test("dragging the scripture divider gives the panel's share of the window", () 
   assert.equal(sideFraction(1190, 1200), 0.25);
   assert.equal(sideFraction(10, 1200), 0.7);
   assert.equal(sideFraction(600, 0), 0.5);
+});
+
+// ---------------------------------------------------------------- glossary page
+const row = (o) => ({ id: "x", en: ["x"], zh_hant: "", zh_hans_auto: "", note: "", origin: "built_in", updated: "",
+  category: "term", always: false, case_sensitive: false, review: false, disabled: false, es: "", zh_hans: "", ...o });
+
+test("glossary tags are plain words", () => {
+  assert.equal(originLabel("built_in"), "Built in");
+  assert.equal(originLabel("added"), "Added by you");
+  assert.equal(originLabel("changed"), "Changed by you");
+  assert.equal(originLabel("turned_off"), "Turned off");
+  assert.equal(originLabel("weird"), "");
+});
+
+test("search matches English variants, either script and the note, loosely", () => {
+  const r = row({ en: ["God's economy", "the divine economy"], zh_hant: "神的經綸", zh_hans_auto: "神的经纶", note: "not 經濟" });
+  for (const q of ["", "DIVINE  economy", "divine-economy", "經綸", "经纶", "經濟"]) assert.ok(matchesSearch(r, q), q);
+  assert.ok(!matchesSearch(r, "church"));
+});
+
+test("newest edits first, then the rest alphabetically", () => {
+  const rows = [row({ id: "b", en: ["beta"] }), row({ id: "o", en: ["old"], updated: "2026-01-01" }),
+                row({ id: "a", en: ["Alpha"] }), row({ id: "n", en: ["new"], updated: "2026-12-19" })];
+  assert.deepEqual(sortRows(rows).map((r) => r.id), ["n", "o", "a", "b"]);
+});
+
+test("the form drops blank and repeated variants and trims everything", () => {
+  const e = formToEntry({ english: " God's economy ", others: ["", "god's  economy", "the divine economy", "the divine economy "],
+                          chinese: " 神的經綸 ", note: "  " }, null);
+  assert.deepEqual(e.en, ["God's economy", "the divine economy"]);
+  assert.equal(e.zh_hant, "神的經綸");
+  assert.equal(e.note, "");
+  assert.equal(e.id, undefined);
+  assert.deepEqual([e.category, e.always, e.case_sensitive, e.review], ["term", false, false, false]);
+});
+
+test("changing a built-in term keeps its own hidden values", () => {
+  const r = row({ id: "the-word", en: ["the Word"], zh_hant: "話", category: "truth", case_sensitive: true, always: true });
+  const e = formToEntry({ ...entryToForm(r), chinese: "話語" }, r);
+  assert.deepEqual([e.id, e.category, e.case_sensitive, e.always, e.zh_hant], ["the-word", "truth", true, true, "話語"]);
+});
+
+test("a row becomes a form and back", () => {
+  const r = row({ en: ["a", "b", "c"], zh_hant: "甲", note: "n" });
+  assert.deepEqual(entryToForm(r), { english: "a", others: ["b", "c"], chinese: "甲", note: "n" });
+});
+
+test("duplicates: active terms only, case and spacing ignored, not itself", () => {
+  const rows = [row({ id: "off", en: ["vision"], origin: "turned_off" }), row({ id: "eco", en: ["God's economy"] })];
+  assert.equal(findDuplicate(rows, "vision", ""), null);
+  assert.equal(findDuplicate(rows, "god's  ECONOMY", "").id, "eco");
+  assert.equal(findDuplicate(rows, "God's economy", "eco"), null);
+  assert.equal(findDuplicate(rows, "  ", ""), null);
+});
+
+test("import summary in plain words", () => {
+  const p = (n, b, d, s) => ({ new: Array(n).fill({}), base_changes: Array(b).fill({}), different: Array(d).fill({}), same: s });
+  assert.equal(importSummary(p(9, 0, 3, 2)), "This file has 9 new terms and 3 that differ from yours. 2 are the same as yours.");
+  assert.equal(importSummary(p(1, 0, 0, 0)), "This file has 1 new term.");
+  assert.equal(importSummary(p(0, 2, 0, 1)), "This file has 2 changes to built-in terms. 1 is the same as yours.");
+  assert.equal(importSummary(p(0, 0, 0, 4)), "This file has nothing new.");
+});
+
+test("buttons by where the term came from", () => {
+  assert.deepEqual(buttonsFor("built_in"), ["save", "turn_off"]);
+  assert.deepEqual(buttonsFor("changed"), ["save", "restore"]);
+  assert.deepEqual(buttonsFor("turned_off"), ["turn_on"]);
+  assert.deepEqual(buttonsFor("added"), ["save", "delete"]);
 });
