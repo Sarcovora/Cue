@@ -5,13 +5,13 @@ mod engine;
 mod meeting;
 mod settings;
 
-use audio::{AudioPipeline, InputSource};
+use audio::{AudioPipeline, InputSource, InputState};
 use engine::{EngineCommand, EngineState, EngineSupervisor};
-use meeting::Meeting;
+use meeting::{AudioMode, Meeting};
 use serde::Serialize;
 use settings::AppSettings;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::{Emitter, Manager, RunEvent};
 
@@ -35,70 +35,65 @@ struct Engine {
     supervisor: Mutex<Option<EngineSupervisor>>,
 }
 
-/// The running audio path; exists only during a meeting while the engine is ready.
-struct Audio {
-    pipeline: Mutex<Option<AudioPipeline>>,
-    meeting: Mutex<Meeting>,
+/// The audio path and what decides it, behind ONE lock, so a meeting change, a settings change
+/// and an engine restart can never interleave half-way (lock order: this, then Settings, then
+/// Engine.info).
+struct AudioCtl {
+    pipeline: Option<AudioPipeline>,
+    meeting: Meeting,
+    /// The settings window shows the Audio page: keep the microphone open for its meter.
+    monitor: bool,
+    mode: AudioMode,
+    device: String,
+    /// Room quiet measured by calibration step 1, used by step 2.
+    noise_db: Option<f32>,
 }
 
-/// Open or close the microphone to match the meeting and the engine.
-fn sync_audio(app: &tauri::AppHandle) {
-    let m = *app.state::<Audio>().meeting.lock().unwrap();
+struct Audio {
+    ctl: Mutex<AudioCtl>,
+    /// The last input state. Its own lock: the capture thread writes it, and that thread is joined
+    /// while AudioCtl is held.
+    input: Arc<Mutex<Option<InputState>>>,
+}
+
+/// Open, close or keep the audio path to match the meeting, the engine, the settings window and
+/// the chosen input. Called with the AudioCtl lock held.
+fn sync(app: &tauri::AppHandle, ctl: &mut AudioCtl) {
+    let settings = app.state::<Settings>().current.lock().unwrap().clone();
     let port = app.state::<Engine>().info.lock().unwrap().as_ref().map(|i| i.port);
-    stop_audio(app);
-    if let Some(port) = meeting::capture_port(m.active, port) {
-        start_audio(app, port);
-        if let Some(p) = app.state::<Audio>().pipeline.lock().unwrap().as_ref() {
-            p.set_muted(m.muted);
+    let mode = meeting::audio_mode(ctl.meeting.active, port, ctl.monitor);
+    let same = mode == ctl.mode && settings.input_device == ctl.device && (mode == AudioMode::Off) == ctl.pipeline.is_none();
+    if !same {
+        drop(ctl.pipeline.take()); // joins the audio threads (a meeting's ends with trailing silence)
+        ctl.mode = mode;
+        ctl.device = settings.input_device.clone();
+        let port = match mode {
+            AudioMode::Off => None,
+            AudioMode::Monitor => Some(None),
+            AudioMode::Send(p) => Some(Some(p)),
+        };
+        if let Some(port) = port {
+            ctl.pipeline = Some(start_pipeline(app, &settings, port));
         }
     }
-}
-
-#[tauri::command]
-fn meeting_state(state: tauri::State<Audio>) -> Meeting {
-    *state.meeting.lock().unwrap()
-}
-
-#[tauri::command]
-async fn start_meeting(app: tauri::AppHandle) -> Meeting {
-    app.state::<Audio>().meeting.lock().unwrap().start();
-    sync_audio(&app);
-    let m = *app.state::<Audio>().meeting.lock().unwrap();
-    let _ = app.emit("meeting-state", &m);
-    m
-}
-
-/// Async: stopping sends a short trailing silence and joins the audio threads.
-#[tauri::command]
-async fn end_meeting(app: tauri::AppHandle) -> Meeting {
-    app.state::<Audio>().meeting.lock().unwrap().end();
-    sync_audio(&app);
-    let m = *app.state::<Audio>().meeting.lock().unwrap();
-    let _ = app.emit("meeting-state", &m);
-    m
-}
-
-#[tauri::command]
-fn set_muted(app: tauri::AppHandle, muted: bool) -> Meeting {
-    let audio = app.state::<Audio>();
-    let m = {
-        let mut m = audio.meeting.lock().unwrap();
-        m.muted = muted && m.active;
-        *m
-    };
-    if let Some(p) = audio.pipeline.lock().unwrap().as_ref() {
-        p.set_muted(m.muted);
+    if let Some(p) = ctl.pipeline.as_ref() {
+        p.update(settings.gain_db, settings.gate_db);
+        p.set_muted(ctl.meeting.muted);
     }
-    let _ = app.emit("meeting-state", &m);
-    m
 }
 
-fn start_audio(app: &tauri::AppHandle, port: u16) {
-    let settings = app.state::<Settings>().current.lock().unwrap().clone();
+fn sync_audio(app: &tauri::AppHandle) {
+    let audio = app.state::<Audio>();
+    let mut ctl = audio.ctl.lock().unwrap();
+    sync(app, &mut ctl);
+}
+
+fn start_pipeline(app: &tauri::AppHandle, settings: &AppSettings, port: Option<u16>) -> AudioPipeline {
     let token = app.state::<Engine>().token.clone();
+    let input = app.state::<Audio>().input.clone();
     let (h1, h2) = (app.clone(), app.clone());
-    let p = AudioPipeline::start(
-        &settings,
+    AudioPipeline::start(
+        settings,
         port,
         token,
         move |level| {
@@ -106,19 +101,63 @@ fn start_audio(app: &tauri::AppHandle, port: u16) {
         },
         move |st| {
             eprintln!("[shell] input {st:?}");
+            *input.lock().unwrap() = Some(st.clone());
             let _ = h2.emit("input-state", &st);
         },
-    );
-    *app.state::<Audio>().pipeline.lock().unwrap() = Some(p);
+    )
 }
 
-fn stop_audio(app: &tauri::AppHandle) {
-    let p = app.state::<Audio>().pipeline.lock().unwrap().take();
-    drop(p); // joins the audio threads
+fn set_meeting(app: &tauri::AppHandle, change: impl FnOnce(&mut Meeting)) -> Meeting {
+    let audio = app.state::<Audio>();
+    let m = {
+        let mut ctl = audio.ctl.lock().unwrap();
+        change(&mut ctl.meeting);
+        sync(app, &mut ctl);
+        ctl.meeting
+    };
+    let _ = app.emit("meeting-state", &m);
+    m
 }
 
 #[tauri::command]
-fn list_inputs() -> Vec<audio::capture::InputDevice> {
+fn meeting_state(state: tauri::State<Audio>) -> Meeting {
+    state.ctl.lock().unwrap().meeting
+}
+
+/// Async: changing the audio path joins audio threads; never on the window's main thread.
+#[tauri::command]
+async fn start_meeting(app: tauri::AppHandle) -> Meeting {
+    set_meeting(&app, |m| m.start())
+}
+
+#[tauri::command]
+async fn end_meeting(app: tauri::AppHandle) -> Meeting {
+    set_meeting(&app, |m| m.end())
+}
+
+#[tauri::command]
+async fn set_muted(app: tauri::AppHandle, muted: bool) -> Meeting {
+    set_meeting(&app, |m| m.muted = muted && m.active)
+}
+
+/// The settings window's Audio page is showing (true) or not (false).
+#[tauri::command]
+async fn set_monitor(app: tauri::AppHandle, on: bool) {
+    let audio = app.state::<Audio>();
+    let mut ctl = audio.ctl.lock().unwrap();
+    ctl.monitor = on;
+    sync(&app, &mut ctl);
+}
+
+/// The input as last reported, for a window that (re)loads after the event was sent.
+#[tauri::command]
+fn get_input_state(state: tauri::State<Audio>) -> Option<InputState> {
+    state.input.lock().unwrap().clone()
+}
+
+/// Async: listing devices is slow on Windows (WASAPI).
+#[tauri::command]
+async fn list_inputs() -> Vec<audio::capture::InputDevice> {
     audio::CpalSource.devices()
 }
 
@@ -127,18 +166,23 @@ fn get_settings(state: tauri::State<Settings>) -> AppSettings {
     state.current.lock().unwrap().clone()
 }
 
-/// Async so that restarting audio after an input change never runs on the window's main thread.
+/// Change only the keys given; save; apply to the audio path; tell every window.
 #[tauri::command]
-async fn set_settings(app: tauri::AppHandle, s: AppSettings) -> Result<(), String> {
-    let state = app.state::<Settings>();
-    s.save(&state.dir).map_err(|e| e.to_string())?;
-    let old = std::mem::replace(&mut *state.current.lock().unwrap(), s.clone());
-    if old.input_device != s.input_device {
-        sync_audio(&app); // a different input: reopen capture (only if a meeting is running)
-    } else if let Some(p) = app.state::<Audio>().pipeline.lock().unwrap().as_ref() {
-        p.update(s.gain_db, s.gate_db);
-    }
-    Ok(())
+async fn update_settings(app: tauri::AppHandle, patch: serde_json::Value) -> Result<AppSettings, String> {
+    let audio = app.state::<Audio>();
+    let mut ctl = audio.ctl.lock().unwrap();
+    let new = {
+        let state = app.state::<Settings>();
+        let mut cur = state.current.lock().unwrap();
+        let new = cur.patched(&patch).map_err(|e| e.to_string())?;
+        new.save(&state.dir).map_err(|e| e.to_string())?;
+        *cur = new.clone();
+        new
+    };
+    sync(&app, &mut ctl);
+    drop(ctl);
+    let _ = app.emit("settings-changed", &new);
+    Ok(new)
 }
 
 #[tauri::command]
@@ -187,7 +231,17 @@ fn main() {
             let dir = app.path().app_data_dir()?;
             let current = Mutex::new(AppSettings::load(&dir));
             app.manage(Settings { dir, current });
-            app.manage(Audio { pipeline: Mutex::new(None), meeting: Mutex::new(Meeting::default()) });
+            app.manage(Audio {
+                ctl: Mutex::new(AudioCtl {
+                    pipeline: None,
+                    meeting: Meeting::default(),
+                    monitor: false,
+                    mode: AudioMode::Off,
+                    device: String::new(),
+                    noise_db: None,
+                }),
+                input: Arc::new(Mutex::new(None)),
+            });
             app.manage(Engine {
                 token: engine::new_token(),
                 info: Mutex::new(None),
@@ -196,16 +250,29 @@ fn main() {
             start_engine(app.handle());
             Ok(())
         })
+        .on_window_event(|window, event| {
+            // the settings window closed: stop monitoring the microphone (off the main thread)
+            if window.label() == "settings" && matches!(event, tauri::WindowEvent::Destroyed) {
+                let app = window.app_handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    let audio = app.state::<Audio>();
+                    let mut ctl = audio.ctl.lock().unwrap();
+                    ctl.monitor = false;
+                    sync(&app, &mut ctl);
+                });
+            }
+        })
         .invoke_handler(tauri::generate_handler![
-            get_settings, set_settings, engine_info, list_inputs,
+            get_settings, update_settings, engine_info, list_inputs, get_input_state, set_monitor,
             meeting_state, start_meeting, end_meeting, set_muted, restart_engine
         ])
         .build(tauri::generate_context!())
         .expect("error while building Cue");
     app.run(|app, event| {
         if let RunEvent::Exit = event {
-            // Managed state is not dropped on exit: stop the engine explicitly.
-            stop_audio(app);
+            // Managed state is not dropped on exit: stop the audio and the engine explicitly.
+            let p = app.state::<Audio>().ctl.lock().unwrap().pipeline.take();
+            drop(p);
             if let Some(sup) = app.state::<Engine>().supervisor.lock().unwrap().take() {
                 drop(sup);
             }

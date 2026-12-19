@@ -21,6 +21,8 @@ use std::time::Duration;
 pub enum InputState {
     Listening { device: String, builtin: bool },
     NoInput { reason: String },
+    /// The pipeline stopped (meeting ended, settings closed): the microphone is closed.
+    Closed,
 }
 
 /// Silence sent when capture stops; longer than the engine's 1.2 s end-of-speech wait.
@@ -43,7 +45,7 @@ pub struct AudioPipeline {
 impl AudioPipeline {
     pub fn start(
         settings: &AppSettings,
-        port: u16,
+        port: Option<u16>,
         token: String,
         on_level: impl Fn(Level) + Send + 'static,
         on_state: impl Fn(InputState) + Send + 'static,
@@ -51,10 +53,11 @@ impl AudioPipeline {
         Self::start_with(Arc::new(CpalSource), settings, port, token, on_level, on_state, Duration::from_secs(2))
     }
 
+    /// `port`: the engine to send to; None = monitor (meter and taps only, nothing sent).
     pub fn start_with(
         source: Arc<dyn InputSource>,
         settings: &AppSettings,
-        port: u16,
+        port: Option<u16>,
         token: String,
         on_level: impl Fn(Level) + Send + 'static,
         on_state: impl Fn(InputState) + Send + 'static,
@@ -171,18 +174,19 @@ fn capture_loop(
             wait(retry);
         }
     }
+    report(InputState::Closed);
 }
 
 fn process_loop(
     rx: mpsc::Receiver<Msg>,
-    port: u16,
+    port: Option<u16>,
     token: String,
     params: Arc<Mutex<(f32, f32)>>,
     muted: Arc<AtomicBool>,
     on_level: impl Fn(Level),
     stop: Arc<AtomicBool>,
 ) {
-    let mut sender = sender::PcmSender::lazy(port, &token);
+    let mut sender = port.map(|p| sender::PcmSender::lazy(p, &token));
     // (channels, device rate, gate, meter, resampler)
     let mut chain: Option<(usize, u32, dsp::NoiseGate, dsp::LevelMeter, resample::Resampler16k)> = None;
     let mut gate_db = f32::NAN;
@@ -214,6 +218,7 @@ fn process_loop(
                     level.gate_open = gate.is_open();
                     on_level(level);
                 }
+                let Some(sender) = sender.as_mut() else { continue }; // monitor: nothing sent
                 let out = resampler.process(&gated);
                 if let Err(e) = sender.send(&out) {
                     if !warned {
@@ -231,7 +236,7 @@ fn process_loop(
     // End of capture: push silence through the gate and resampler (which also releases the audio
     // they still hold), long enough for the engine's end-of-speech detection (1.2 s) to finish
     // the last phrase.
-    if let Some((_, rate, gate, _, resampler)) = chain.as_mut() {
+    if let (Some((_, rate, gate, _, resampler)), Some(sender)) = (chain.as_mut(), sender.as_mut()) {
         let tail = (*rate as f32 * TRAILING_SILENCE_S) as usize;
         let silence = vec![0.0f32; gate.delay() + tail];
         let out = resampler.process(&gate.process(&silence));
@@ -310,11 +315,12 @@ mod tests {
         let levels = Arc::new(AtomicUsize::new(0));
         let (s2, l2) = (states.clone(), levels.clone());
         let p = AudioPipeline::start_with(
-            Arc::new(src), &AppSettings::default(), crate::engine::free_port(), "t".into(),
+            Arc::new(src), &AppSettings::default(), Some(crate::engine::free_port()), "t".into(),
             move |_lv| { l2.fetch_add(1, Ordering::SeqCst); },
             move |st| s2.lock().unwrap().push(match st {
                 InputState::Listening { .. } => "listening".to_string(),
                 InputState::NoInput { .. } => "no-input".to_string(),
+                InputState::Closed => "closed".to_string(),
             }),
             Duration::from_millis(50),
         );
@@ -358,7 +364,7 @@ mod tests {
         let src = Arc::new(SwitchingSource { devices: Mutex::new(vec![input("MacBook Pro Microphone", true)]) });
         let states = Arc::new(Mutex::new(Vec::<InputState>::new()));
         let s2 = states.clone();
-        let p = AudioPipeline::start_with(src.clone(), &AppSettings::default(), crate::engine::free_port(), "t".into(),
+        let p = AudioPipeline::start_with(src.clone(), &AppSettings::default(), Some(crate::engine::free_port()), "t".into(),
             |_| {}, move |st| s2.lock().unwrap().push(st), Duration::from_millis(50));
         std::thread::sleep(Duration::from_millis(200));
         *src.devices.lock().unwrap() = vec![input("MacBook Pro Microphone", false), input("Scarlett 2i2 USB", true)];
@@ -398,7 +404,7 @@ mod tests {
         let (port, got) = collector();
         let levels = Arc::new(Mutex::new(Vec::<Level>::new()));
         let l2 = levels.clone();
-        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), port, "t".into(),
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), Some(port), "t".into(),
             move |lv| l2.lock().unwrap().push(lv), |_| {}, Duration::from_millis(50));
         std::thread::sleep(Duration::from_millis(500));
         assert!(got.lock().unwrap().iter().any(|v| *v != 0.0), "tone never reached the engine");
@@ -421,7 +427,7 @@ mod tests {
     #[test]
     fn stopping_sends_trailing_silence_so_the_last_phrase_finishes() {
         let (port, got) = collector();
-        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), port, "t".into(),
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), Some(port), "t".into(),
             |_| {}, |_| {}, Duration::from_millis(50));
         std::thread::sleep(Duration::from_millis(500));
         p.stop();
@@ -484,7 +490,7 @@ mod tests {
         });
         let sent_at = Arc::new(Mutex::new(None::<Instant>));
         let p = AudioPipeline::start_with(Arc::new(BurstSource { sent_at: sent_at.clone() }), &AppSettings::default(),
-            port, "t".into(), |_| {}, |_| {}, Duration::from_millis(50));
+            Some(port), "t".into(), |_| {}, |_| {}, Duration::from_millis(50));
         let end = Instant::now() + Duration::from_secs(3);
         while got_at.lock().unwrap().is_none() && Instant::now() < end { std::thread::sleep(Duration::from_millis(5)); }
         p.stop();
@@ -492,6 +498,34 @@ mod tests {
         let lag = r.duration_since(s);
         eprintln!("pipeline lag: {} ms", lag.as_millis());
         assert!(lag <= Duration::from_millis(160), "lag {} ms", lag.as_millis());
+    }
+
+    #[test]
+    fn monitor_meters_but_sends_nothing() {
+        // an engine listening, but the pipeline is not given its port: nothing may reach it
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let levels = Arc::new(AtomicUsize::new(0));
+        let l2 = levels.clone();
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), None, "t".into(),
+            move |_| { l2.fetch_add(1, Ordering::SeqCst); }, |_| {}, Duration::from_millis(50));
+        std::thread::sleep(Duration::from_millis(400));
+        p.stop();
+        assert!(levels.load(Ordering::SeqCst) > 0, "monitor must drive the meter");
+        assert!(listener.accept().is_err(), "monitor connected to the engine");
+    }
+
+    #[test]
+    fn stop_reports_closed() {
+        let states = Arc::new(Mutex::new(Vec::<InputState>::new()));
+        let s2 = states.clone();
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), None, "t".into(),
+            |_| {}, move |st| s2.lock().unwrap().push(st), Duration::from_millis(50));
+        std::thread::sleep(Duration::from_millis(200));
+        p.stop();
+        let v = states.lock().unwrap().clone();
+        assert!(matches!(v.first(), Some(InputState::Listening { .. })), "{v:?}");
+        assert_eq!(v.last(), Some(&InputState::Closed));
     }
 
     #[test]

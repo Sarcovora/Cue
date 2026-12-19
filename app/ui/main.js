@@ -29,7 +29,7 @@ function applySettings() {
 function saveSettings() {
   if (!settings) return;
   Object.assign(settings, S);
-  invoke("set_settings", { s: settings }).catch(() => {});
+  invoke("update_settings", { patch: { ...S } }).catch(() => {});
 }
 
 // ---------------------------------------------------------------- recording pill
