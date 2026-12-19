@@ -162,3 +162,59 @@ def test_not_a_glossary_is_refused(packs, bad):
     with pytest.raises(NotAGlossary):
         apply(ctx, bad, keep={})
     assert ctx.list_entries() == before
+
+
+# ---------------- the engine's API for the Glossary page
+def _client(packs, edits=""):
+    from fastapi.testclient import TestClient
+    from cue.config import Config
+    from cue.server import create_app
+    cfg = Config(asr="none", translator="mock", packs_dir=str(packs), token="t", glossary_edits=edits)
+    return TestClient(create_app(cfg), headers={"x-cue-token": "t"})
+
+
+def test_api_duplicate_names_the_existing_term(packs):
+    with _client(packs) as c:
+        r = c.post("/api/context/glossary", json={"en": ["God's economy"], "zh_hant": "甲"})
+        assert r.status_code == 400
+        assert r.json()["detail"]["existing_id"] == "economy-of-god"
+        assert "神的經綸" in r.json()["detail"]["message"]
+        rows = c.get("/api/context/glossary").json()["entries"]
+        assert {r["origin"] for r in rows} == {"built_in"}
+
+
+def test_api_script_forms(packs):
+    with _client(packs) as c:
+        assert c.get("/api/context/script", params={"text": "神的经纶"}).json()["hant"] == "神的經綸"
+
+
+def test_api_export_then_import_on_another_computer(packs, tmp_path):
+    with _client(packs) as c:
+        c.post("/api/context/glossary", json={"en": ["sister church"], "zh_hant": "姊妹召會"})
+        ex = c.get("/api/context/glossary/export").json()
+    assert ex["count"] == 1 and ex["filename"].startswith("Cue glossary ") and ex["filename"].endswith(".yaml")
+    with _client(packs, edits=str(tmp_path / "other.yaml")) as c2:
+        p = c2.post("/api/context/glossary/import/preview", json={"text": ex["text"]}).json()
+        assert [r["id"] for r in p["new"]] == ["sister-church"]
+        assert c2.post("/api/context/glossary/import", json={"text": ex["text"], "keep": {}}).json() == \
+            {"added": 1, "updated": 0}
+        assert c2.post("/api/context/glossary/import", json={"text": "title: x", "keep": {}}).status_code == 400
+        assert c2.post("/api/context/glossary/import/preview", json={"text": "title: x"}).json()["error"]
+    assert (tmp_path / "other.yaml").exists()
+
+
+def test_api_lets_the_app_windows_read_answers(packs):
+    with _client(packs) as c:
+        pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "x-cue-token,content-type"}
+        ok = c.options("/api/context/glossary", headers={"Origin": "tauri://localhost", **pre})
+        assert ok.status_code == 200 and ok.headers["access-control-allow-origin"] == "tauri://localhost"
+        bad = c.options("/api/context/glossary", headers={"Origin": "http://evil.example", **pre})
+        assert "access-control-allow-origin" not in bad.headers
+        got = c.get("/api/context/glossary", headers={"Origin": "http://tauri.localhost"})
+        assert got.headers["access-control-allow-origin"] == "http://tauri.localhost"
+
+
+def test_glossary_edits_flag():
+    from cue.server import config_from_args
+    assert config_from_args(["--glossary-edits", "/x/g.yaml"]).glossary_edits == "/x/g.yaml"
+    assert config_from_args(["--port", "0"]).port == 0
