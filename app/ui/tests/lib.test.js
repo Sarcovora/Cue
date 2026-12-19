@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -117,4 +117,41 @@ test("quiet after 20 s with nothing through the gate in a meeting", () => {
   assert.equal(pillState({ ...base, meeting: false, quiet: true }), "idle");
   assert.equal(pillLabel("quiet"), "No sound");
   assert.equal(pillLabel("no-input"), "No input");
+});
+
+test("a renderer added after the settings arrived is called with them at once", () => {
+  // regression: the Audio page registered after get_settings answered and showed slider defaults
+  const r = replayList();
+  const early = [];
+  r.add((v) => early.push(v));
+  r.emit({ gain_db: 17 });
+  const late = [];
+  r.add((v) => late.push(v));
+  assert.deepEqual(early, [{ gain_db: 17 }]);
+  assert.deepEqual(late, [{ gain_db: 17 }]);
+  r.emit({ gain_db: 3 });
+  assert.deepEqual(late, [{ gain_db: 17 }, { gain_db: 3 }]);
+});
+
+test("a renderer added before anything arrived waits", () => {
+  const r = replayList();
+  const got = [];
+  r.add((v) => got.push(v));
+  assert.deepEqual(got, []);
+});
+
+test("meter zones: green below -18 dBFS, yellow to -6, red above", () => {
+  assert.equal(meterZone(-40), "green");
+  assert.equal(meterZone(-18.1), "green");
+  assert.equal(meterZone(-18), "yellow");
+  assert.equal(meterZone(-6.1), "yellow");
+  assert.equal(meterZone(-6), "red");
+  assert.equal(meterZone(0), "red");
+});
+
+test("meter gradient changes colour where the zones meet on the meter", () => {
+  const g = meterGradient();
+  assert.match(g, /^linear-gradient\(to right/);
+  assert.ok(g.includes(` ${meterPos(-18)}%`), g);
+  assert.ok(g.includes(` ${meterPos(-6)}%`), g);
 });

@@ -101,3 +101,30 @@ export function fmtDb(db) {
 export function fmtDbfs(db) {
   return Math.round(db) + " dBFS";
 }
+
+/**
+ * Subscribers that also get the last value when they subscribe late. Settings pages register
+ * from their own modules, which can run after the shell has already answered get_settings.
+ */
+export function replayList() {
+  const fns = [];
+  let last, has = false;
+  return {
+    add(fn) { fns.push(fn); if (has) fn(last); },
+    emit(v) { last = v; has = true; for (const fn of fns) fn(v); },
+  };
+}
+
+// Meter zones, as on most level meters: green is normal speech, yellow is loud, red is near clipping.
+const YELLOW_DB = -18, RED_DB = -6;
+
+/** The meter zone a level in dBFS falls in. */
+export function meterZone(db) {
+  return db >= RED_DB ? "red" : db >= YELLOW_DB ? "yellow" : "green";
+}
+
+/** CSS gradient for the meter, laid out on the meter's own scale (see meterPos). */
+export function meterGradient() {
+  const y = meterPos(YELLOW_DB), r = meterPos(RED_DB);
+  return `linear-gradient(to right, var(--meter-green) 0% ${y}%, var(--meter-yellow) ${y}% ${r}%, var(--meter-red) ${r}% 100%)`;
+}

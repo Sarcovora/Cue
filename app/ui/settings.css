@@ -66,13 +66,18 @@ input[type=range] { width: 220px; accent-color: var(--ui-pink); }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sample.hans { font-family: var(--font-hans); }
 
-/* level meter: -60..0 dBFS, the gate drawn as a line */
+/* level meter: -60..0 dBFS in green, yellow and red segments (zones from lib.js), the gate as a line */
 .meter-row { padding-top: 14px; }
-.meter { position: relative; flex: 1; height: 14px; border-radius: 7px; background: var(--wash); overflow: hidden; }
-.meter .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--pink);
-  transition: width 60ms linear; }
+.meter { --meter-green: #3fb950; --meter-yellow: #d9b310; --meter-red: #e5484d;
+  position: relative; flex: 1; height: 14px; border-radius: 4px; background: var(--wash); overflow: hidden; }
+.meter .zones, .meter .fill { position: absolute; inset: 0; }
+.meter .zones { opacity: .16; }
+.meter .fill { clip-path: inset(0 100% 0 0); transition: clip-path 60ms linear; }
 .meter.shut .fill { opacity: .35; }
-.meter .mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--plum); }
+/* gaps between segments, in the card's colour */
+.meter::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to right, transparent 0 6px, var(--bg) 6px 8px); }
+.meter .mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--plum); z-index: 1; }
 :root[data-theme="dark"] .meter .mark { background: var(--text); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .meter .mark { background: var(--text); } }
 

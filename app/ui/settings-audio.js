@@ -2,7 +2,7 @@
 // calibration, sound cues and the input test. While this page shows, the shell keeps the input
 // open for the meter (monitor mode); nothing is sent to the engine outside a meeting.
 import { patch, onRender, whenShown, current } from "./settings.js";
-import { sortInputs, meterPos, ratingText, fmtDb, fmtDbfs } from "./lib.js";
+import { sortInputs, meterPos, meterGradient, ratingText, fmtDb, fmtDbfs } from "./lib.js";
 
 const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
@@ -56,14 +56,19 @@ listen("input-state", (st) => { showInputState(st); if (monitoring) refreshInput
 invoke("get_input_state").then(showInputState).catch(() => {});
 
 // ---------------------------------------------------------------- meter, gain, gate
+// green, yellow and red zones; the fill shows the lit part of them up to the level
+$("meterZones").style.background = meterGradient();
+$("meterFill").style.background = meterGradient();
+function showLevel(pos) { $("meterFill").style.clipPath = `inset(0 ${100 - pos}% 0 0)`; }
+
 function resetMeter() {
-  $("meterFill").style.width = "0%";
+  showLevel(0);
   $("meterDb").textContent = "-";
 }
 
 listen("audio-level", (lv) => {
   if (!monitoring) return;
-  $("meterFill").style.width = meterPos(lv.db) + "%";
+  showLevel(meterPos(lv.db));
   $("meter").classList.toggle("shut", !lv.gate_open);
   $("meterDb").textContent = lv.db <= -90 ? "-" : fmtDbfs(lv.db);
 });

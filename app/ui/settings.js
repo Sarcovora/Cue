@@ -1,5 +1,7 @@
 // Settings window: Audio, Display, About. Every change is sent to the shell as a patch of the
 // keys it touches (update_settings); the shell tells every window (settings-changed).
+import { replayList } from "./lib.js";
+
 const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
 const listen = (ev, fn) => (TAURI ? TAURI.event.listen(ev, (e) => fn(e.payload)) : null);
@@ -39,8 +41,9 @@ function seg(id, value) {
   $(id).querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === value));
 }
 
-const renderers = [];
-export function onRender(fn) { renderers.push(fn); }
+// pages that subscribe after the settings arrived get them at once (their modules load later)
+const renderers = replayList();
+export function onRender(fn) { renderers.add(fn); }
 
 function render() {
   if (!S) return;
@@ -55,7 +58,7 @@ function render() {
   sample.textContent = S.script === "hans" ? "这就是神的经纶，" : "這就是神的經綸，";
   $("english").checked = S.show_english;
   $("panel").checked = S.scripture_panel;
-  for (const fn of renderers) fn(S);
+  renderers.emit(S);
 }
 
 $("theme").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ theme: v }); };
