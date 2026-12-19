@@ -209,10 +209,12 @@ fn process_loop(
                 } else {
                     dsp::apply_gain(&mut mono, dsp::db_to_gain(gain_db));
                 }
-                if let Some(level) = meter.push(&mono) {
+                let gated = gate.process(&mono);
+                if let Some(mut level) = meter.push(&mono) {
+                    level.gate_open = gate.is_open();
                     on_level(level);
                 }
-                let out = resampler.process(&gate.process(&mono));
+                let out = resampler.process(&gated);
                 if let Err(e) = sender.send(&out) {
                     if !warned {
                         eprintln!("[audio] engine not reachable yet: {e}");
@@ -400,6 +402,7 @@ mod tests {
             move |lv| l2.lock().unwrap().push(lv), |_| {}, Duration::from_millis(50));
         std::thread::sleep(Duration::from_millis(500));
         assert!(got.lock().unwrap().iter().any(|v| *v != 0.0), "tone never reached the engine");
+        assert!(levels.lock().unwrap().last().unwrap().gate_open, "a loud tone must open the gate");
         p.set_muted(true);
         std::thread::sleep(Duration::from_millis(300));      // let the gate's look-ahead drain
         let mark = got.lock().unwrap().len();
@@ -409,6 +412,7 @@ mod tests {
         assert!(after.len() >= 3200, "audio stopped flowing while muted ({} samples)", after.len());
         assert!(after.iter().all(|v| *v == 0.0), "sound sent while muted");
         assert!(levels.lock().unwrap()[lv_mark..].iter().all(|l| l.bars.iter().all(|b| *b == 0.0)));
+        assert!(!levels.lock().unwrap().last().unwrap().gate_open, "muted: the gate is closed");
         p.set_muted(false);
         std::thread::sleep(Duration::from_millis(500));
         assert!(got.lock().unwrap()[mark + after.len()..].iter().any(|v| *v != 0.0), "no sound after unmute");
@@ -425,6 +429,69 @@ mod tests {
         let v = got.lock().unwrap().clone();
         let trailing = v.iter().rev().take_while(|x| **x == 0.0).count();
         assert!(trailing >= 16_000 * 13 / 10, "only {trailing} samples of silence after stop");
+    }
+
+    /// A source that sends real-time 10 ms buffers of silence and, once, a 20 ms burst; it records
+    /// when the burst was handed to the pipeline.
+    struct BurstSource { sent_at: Arc<Mutex<Option<Instant>>> }
+
+    impl InputSource for BurstSource {
+        fn devices(&self) -> Vec<InputDevice> { vec![input("Scarlett 2i2 USB", true)] }
+        fn open(&self, _d: &InputDevice, mut data: DataFn, _err: ErrFn) -> anyhow::Result<StreamGuard> {
+            let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let (s2, at) = (stop.clone(), self.sent_at.clone());
+            std::thread::spawn(move || {
+                let quiet = vec![0.0f32; 480];
+                let burst = crate::audio::testsig::sine(440.0, 48_000, 0.01, 0.5);
+                let start = Instant::now();
+                let mut i: u32 = 0;
+                while !s2.load(Ordering::SeqCst) {
+                    if i == 50 || i == 51 {
+                        if i == 50 { *at.lock().unwrap() = Some(Instant::now()); }
+                        data(&burst);
+                    } else {
+                        data(&quiet);
+                    }
+                    i += 1;
+                    let next = start + Duration::from_millis(10 * i as u64);
+                    if let Some(d) = next.checked_duration_since(Instant::now()) { std::thread::sleep(d); }
+                }
+            });
+            struct StopOnDrop(Arc<std::sync::atomic::AtomicBool>);
+            impl Drop for StopOnDrop { fn drop(&mut self) { self.0.store(true, Ordering::SeqCst); } }
+            Ok(Box::new(StopOnDrop(stop)))
+        }
+    }
+
+    #[test]
+    fn pipeline_adds_little_lag() {
+        // Wall-clock time from the device handing over a sound to the engine receiving it. The
+        // gate's look-ahead (100 ms) and decision window (10 ms) are the floor; framing and the
+        // resampler must add little on top.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let got_at = Arc::new(Mutex::new(None::<Instant>));
+        let g = got_at.clone();
+        std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut ws = tungstenite::accept(stream).unwrap();
+            while let Ok(msg) = ws.read() {
+                if let tungstenite::Message::Binary(b) = msg {
+                    let loud = b.chunks_exact(4).any(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).abs() > 0.1);
+                    if loud && g.lock().unwrap().is_none() { *g.lock().unwrap() = Some(Instant::now()); }
+                }
+            }
+        });
+        let sent_at = Arc::new(Mutex::new(None::<Instant>));
+        let p = AudioPipeline::start_with(Arc::new(BurstSource { sent_at: sent_at.clone() }), &AppSettings::default(),
+            port, "t".into(), |_| {}, |_| {}, Duration::from_millis(50));
+        let end = Instant::now() + Duration::from_secs(3);
+        while got_at.lock().unwrap().is_none() && Instant::now() < end { std::thread::sleep(Duration::from_millis(5)); }
+        p.stop();
+        let (s, r) = (sent_at.lock().unwrap().unwrap(), got_at.lock().unwrap().expect("burst never arrived"));
+        let lag = r.duration_since(s);
+        eprintln!("pipeline lag: {} ms", lag.as_millis());
+        assert!(lag <= Duration::from_millis(160), "lag {} ms", lag.as_millis());
     }
 
     #[test]

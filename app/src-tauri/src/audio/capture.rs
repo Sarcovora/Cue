@@ -27,7 +27,7 @@ pub fn is_builtin(name: &str) -> bool {
 /// Exact name first, then a case-insensitive part of the name; empty means the system default.
 pub fn pick_device(devices: &[InputDevice], wanted: &str) -> Option<usize> {
     if wanted.is_empty() {
-        return devices.iter().position(|d| d.is_default).or(if devices.is_empty() { None } else { Some(0) });
+        return devices.iter().position(|d| d.is_default);
     }
     devices.iter().position(|d| d.name == wanted).or_else(|| {
         let w = wanted.to_lowercase();
@@ -110,6 +110,13 @@ mod tests {
         assert_eq!(pick_device(&d, "scarlett"), Some(1));
         assert_eq!(pick_device(&d, "Zoom"), None);
         assert_eq!(pick_device(&d, ""), Some(0)); // empty: the system default
+    }
+
+    #[test]
+    fn no_default_means_no_device() {
+        // never fall back to some other input (it could be the built-in mic)
+        let d = [dev("Scarlett 2i2 USB", false)];
+        assert_eq!(pick_device(&d, ""), None);
     }
 
     #[test]

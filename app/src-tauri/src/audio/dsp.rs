@@ -15,16 +15,21 @@ pub fn apply_gain(buf: &mut [f32], gain: f32) {
     }
 }
 
-/// Interleaved frames to mono, taking each frame's loudest channel: a feed that arrives on one
-/// channel of a stereo interface keeps its full level (averaging would lose 6 dB).
+/// Interleaved frames to mono: the loudest channel of this buffer (about 10 ms), copied whole. A
+/// feed that arrives on one channel of a stereo interface keeps its full level (averaging would
+/// lose 6 dB), and two different microphones on L and R are never mixed sample by sample.
 pub fn downmix(interleaved: &[f32], channels: usize) -> Vec<f32> {
     if channels <= 1 {
         return interleaved.to_vec();
     }
-    interleaved
-        .chunks_exact(channels)
-        .map(|f| f.iter().copied().fold(0f32, |m, v| if v.abs() > m.abs() { v } else { m }))
-        .collect()
+    let mut energy = vec![0f64; channels];
+    for f in interleaved.chunks_exact(channels) {
+        for (e, v) in energy.iter_mut().zip(f) {
+            *e += (*v as f64) * (*v as f64);
+        }
+    }
+    let loud = (0..channels).fold(0, |best, c| if energy[c] > energy[best] { c } else { best });
+    interleaved.chunks_exact(channels).map(|f| f[loud]).collect()
 }
 
 fn rms_db(sum_sq: f64, n: usize) -> f32 {
@@ -81,6 +86,11 @@ impl NoiseGate {
         self.threshold_db = threshold_db;
     }
 
+    /// Whether the newest input is in an open stretch (above the threshold, or within the hold).
+    pub fn is_open(&self) -> bool {
+        self.n > 0 && self.n - 1 >= self.pass_from && self.n - 1 < self.pass_until
+    }
+
     /// Samples between an input sample and its place in the output.
     pub fn delay(&self) -> usize {
         self.window + self.lookahead
@@ -124,6 +134,8 @@ pub struct Level {
     pub db: f32,
     /// The last nine ~11 ms windows, mapped from -60..0 dBFS onto 0..1, newest last.
     pub bars: [f32; 9],
+    /// Whether the noise gate lets the newest sound through (set by the pipeline).
+    pub gate_open: bool,
 }
 
 /// Drives the recording pill and the settings meter: one reading per ~33 ms of audio.
@@ -175,7 +187,7 @@ impl LevelMeter {
         for (b, ms) in bars.iter_mut().zip(self.bars.iter()) {
             *b = ((rms_db(*ms, 1) + 60.0) / 60.0).clamp(0.0, 1.0);
         }
-        Level { db: rms_db(recent, 1), bars }
+        Level { db: rms_db(recent, 1), bars, gate_open: false }
     }
 }
 
@@ -206,6 +218,28 @@ mod tests {
         assert_eq!(mono.len(), left.len());
         let peak = mono.iter().fold(0f32, |m, v| m.max(v.abs()));
         assert!((peak - 0.5).abs() < 0.01, "peak {peak}");
+    }
+
+    #[test]
+    fn downmix_takes_the_louder_channel_whole() {
+        // two different mics on L and R: the output is the louder one, never a mix of both
+        let l = sine(440.0, R, 0.05, 0.14);
+        let r = sine(1000.0, R, 0.05, 0.014);
+        let x: Vec<f32> = l.iter().zip(&r).flat_map(|(a, b)| [*a, *b]).collect();
+        assert_eq!(downmix(&x, 2), l);
+        let x: Vec<f32> = l.iter().zip(&r).flat_map(|(a, b)| [*b, *a]).collect();
+        assert_eq!(downmix(&x, 2), l);
+    }
+
+    #[test]
+    fn gate_reports_open_and_closed() {
+        let mut g = NoiseGate::new(R, -50.0);
+        g.process(&noise(R, 0.5, -70.0));
+        assert!(!g.is_open());
+        g.process(&sine(440.0, R, 0.2, 0.14));
+        assert!(g.is_open());
+        g.process(&noise(R, 0.5, -70.0)); // longer than the 300 ms hold
+        assert!(!g.is_open());
     }
 
     #[test]

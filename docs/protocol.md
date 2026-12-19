@@ -51,7 +51,7 @@ code 4403. When no token is given at launch (the command-line server), nothing i
 The shell streams the meeting microphone feed after its own gain and noise gate:
 
 - binary messages only; each is 16 kHz, mono, 32-bit float, little-endian samples;
-- any whole number of samples per message (the shell sends 1600 samples = 100 ms);
+- any whole number of samples per message (the shell sends 320 samples = 20 ms, to keep lag low);
 - a message whose byte length is not a multiple of 4 is ignored;
 - audio received while the engine's source is not `pcm` is dropped;
 - silence produced by the noise gate is sent as zeros, so the recognizer still sees the pause.
