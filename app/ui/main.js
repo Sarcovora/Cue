@@ -9,7 +9,6 @@ const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- settings
 const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, theme: "system" };
-let settings = null;     // the full AppSettings from the shell, saved back on change
 
 function applySettings() {
   document.body.style.setProperty("--size", S.text_size + "px");
@@ -26,11 +25,18 @@ function applySettings() {
   renderMeeting();
 }
 
-function saveSettings() {
-  if (!settings) return;
-  Object.assign(settings, S);
-  invoke("update_settings", { patch: { ...S } }).catch(() => {});
+/** Send only the keys this window changed, so a change made in Settings is never undone. */
+function saveSettings(...keys) {
+  const patch = {};
+  for (const k of keys) patch[k] = S[k];
+  invoke("update_settings", { patch }).catch(() => {});
 }
+
+function takeSettings(s) {
+  for (const k of Object.keys(S)) if (k in s) S[k] = s[k];
+  applySettings();
+}
+listen("settings-changed", takeSettings);
 
 // ---------------------------------------------------------------- recording pill
 const pill = { engine: "loading", input: null, builtin: false, bars: new Array(9).fill(0) };
@@ -202,6 +208,7 @@ function renderSide() {
   if (cur) {
     const a = document.createElement("a");
     a.href = cur.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    if (TAURI) a.onclick = (e) => { e.preventDefault(); invoke("open_reference", { url: cur.url }).catch(() => {}); };
     a.textContent = refLabel(cur) + " ↗";
     curEl.appendChild(a);
   }
@@ -275,10 +282,10 @@ async function connect() {
 
 // ---------------------------------------------------------------- controls
 document.querySelectorAll("#scriptSel button").forEach((b) =>
-  (b.onclick = () => { S.script = b.dataset.s; applySettings(); saveSettings(); }));
-$("smaller").onclick = () => { S.text_size = Math.max(16, S.text_size - 3); applySettings(); saveSettings(); };
-$("bigger").onclick = () => { S.text_size = Math.min(80, S.text_size + 3); applySettings(); saveSettings(); };
-$("srcBtn").onclick = () => { S.show_english = !S.show_english; applySettings(); saveSettings(); };
+  (b.onclick = () => { S.script = b.dataset.s; applySettings(); saveSettings("script"); }));
+$("smaller").onclick = () => { S.text_size = Math.max(16, S.text_size - 3); applySettings(); saveSettings("text_size"); };
+$("bigger").onclick = () => { S.text_size = Math.min(80, S.text_size + 3); applySettings(); saveSettings("text_size"); };
+$("srcBtn").onclick = () => { S.show_english = !S.show_english; applySettings(); saveSettings("show_english"); };
 $("meetBtn").onclick = async () => {
   const b = $("meetBtn"); b.disabled = true;
   try {
@@ -295,13 +302,10 @@ $("muteBtn").onclick = async () => {
   try { Object.assign(meeting, await invoke("set_muted", { muted: !meeting.muted })); } catch {}
   renderMeeting();
 };
-$("sideBtn").onclick = () => { S.scripture_panel = !S.scripture_panel; applySettings(); saveSettings(); };
+$("sideBtn").onclick = () => { S.scripture_panel = !S.scripture_panel; applySettings(); saveSettings("scripture_panel"); };
+$("gear").onclick = () => invoke("open_settings", { section: null }).catch((e) => console.error(e));
 
-invoke("get_settings").then((s) => {
-  settings = s;
-  for (const k of Object.keys(S)) if (k in s) S[k] = s[k];
-  applySettings();
-}).catch(() => applySettings());
+invoke("get_settings").then(takeSettings).catch(() => applySettings());
 invoke("meeting_state").then((m) => { Object.assign(meeting, m); renderMeeting(); }).catch(() => {});
 renderMeeting();
 connect();

@@ -301,8 +301,56 @@ async fn restart_engine(app: tauri::AppHandle) {
     start_engine(&app);
 }
 
+/// Open the settings window, or bring it forward if it is already open. Async: creating a window
+/// from a synchronous command can deadlock on Windows.
+#[tauri::command]
+async fn open_settings(app: tauri::AppHandle, section: Option<String>) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("settings") {
+        let _ = w.unminimize();
+        return w.set_focus().map_err(|e| e.to_string());
+    }
+    let page = format!("settings.html#{}", section.unwrap_or_else(|| "audio".into()));
+    tauri::WebviewWindowBuilder::new(&app, "settings", tauri::WebviewUrl::App(page.into()))
+        .title("Cue settings")
+        .inner_size(780.0, 560.0)
+        .min_inner_size(640.0, 460.0)
+        .build()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+/// The scripture panel's link: the publisher's page in the system browser.
+#[tauri::command]
+fn open_reference(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    if !is_reference_url(&url) {
+        return Err("not a Recovery Version page".into());
+    }
+    app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
+}
+
+/// Only the publisher's own pages open in the system browser.
+fn is_reference_url(url: &str) -> bool {
+    url.starts_with("https://www.recoveryversion.com.tw/") && !url.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_publisher_pages_open() {
+        assert!(is_reference_url("https://www.recoveryversion.com.tw/verse/45/8?verse=2"));
+        assert!(!is_reference_url("https://www.recoveryversion.com.tw.evil.example/"));
+        assert!(!is_reference_url("http://www.recoveryversion.com.tw/verse/45/8"));
+        assert!(!is_reference_url("file:///etc/passwd"));
+        assert!(!is_reference_url("https://www.recoveryversion.com.tw/a b"));
+    }
+}
+
 fn main() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             let current = Mutex::new(AppSettings::load(&dir));
@@ -340,7 +388,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_settings, update_settings, engine_info, list_inputs, get_input_state, set_monitor,
-            calibrate_noise, calibrate_speech, test_input,
+            calibrate_noise, calibrate_speech, test_input, open_settings, open_reference,
             meeting_state, start_meeting, end_meeting, set_muted, restart_engine
         ])
         .build(tauri::generate_context!())
