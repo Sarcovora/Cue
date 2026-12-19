@@ -33,8 +33,9 @@ button.on { background: var(--pink-pick); border-color: transparent; color: var(
 .pill[data-state="loading"] .wave i { animation: arming 900ms ease-in-out infinite alternate; }
 .pill[data-state="loading"] .wave i:nth-child(2n) { animation-delay: 150ms; }
 .pill[data-state="loading"] .wave i:nth-child(3n) { animation-delay: 300ms; }
-.pill[data-state="no-input"] .dot, .pill.builtin .dot { background: var(--warn); }
-.pill[data-state="no-input"] .label, .pill.builtin .label { color: var(--warn); }
+.pill[data-state="no-input"] .dot, .pill[data-state="quiet"] .dot, .pill.builtin .dot { background: var(--warn); }
+.pill[data-state="no-input"] .label, .pill[data-state="quiet"] .label, .pill.builtin .label { color: var(--warn); }
+.pill[data-state="engine-down"] { cursor: pointer; }
 .pill[data-state="engine-down"] .dot { background: var(--error); }
 .pill[data-state="engine-down"] .label { color: var(--error); }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--pink-soft); } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }

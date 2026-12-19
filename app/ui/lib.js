@@ -13,7 +13,7 @@ export function smooth(prev, next) {
 // The app's controls are in English; the content (translation, scripture) is Chinese.
 const LABELS = {
   idle: "Not started", loading: "Loading", listening: "Listening", muted: "Muted",
-  "no-input": "No sound", "engine-down": "Engine stopped",
+  "no-input": "No input", quiet: "No sound", "engine-down": "Engine stopped",
 };
 
 /** The word shown in the recording pill for a state. */
@@ -50,16 +50,23 @@ export function applySnapshot(order, segs, port, segments) {
 
 /**
  * What the recording pill shows, most important first: engine problems, then whether a meeting
- * is running, then mute, then the input. `engine`: "ready" | "loading" | "engine-down";
- * `input`: "listening" | "no-input" | null (not reported yet).
+ * is running, then mute, then the input, then a long silence. `engine`: "ready" | "loading" |
+ * "engine-down"; `input`: "listening" | "no-input" | null (not reported yet); `quiet`: nothing
+ * has passed the noise gate for a long time (see isQuiet).
  */
-export function pillState({ engine, input, meeting, muted }) {
+export function pillState({ engine, input, meeting, muted, quiet = false }) {
   if (engine === "engine-down") return "engine-down";
   if (engine !== "ready") return "loading";
   if (!meeting) return "idle";
   if (muted) return "muted";
   if (input === "no-input") return "no-input";
-  return input === "listening" ? "listening" : "loading";
+  if (input !== "listening") return "loading";
+  return quiet ? "quiet" : "listening";
+}
+
+/** Nothing has passed the noise gate since `lastOpenMs` for `limitMs` (20 s by default). */
+export function isQuiet(lastOpenMs, nowMs, limitMs = 20000) {
+  return nowMs - lastOpenMs >= limitMs;
 }
 
 // ---------------------------------------------------------------- settings window

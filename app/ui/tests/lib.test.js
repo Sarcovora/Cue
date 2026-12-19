@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -16,7 +16,7 @@ test("pill labels are plain English", () => {
   assert.equal(pillLabel("idle"), "Not started");
   assert.equal(pillLabel("loading"), "Loading");
   assert.equal(pillLabel("listening"), "Listening");
-  assert.equal(pillLabel("no-input"), "No sound");
+  assert.equal(pillLabel("no-input"), "No input");
   assert.equal(pillLabel("engine-down"), "Engine stopped");
 });
 
@@ -104,4 +104,17 @@ test("rating text gives advice when poor", () => {
 test("decibels are shown with a sign and no em-dash", () => {
   assert.equal(fmtDb(6), "+6.0 dB"); assert.equal(fmtDb(-3.5), "-3.5 dB"); assert.equal(fmtDb(0), "0.0 dB");
   assert.equal(fmtDbfs(-54), "-54 dBFS");
+});
+
+test("quiet after 20 s with nothing through the gate in a meeting", () => {
+  assert.equal(isQuiet(0, 19_999), false);
+  assert.equal(isQuiet(0, 20_000), true);
+  const base = { engine: "ready", input: "listening", meeting: true, muted: false };
+  assert.equal(pillState({ ...base, quiet: true }), "quiet");
+  assert.equal(pillState({ ...base, quiet: false }), "listening");
+  assert.equal(pillState({ ...base, muted: true, quiet: true }), "muted");
+  assert.equal(pillState({ ...base, input: "no-input", quiet: true }), "no-input");
+  assert.equal(pillState({ ...base, meeting: false, quiet: true }), "idle");
+  assert.equal(pillLabel("quiet"), "No sound");
+  assert.equal(pillLabel("no-input"), "No input");
 });
