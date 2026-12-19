@@ -12,7 +12,10 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 const READY_PREFIX: &str = "CUE_ENGINE_READY ";
-const ATTEMPTS: usize = 2; // the first start plus one automatic restart
+/// Restart after an exit unless the engine already stopped this many times within RESTART_WINDOW:
+/// a crash in a long meeting is restarted again, a crash loop is not.
+const MAX_EXITS: usize = 2;
+const RESTART_WINDOW: Duration = Duration::from_secs(300);
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "state", rename_all = "lowercase")]
@@ -28,13 +31,16 @@ pub struct EngineCommand {
     pub program: PathBuf,
     pub args: Vec<String>,
     pub cwd: PathBuf,
+    /// Written to the engine's stdin as the first line (the token, docs/protocol.md).
+    pub stdin_line: Option<String>,
 }
 
 impl EngineCommand {
     /// The engine from the repository's virtual environment. `CUE_ENGINE_CMD` (split on
     /// whitespace) replaces the program and its leading arguments.
-    pub fn dev(repo_root: &Path, port: u16, token: &str) -> EngineCommand {
-        let tail: Vec<String> = ["-m", "cue.server", "--asr", "pcm", "--watch-parent", "--host", "127.0.0.1", "--port", &port.to_string(), "--token", token]
+    /// The engine picks its own port (`--port 0`) and gets the token on stdin, never in argv.
+    pub fn dev(repo_root: &Path, token: &str) -> EngineCommand {
+        let tail: Vec<String> = ["-m", "cue.server", "--asr", "pcm", "--watch-parent", "--token-stdin", "--host", "127.0.0.1", "--port", "0"]
             .into_iter()
             .map(String::from)
             .collect();
@@ -50,7 +56,7 @@ impl EngineCommand {
             }
         };
         args.extend(tail);
-        EngineCommand { program, args, cwd: repo_root.to_path_buf() }
+        EngineCommand { program, args, cwd: repo_root.to_path_buf(), stdin_line: Some(token.to_string()) }
     }
 }
 
@@ -58,6 +64,11 @@ pub fn parse_ready_line(line: &str) -> Option<u16> {
     let json = line.trim().strip_prefix(READY_PREFIX)?;
     let v: serde_json::Value = serde_json::from_str(json).ok()?;
     u16::try_from(v.get("port")?.as_u64()?).ok()
+}
+
+/// Whether to start the engine again after an exit, given the times of its earlier exits.
+pub fn restart_allowed(exits: &[Instant], now: Instant) -> bool {
+    exits.iter().filter(|t| now.duration_since(**t) < RESTART_WINDOW).count() < MAX_EXITS
 }
 
 pub fn free_port() -> u16 {
@@ -79,9 +90,9 @@ pub struct EngineSupervisor {
 }
 
 impl EngineSupervisor {
-    /// `make_cmd` builds the command for a given port; each (re)start gets a fresh free port.
+    /// `make_cmd` builds the command for each (re)start; the engine reports its own port.
     pub fn start(
-        make_cmd: impl Fn(u16) -> EngineCommand + Send + 'static,
+        make_cmd: impl Fn() -> EngineCommand + Send + 'static,
         ready_timeout: Duration,
         on_state: impl Fn(EngineState) + Send + 'static,
     ) -> EngineSupervisor {
@@ -94,6 +105,9 @@ impl EngineSupervisor {
 }
 
 impl Drop for EngineSupervisor {
+    /// Kills the engine. There is a short window between spawning the engine and storing it in
+    /// `child` in which a drop cannot see it; `--watch-parent` covers that case (the engine exits
+    /// when this app's end of its stdin closes), so keep that flag on every launch.
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
         if let Some(mut c) = self.child.lock().unwrap().take() {
@@ -107,18 +121,19 @@ impl Drop for EngineSupervisor {
 }
 
 fn run(
-    make_cmd: impl Fn(u16) -> EngineCommand,
+    make_cmd: impl Fn() -> EngineCommand,
     ready_timeout: Duration,
     on_state: impl Fn(EngineState),
     stop: Arc<AtomicBool>,
     slot: Arc<Mutex<Option<Child>>>,
 ) {
-    for attempt in 0..ATTEMPTS {
+    let mut exits: Vec<Instant> = Vec::new();
+    loop {
         if stop.load(Ordering::SeqCst) {
             return;
         }
         on_state(EngineState::Starting);
-        let cmd = make_cmd(free_port());
+        let cmd = make_cmd();
         let spawned = Command::new(&cmd.program)
             .args(&cmd.args)
             .current_dir(&cmd.cwd)
@@ -131,10 +146,14 @@ fn run(
         let mut child = match spawned {
             Ok(c) => c,
             Err(e) => {
-                on_state(EngineState::Failed { reason: format!("could not start the engine: {e}") });
+                on_state(EngineState::Failed { reason: format!("The engine could not start: {e}") });
                 return;
             }
         };
+        if let (Some(line), Some(stdin)) = (&cmd.stdin_line, child.stdin.as_mut()) {
+            use std::io::Write;
+            let _ = stdin.write_all(format!("{line}\n").as_bytes()).and_then(|_| stdin.flush());
+        }
         // Stdout is read on its own thread for the whole life of the process, so the pipe never
         // fills up; only the ready line matters.
         let (tx, rx) = mpsc::channel::<u16>();
@@ -166,34 +185,38 @@ fn run(
                 }
             }
         };
-        let Some(port) = ready else {
-            if let Some(code) = exited(&slot) {
-                on_state(EngineState::Exited { code });
-                if attempt + 1 == ATTEMPTS {
-                    on_state(EngineState::Failed { reason: "the engine stopped twice".into() });
+        let code = match ready {
+            Some(port) => {
+                on_state(EngineState::Ready { port });
+                loop {
+                    if stop.load(Ordering::SeqCst) {
+                        return;
+                    }
+                    if let Some(code) = exited(&slot) {
+                        break code;
+                    }
+                    std::thread::sleep(Duration::from_millis(100));
                 }
-                continue;
             }
-            kill(&slot);
-            on_state(EngineState::Failed {
-                reason: format!("engine did not become ready in {}s", ready_timeout.as_secs()),
-            });
-            return;
-        };
-        on_state(EngineState::Ready { port });
-
-        let code = loop {
-            if stop.load(Ordering::SeqCst) {
-                return;
-            }
-            if let Some(code) = exited(&slot) {
-                break code;
-            }
-            std::thread::sleep(Duration::from_millis(100));
+            None => match exited(&slot) {
+                Some(code) => code,
+                None => {
+                    kill(&slot);
+                    on_state(EngineState::Failed {
+                        reason: format!("The engine did not become ready in {} s.", ready_timeout.as_secs()),
+                    });
+                    return;
+                }
+            },
         };
         on_state(EngineState::Exited { code });
-        if attempt + 1 == ATTEMPTS {
-            on_state(EngineState::Failed { reason: "the engine stopped twice".into() });
+        let now = Instant::now();
+        exits.push(now);
+        if !restart_allowed(&exits, now) {
+            on_state(EngineState::Failed {
+                reason: format!("The engine stopped {MAX_EXITS} times in {} minutes.", RESTART_WINDOW.as_secs() / 60),
+            });
+            return;
         }
     }
 }
@@ -223,15 +246,20 @@ mod tests {
         if cfg!(windows) { "python" } else { "python3" }
     }
 
-    /// A fake engine: a Python script that gets the port as its last argument.
-    fn fake(dir: &Path, body: &str) -> impl Fn(u16) -> EngineCommand + Send + 'static {
+    /// A fake engine, launched like the real one: it reads the token line from stdin (and writes
+    /// it to `token.txt`), binds its own port and has `port` set for the body.
+    fn fake(dir: &Path, body: &str) -> impl Fn() -> EngineCommand + Send + 'static {
         let script = dir.join("fake_engine.py");
-        std::fs::write(&script, format!("import sys, time, os, json\nport = int(sys.argv[-1])\n{body}\n")).unwrap();
+        std::fs::write(&script, format!(
+            "import sys, time, os, json, socket\n\
+             open(os.path.join(os.path.dirname(__file__), 'token.txt'), 'w').write(sys.stdin.readline().strip())\n\
+             sock = socket.create_server(('127.0.0.1', 0)); port = sock.getsockname()[1]\n{body}\n")).unwrap();
         let cwd = dir.to_path_buf();
-        move |port| EngineCommand {
+        move || EngineCommand {
             program: python().into(),
-            args: vec![script.to_string_lossy().into(), port.to_string()],
+            args: vec![script.to_string_lossy().into()],
             cwd: cwd.clone(),
+            stdin_line: Some("tok".into()),
         }
     }
 
@@ -256,6 +284,46 @@ mod tests {
 
     fn is_ready(s: &EngineState) -> bool {
         matches!(s, EngineState::Ready { .. })
+    }
+
+    #[test]
+    fn restart_budget_allows_spaced_crashes() {
+        let now = Instant::now();
+        assert!(restart_allowed(&[], now));
+        assert!(restart_allowed(&[now - Duration::from_secs(3600)], now)); // one an hour ago
+        assert!(restart_allowed(&[now - Duration::from_secs(3600), now - Duration::from_secs(400)], now));
+    }
+
+    #[test]
+    fn restart_budget_stops_fast_crash_loops() {
+        let now = Instant::now();
+        let e = [now - Duration::from_secs(100), now - Duration::from_secs(10)];
+        assert!(!restart_allowed(&e, now)); // 2 exits within 5 minutes: stop
+    }
+
+    #[test]
+    fn token_goes_to_stdin_not_argv() {
+        let c = EngineCommand::dev(Path::new("/repo"), "tok");
+        assert!(!c.args.iter().any(|a| a == "tok"), "{:?}", c.args);
+        assert!(c.args.iter().any(|a| a == "--token-stdin"));
+        assert_eq!(c.stdin_line.as_deref(), Some("tok"));
+        let dir = tempfile::tempdir().unwrap();
+        let (seen, on) = collect();
+        let _sup = EngineSupervisor::start(fake(dir.path(), &format!("{READY}\ntime.sleep(30)")), Duration::from_secs(10), on);
+        wait_until(&seen, 10, |v| v.iter().any(is_ready));
+        assert_eq!(std::fs::read_to_string(dir.path().join("token.txt")).unwrap(), "tok");
+    }
+
+    #[test]
+    fn ready_port_comes_from_the_engine() {
+        let dir = tempfile::tempdir().unwrap();
+        let portfile = dir.path().join("port");
+        let (seen, on) = collect();
+        let body = format!("open({:?}, 'w').write(str(port))\n{READY}\ntime.sleep(30)", portfile.to_string_lossy());
+        let _sup = EngineSupervisor::start(fake(dir.path(), &body), Duration::from_secs(10), on);
+        let v = wait_until(&seen, 10, |v| v.iter().any(is_ready));
+        let bound: u16 = std::fs::read_to_string(&portfile).unwrap().parse().unwrap();
+        assert!(v.contains(&EngineState::Ready { port: bound }), "{v:?}");
     }
 
     #[test]
@@ -303,7 +371,7 @@ mod tests {
         let (seen2, on2) = collect();
         let _sup2 = EngineSupervisor::start(fake(dir2.path(), "time.sleep(30)"), Duration::from_secs(1), on2);
         let v2 = wait_until(&seen2, 5, |v| v.iter().any(|s| matches!(s, EngineState::Failed { .. })));
-        assert_eq!(v2.last(), Some(&EngineState::Failed { reason: "engine did not become ready in 1s".into() }));
+        assert_eq!(v2.last(), Some(&EngineState::Failed { reason: "The engine did not become ready in 1 s.".into() }));
     }
 
     #[test]
@@ -320,6 +388,7 @@ mod tests {
         }).collect();
         assert_eq!(kinds, ["starting", "ready", "exited", "starting", "ready", "exited", "failed"]);
         assert_eq!(v[2], EngineState::Exited { code: Some(3) });
+        assert_eq!(v[6], EngineState::Failed { reason: "The engine stopped 2 times in 5 minutes.".into() });
     }
 
     #[cfg(unix)]
@@ -343,12 +412,12 @@ mod tests {
 
     #[test]
     fn dev_command_runs_the_venv_python() {
-        let c = EngineCommand::dev(Path::new("/repo"), 5000, "tok");
+        let c = EngineCommand::dev(Path::new("/repo"), "tok");
         let venv = if cfg!(windows) { "/repo/.venv\\Scripts\\python.exe" } else { "/repo/.venv/bin/python" };
         if std::env::var("CUE_ENGINE_CMD").is_err() {
             assert_eq!(c.program, PathBuf::from(venv));
         }
-        assert!(c.args.ends_with(&["-m", "cue.server", "--asr", "pcm", "--watch-parent", "--host", "127.0.0.1", "--port", "5000", "--token", "tok"].map(String::from)));
+        assert!(c.args.ends_with(&["-m", "cue.server", "--asr", "pcm", "--watch-parent", "--token-stdin", "--host", "127.0.0.1", "--port", "0"].map(String::from)));
         assert_eq!(c.cwd, PathBuf::from("/repo"));
     }
 }

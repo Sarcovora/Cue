@@ -157,7 +157,7 @@ fn start_engine(app: &tauri::AppHandle) {
     let root = repo_root();
     let handle = app.clone();
     let sup = EngineSupervisor::start(
-        move |port| EngineCommand::dev(&root, port, &token),
+        move || EngineCommand::dev(&root, &token),
         READY_TIMEOUT,
         move |st: EngineState| {
             eprintln!("[shell] engine {st:?}");
@@ -171,6 +171,14 @@ fn start_engine(app: &tauri::AppHandle) {
         },
     );
     *engine.supervisor.lock().unwrap() = Some(sup);
+}
+
+/// Start the engine again after it failed (the pill's "Engine stopped" is clickable).
+#[tauri::command]
+async fn restart_engine(app: tauri::AppHandle) {
+    let old = app.state::<Engine>().supervisor.lock().unwrap().take();
+    drop(old); // kills a running engine and joins its supervisor thread
+    start_engine(&app);
 }
 
 fn main() {
@@ -190,7 +198,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_settings, set_settings, engine_info, list_inputs,
-            meeting_state, start_meeting, end_meeting, set_muted
+            meeting_state, start_meeting, end_meeting, set_muted, restart_engine
         ])
         .build(tauri::generate_context!())
         .expect("error while building Cue");
