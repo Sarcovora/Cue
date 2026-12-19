@@ -117,6 +117,19 @@ def watch_parent(stream, on_eof) -> "threading.Thread":
     return t
 
 
+def bind_socket(host: str, port: int):
+    """Bind and listen at once, before the slow model load: the port is reserved from the start
+    and connections made after the ready line wait in the backlog. Port 0 picks a free port."""
+    import socket
+    return socket.create_server((host, port))
+
+
+def read_token_line(stream) -> str:
+    """The desktop shell writes the token as the first line of stdin (argv is visible to other
+    local users); the rest of stdin stays open for watch_parent."""
+    return stream.readline().decode("utf-8", "replace").strip()
+
+
 def _token_ok(cfg: Config, query, headers) -> bool:
     if not cfg.token:
         return True
@@ -325,20 +338,30 @@ def main() -> None:
     ap.add_argument("--host")
     ap.add_argument("--port", type=int)
     ap.add_argument("--token", help="require this token on every request (set by the desktop app)")
+    ap.add_argument("--token-stdin", action="store_true",
+                    help="read the token from the first line of stdin (the desktop app sends it)")
     ap.add_argument("--watch-parent", action="store_true",
                     help="exit when stdin closes (the desktop app holds it open)")
     a = ap.parse_args()
     cfg = load_config(a.config)
     for k in ("asr", "translator", "host", "port", "token"):
-        if getattr(a, k):
+        if getattr(a, k) is not None:       # --port 0 is a real value: pick a free port
             setattr(cfg, k, getattr(a, k))
+    import os
+    import sys
+
     import uvicorn
+    if a.token_stdin:
+        cfg.token = read_token_line(sys.stdin.buffer)
+        if not cfg.token:
+            sys.exit("[server] --token-stdin: no token on stdin")
     if a.watch_parent:
-        import os
-        import sys
         watch_parent(sys.stdin.buffer, lambda: os._exit(0))
+    sock = bind_socket(cfg.host, cfg.port)
+    cfg.port = sock.getsockname()[1]          # the real port when 0 was asked for
     print(f"[server] interpreter screen: http://{cfg.host}:{cfg.port}/   context: /context")
-    uvicorn.run(create_app(cfg), host=cfg.host, port=cfg.port, log_level="warning")
+    server = uvicorn.Server(uvicorn.Config(create_app(cfg), log_level="warning"))
+    server.run(sockets=[sock])
 
 
 if __name__ == "__main__":
