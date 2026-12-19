@@ -1,5 +1,6 @@
 //! The audio path: capture, gain, noise gate, meter, resample to 16 kHz, send to the engine.
 
+pub mod calibrate;
 pub mod capture;
 pub mod dsp;
 pub mod resample;
@@ -25,6 +26,38 @@ pub enum InputState {
     Closed,
 }
 
+/// Which point of the pipeline a recording is taken from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Tap {
+    /// Mono, before mute and gain: what the room gives (calibration).
+    Raw,
+    /// After gain and noise gate, at the device rate: what the engine hears (input test).
+    Gated,
+}
+
+/// A recording in progress; filled on the processing thread, never written anywhere.
+struct TapReq {
+    tap: Tap,
+    secs: f32,
+    want: usize,
+    buf: Vec<f32>,
+    rate: u32,
+    done: mpsc::Sender<calibrate::Recording>,
+}
+
+pub struct Recorder(Arc<Mutex<Option<TapReq>>>);
+
+impl Recorder {
+    /// See AudioPipeline::record. If the pipeline stops meanwhile, this fails after the timeout.
+    pub fn record(&self, tap: Tap, secs: f32) -> anyhow::Result<calibrate::Recording> {
+        let (tx, rx) = mpsc::channel();
+        *self.0.lock().unwrap() = Some(TapReq { tap, secs, want: 0, buf: Vec::new(), rate: 0, done: tx });
+        let got = rx.recv_timeout(Duration::from_secs_f32(secs + 2.0));
+        self.0.lock().unwrap().take(); // gave up or done: stop filling
+        got.map_err(|_| anyhow::anyhow!("No audio from the input."))
+    }
+}
+
 /// Silence sent when capture stops; longer than the engine's 1.2 s end-of-speech wait.
 const TRAILING_SILENCE_S: f32 = 1.5;
 
@@ -39,6 +72,7 @@ pub struct AudioPipeline {
     stop: Arc<AtomicBool>,
     muted: Arc<AtomicBool>,
     params: Arc<Mutex<(f32, f32)>>, // (gain_db, gate_db)
+    tap: Arc<Mutex<Option<TapReq>>>,
     threads: Vec<JoinHandle<()>>,
 }
 
@@ -73,11 +107,23 @@ impl AudioPipeline {
             let stop = stop.clone();
             std::thread::spawn(move || capture_loop(source, wanted, tx, on_state, retry, stop))
         };
+        let tap = Arc::new(Mutex::new(None));
         let proc = {
-            let (stop, params, muted) = (stop.clone(), params.clone(), muted.clone());
-            std::thread::spawn(move || process_loop(rx, port, token, params, muted, on_level, stop))
+            let (stop, params, muted, tap) = (stop.clone(), params.clone(), muted.clone(), tap.clone());
+            std::thread::spawn(move || process_loop(rx, port, token, params, muted, tap, on_level, stop))
         };
-        AudioPipeline { stop, muted, params, threads: vec![cap, proc] }
+        AudioPipeline { stop, muted, params, tap, threads: vec![cap, proc] }
+    }
+
+    /// Record `secs` seconds from a point of the pipeline, into memory. Blocks until done; fails
+    /// with "No audio from the input." if the input does not deliver it in time.
+    pub fn record(&self, tap: Tap, secs: f32) -> anyhow::Result<calibrate::Recording> {
+        self.recorder().record(tap, secs)
+    }
+
+    /// A handle for recording without holding on to the pipeline (or the lock around it).
+    pub fn recorder(&self) -> Recorder {
+        Recorder(self.tap.clone())
     }
 
     /// New gain / gate values take effect on the next buffer.
@@ -177,12 +223,31 @@ fn capture_loop(
     report(InputState::Closed);
 }
 
+/// Copy into a recording in progress at this point of the pipeline; send it when complete.
+fn feed_tap(req: &mut Option<TapReq>, at: Tap, x: &[f32], rate: u32) {
+    let Some(r) = req.as_mut().filter(|r| r.tap == at) else { return };
+    if r.rate != rate {
+        // first buffer (or the device changed): (re)start at this rate
+        r.rate = rate;
+        r.want = (rate as f32 * r.secs) as usize;
+        r.buf = Vec::with_capacity(r.want);
+    }
+    let take = (r.want - r.buf.len()).min(x.len());
+    r.buf.extend_from_slice(&x[..take]);
+    if r.buf.len() >= r.want {
+        let r = req.take().unwrap();
+        let _ = r.done.send(calibrate::Recording { rate: r.rate, samples: r.buf });
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn process_loop(
     rx: mpsc::Receiver<Msg>,
     port: Option<u16>,
     token: String,
     params: Arc<Mutex<(f32, f32)>>,
     muted: Arc<AtomicBool>,
+    tap: Arc<Mutex<Option<TapReq>>>,
     on_level: impl Fn(Level),
     stop: Arc<AtomicBool>,
 ) {
@@ -201,19 +266,23 @@ fn process_loop(
                     .map(|r| (channels.max(1), rate, dsp::NoiseGate::new(rate, gate), dsp::LevelMeter::new(rate), r));
             }
             Ok(Msg::Data(x)) => {
-                let Some((channels, _, gate, meter, resampler)) = chain.as_mut() else { continue };
+                let Some((channels, rate, gate, meter, resampler)) = chain.as_mut() else { continue };
                 let (gain_db, new_gate) = *params.lock().unwrap();
                 if new_gate != gate_db {
                     gate.set_threshold(new_gate);
                     gate_db = new_gate;
                 }
                 let mut mono = dsp::downmix(&x, *channels);
+                let mut tap_req = tap.lock().unwrap();
+                feed_tap(&mut tap_req, Tap::Raw, &mono, *rate);
                 if muted.load(Ordering::SeqCst) {
                     mono.fill(0.0);
                 } else {
                     dsp::apply_gain(&mut mono, dsp::db_to_gain(gain_db));
                 }
                 let gated = gate.process(&mono);
+                feed_tap(&mut tap_req, Tap::Gated, &gated, *rate);
+                drop(tap_req);
                 if let Some(mut level) = meter.push(&mono) {
                     level.gate_open = gate.is_open();
                     on_level(level);
@@ -526,6 +595,42 @@ mod tests {
         let v = states.lock().unwrap().clone();
         assert!(matches!(v.first(), Some(InputState::Listening { .. })), "{v:?}");
         assert_eq!(v.last(), Some(&InputState::Closed));
+    }
+
+    #[test]
+    fn record_taps_the_live_pipeline() {
+        let p = AudioPipeline::start_with(live_tone(), &AppSettings::default(), None, "t".into(),
+            |_| {}, |_| {}, Duration::from_millis(50));
+        let raw = p.record(Tap::Raw, 0.3).unwrap();
+        assert_eq!((raw.rate, raw.samples.len()), (48_000, 14_400));
+        assert!(raw.samples.iter().any(|v| *v != 0.0));
+        let gated = p.record(Tap::Gated, 0.3).unwrap();
+        assert_eq!(gated.samples.len(), 14_400);
+        assert!(gated.samples.iter().any(|v| *v != 0.0), "a loud tone passes the gate");
+        p.stop();
+    }
+
+    #[test]
+    fn record_raw_is_before_gain() {
+        let mut s = AppSettings::default();
+        s.gain_db = 12.0;
+        let p = AudioPipeline::start_with(live_tone(), &s, None, "t".into(), |_| {}, |_| {}, Duration::from_millis(50));
+        let raw = p.record(Tap::Raw, 0.2).unwrap();
+        let peak = raw.samples.iter().fold(0f32, |m, v| m.max(v.abs()));
+        assert!((peak - 0.3).abs() < 0.01, "raw peak {peak}: gain must not apply");
+        p.stop();
+    }
+
+    #[test]
+    fn record_without_audio_fails() {
+        let src = FakeSource { fail_opens: AtomicUsize::new(1000), breaks: AtomicUsize::new(0), break_after: 0 };
+        let p = AudioPipeline::start_with(Arc::new(src), &AppSettings::default(), None, "t".into(),
+            |_| {}, |_| {}, Duration::from_millis(50));
+        let t = Instant::now();
+        let e = p.record(Tap::Raw, 0.2).unwrap_err();
+        assert_eq!(e.to_string(), "No audio from the input.");
+        assert!(t.elapsed() < Duration::from_secs(3));
+        p.stop();
     }
 
     #[test]

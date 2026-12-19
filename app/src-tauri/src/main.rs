@@ -161,6 +161,38 @@ async fn list_inputs() -> Vec<audio::capture::InputDevice> {
     audio::CpalSource.devices()
 }
 
+const NOISE_SECS: f32 = 5.0;
+const SPEECH_SECS: f32 = 10.0;
+
+/// A recorder on the running pipeline, taken without holding the lock while recording.
+fn recorder(app: &tauri::AppHandle) -> Result<audio::Recorder, String> {
+    let audio = app.state::<Audio>();
+    let ctl = audio.ctl.lock().unwrap();
+    ctl.pipeline.as_ref().map(|p| p.recorder()).ok_or_else(|| "Open the Audio page to use the input.".to_string())
+}
+
+/// Calibration step 1: 5 s of room quiet. Returns the noise floor, dBFS before gain.
+#[tauri::command]
+async fn calibrate_noise(app: tauri::AppHandle) -> Result<f32, String> {
+    let rec = recorder(&app)?.record(audio::Tap::Raw, NOISE_SECS).map_err(|e| e.to_string())?;
+    let noise = audio::calibrate::noise_floor_db(&rec);
+    app.state::<Audio>().ctl.lock().unwrap().noise_db = Some(noise);
+    Ok(noise)
+}
+
+/// Calibration step 2: 10 s of speech at the pulpit. Returns the suggestion; nothing is saved
+/// until the window applies it with update_settings.
+#[tauri::command]
+async fn calibrate_speech(app: tauri::AppHandle) -> Result<audio::calibrate::Calibration, String> {
+    let noise = app.state::<Audio>().ctl.lock().unwrap().noise_db.ok_or("Measure the room quiet first.")?;
+    let rec = recorder(&app)?.record(audio::Tap::Raw, SPEECH_SECS).map_err(|e| e.to_string())?;
+    let speech = audio::calibrate::speech_level_db(&rec, noise).ok_or(
+        "No speech heard above the room noise. Ask the speaker to talk at the pulpit microphone and try again.",
+    )?;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    Ok(audio::calibrate::recommend(noise, speech, now))
+}
+
 #[tauri::command]
 fn get_settings(state: tauri::State<Settings>) -> AppSettings {
     state.current.lock().unwrap().clone()
@@ -264,6 +296,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_settings, update_settings, engine_info, list_inputs, get_input_state, set_monitor,
+            calibrate_noise, calibrate_speech,
             meeting_state, start_meeting, end_meeting, set_muted, restart_engine
         ])
         .build(tauri::generate_context!())

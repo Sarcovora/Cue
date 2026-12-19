@@ -22,6 +22,8 @@ pub struct AppSettings {
     pub scripture_panel: bool,
     /// A soft chime in the headphones at Start meeting and End meeting.
     pub sound_cues: bool,
+    /// The last room calibration, if any (what was measured, what was suggested, when).
+    pub calibration: Option<crate::audio::calibrate::Calibration>,
 }
 
 impl Default for AppSettings {
@@ -36,6 +38,7 @@ impl Default for AppSettings {
             show_english: true,
             scripture_panel: true,
             sound_cues: true,
+            calibration: None,
         }
     }
 }
@@ -126,6 +129,16 @@ mod tests {
         std::fs::write(dir.path().join("settings.json"), r#"{"gain_db": 50, "text_size": 500}"#).unwrap();
         let s = AppSettings::load(dir.path());
         assert_eq!((s.gain_db, s.text_size), (24.0, 80));
+    }
+
+    #[test]
+    fn calibration_is_stored_by_patch() {
+        let s = AppSettings::default();
+        assert_eq!(s.calibration, None);
+        let c = crate::audio::calibrate::recommend(-70.0, -30.0, 1_766_000_000);
+        let p = s.patched(&json!({"gain_db": c.gain_db, "gate_db": c.gate_db, "calibration": c})).unwrap();
+        assert_eq!((p.gain_db, p.gate_db), (10.0, -54.0));
+        assert_eq!(p.calibration, Some(c));
     }
 
     #[test]
