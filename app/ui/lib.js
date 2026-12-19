@@ -61,3 +61,36 @@ export function pillState({ engine, input, meeting, muted }) {
   if (input === "no-input") return "no-input";
   return input === "listening" ? "listening" : "loading";
 }
+
+// ---------------------------------------------------------------- settings window
+
+/** Inputs for the picker: the computer's own microphones last (they would hear the interpreter). */
+export function sortInputs(devices) {
+  return [...devices.filter((d) => !d.is_builtin), ...devices.filter((d) => d.is_builtin)];
+}
+
+/** Where a level in dBFS sits on the settings meter, 0..100 (percent): -60 dBFS left, 0 right. */
+export function meterPos(db) {
+  return Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+}
+
+const RATINGS = {
+  good: "Good",
+  usable: "Usable",
+  poor: "Poor: move the microphone closer or use the sound desk feed.",
+};
+
+/** What a calibration's rating means, for the interpreter. */
+export function ratingText(rating) {
+  return RATINGS[rating] || "";
+}
+
+/** Gain for display: "+6.0 dB", "-3.5 dB". */
+export function fmtDb(db) {
+  return (db > 0 ? "+" : "") + db.toFixed(1) + " dB";
+}
+
+/** A level or threshold: "-54 dBFS". */
+export function fmtDbfs(db) {
+  return Math.round(db) + " dBFS";
+}

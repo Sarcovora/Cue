@@ -1,1 +1,175 @@
-// Audio page: filled in by Task 9.
+// Settings > Audio: input, level meter with the gate drawn on it, gain, noise gate, room
+// calibration, sound cues and the input test. While this page shows, the shell keeps the input
+// open for the meter (monitor mode); nothing is sent to the engine outside a meeting.
+import { patch, onRender, whenShown, current } from "./settings.js";
+import { sortInputs, meterPos, ratingText, fmtDb, fmtDbfs } from "./lib.js";
+
+const TAURI = window.__TAURI__;
+const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
+const listen = (ev, fn) => (TAURI ? TAURI.event.listen(ev, (e) => fn(e.payload)) : null);
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------- monitor while shown
+let monitoring = null;
+whenShown((section, visible) => {
+  const on = section === "audio" && visible;
+  if (on === monitoring) return;
+  monitoring = on;
+  invoke("set_monitor", { on }).catch(() => {});
+  if (on) refreshInputs();
+  else resetMeter();
+});
+
+// ---------------------------------------------------------------- input
+let devices = [];
+
+async function refreshInputs() {
+  try { devices = await invoke("list_inputs"); } catch { devices = []; }
+  renderInputs();
+}
+
+function renderInputs() {
+  const S = current(); if (!S) return;
+  const sel = $("input");
+  if (document.activeElement === sel) return;   // never rebuild under an open picker
+  sel.textContent = "";
+  const add = (value, label) => { const o = document.createElement("option"); o.value = value; o.textContent = label; sel.appendChild(o); };
+  add("", "System default");
+  for (const d of sortInputs(devices)) add(d.name, d.is_builtin ? `${d.name} (built-in)` : d.name);
+  if (S.input_device && !devices.some((d) => d.name === S.input_device)) add(S.input_device, `${S.input_device} (not connected)`);
+  sel.value = S.input_device;
+}
+
+$("input").onchange = () => patch({ input_device: $("input").value });
+window.addEventListener("focus", () => { if (monitoring) refreshInputs(); });
+
+function showInputState(st) {
+  const now = $("inputNow"), warn = $("builtinWarn");
+  now.classList.remove("err");
+  warn.hidden = !(st && st.state === "listening" && st.builtin);
+  if (!st || st.state === "closed") now.textContent = "";
+  else if (st.state === "listening") now.textContent = `Listening to: ${st.device}`;
+  else { now.textContent = `No input: ${st.reason}`; now.classList.add("err"); }
+  if (st && st.state === "closed") resetMeter();
+}
+listen("input-state", (st) => { showInputState(st); if (monitoring) refreshInputs(); });
+invoke("get_input_state").then(showInputState).catch(() => {});
+
+// ---------------------------------------------------------------- meter, gain, gate
+function resetMeter() {
+  $("meterFill").style.width = "0%";
+  $("meterDb").textContent = "-";
+}
+
+listen("audio-level", (lv) => {
+  if (!monitoring) return;
+  $("meterFill").style.width = meterPos(lv.db) + "%";
+  $("meter").classList.toggle("shut", !lv.gate_open);
+  $("meterDb").textContent = lv.db <= -90 ? "-" : fmtDbfs(lv.db);
+});
+
+function showGain(v) { $("gainVal").textContent = fmtDb(+v); }
+function showGate(v) { $("gateVal").textContent = fmtDbfs(+v); $("gateMark").style.left = meterPos(+v) + "%"; }
+
+$("gain").oninput = () => { showGain($("gain").value); patch({ gain_db: +$("gain").value }); };
+$("gate").oninput = () => { showGate($("gate").value); patch({ gate_db: +$("gate").value }); };
+
+onRender((S) => {
+  // a slider being dragged keeps the hand's value, not an older answer from the shell
+  if (document.activeElement !== $("gain")) $("gain").value = S.gain_db;
+  if (document.activeElement !== $("gate")) $("gate").value = S.gate_db;
+  showGain($("gain").value); showGate($("gate").value);
+  $("cues").checked = S.sound_cues;
+  renderInputs();
+  renderLastCalibration(S.calibration);
+});
+
+$("cues").onchange = () => patch({ sound_cues: $("cues").checked });
+
+// ---------------------------------------------------------------- calibration and test
+let busy = false;        // one recording at a time (calibration and the test share the input tap)
+let meetingActive = false;
+let suggestion = null;
+
+function setBusy(b) {
+  busy = b;
+  $("calNoise").disabled = b;
+  $("calSpeech").disabled = b || !noiseMeasured;
+  renderTest();
+}
+
+function countdown(el, text, secs) {
+  let left = secs;
+  el.classList.remove("err");
+  el.textContent = `${text} ${left} s`;
+  const t = setInterval(() => { left -= 1; if (left > 0) el.textContent = `${text} ${left} s`; }, 1000);
+  return () => clearInterval(t);
+}
+
+function fail(el, e) { el.textContent = String(e); el.classList.add("err"); }
+
+let noiseMeasured = false;
+$("calNoise").onclick = async () => {
+  $("calResult").hidden = true; suggestion = null;
+  setBusy(true);
+  const stop = countdown($("calStatus"), "Measuring room quiet. Please keep the room silent.", 5);
+  try {
+    const noise = await invoke("calibrate_noise");
+    noiseMeasured = true;
+    $("calStatus").textContent = `Room quiet: ${fmtDbfs(noise)}. Now ask someone to speak at the pulpit.`;
+  } catch (e) { fail($("calStatus"), e); }
+  stop(); setBusy(false);
+};
+
+$("calSpeech").onclick = async () => {
+  setBusy(true);
+  const stop = countdown($("calStatus"), "Measuring speech. Please speak at the pulpit.", 10);
+  try {
+    const c = await invoke("calibrate_speech");
+    suggestion = c;
+    $("calStatus").textContent = "";
+    $("calFigures").textContent =
+      `Room ${fmtDbfs(c.noise_db)}, speech ${fmtDbfs(c.speech_db)}, margin ${Math.round(c.margin_db)} dB. ` +
+      `Suggested: gain ${fmtDb(c.gain_db)}, noise gate ${fmtDbfs(c.gate_db)}.`;
+    $("calRating").textContent = ratingText(c.rating);
+    $("calRating").className = "rating " + c.rating;
+    $("calResult").hidden = false;
+  } catch (e) { fail($("calStatus"), e); }
+  stop(); setBusy(false);
+};
+
+$("calUse").onclick = async () => {
+  if (!suggestion) return;
+  const c = suggestion;
+  await patch({ gain_db: c.gain_db, gate_db: c.gate_db, calibration: c });
+  $("calResult").hidden = true; suggestion = null;
+  $("calStatus").textContent = "Saved.";
+};
+$("calCancel").onclick = () => { $("calResult").hidden = true; suggestion = null; $("calStatus").textContent = ""; };
+
+function renderLastCalibration(c) {
+  if (!c) { $("calLast").textContent = ""; return; }
+  const when = new Date(c.taken_at * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  $("calLast").textContent = `Last calibrated ${when}: margin ${Math.round(c.margin_db)} dB, ${ratingText(c.rating).split(":")[0].toLowerCase()}.`;
+}
+
+function renderTest() {
+  $("testBtn").disabled = busy || meetingActive;
+  if (meetingActive && !busy) $("testStatus").textContent = "End the meeting to test the input.";
+  else if (!busy && $("testStatus").textContent === "End the meeting to test the input.") $("testStatus").textContent = "";
+}
+
+$("testBtn").onclick = async () => {
+  setBusy(true);
+  $("testStatus").classList.remove("err");
+  try { await invoke("test_input"); $("testStatus").textContent = ""; }
+  catch (e) { fail($("testStatus"), e); }
+  setBusy(false);
+};
+listen("test-input", ({ phase }) => {
+  $("testStatus").textContent = phase === "recording" ? "Recording 5 s. Speak now, or let the meeting feed play."
+    : phase === "playing" ? "Playing back…" : $("testStatus").textContent;
+});
+
+listen("meeting-state", (m) => { meetingActive = m.active; renderTest(); });
+invoke("meeting_state").then((m) => { meetingActive = m.active; renderTest(); }).catch(() => {});

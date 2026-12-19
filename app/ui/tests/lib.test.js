@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -80,4 +80,28 @@ test("pill: listening and no-input during a meeting", () => {
 
 test("pill: muted label", () => {
   assert.equal(pillLabel("muted"), "Muted");
+});
+
+test("built-in inputs go last, otherwise in the order given", () => {
+  const d = [{ name: "MacBook Pro Microphone", is_builtin: true }, { name: "Scarlett 2i2 USB", is_builtin: false },
+    { name: "Zoom H6", is_builtin: false }];
+  assert.deepEqual(sortInputs(d).map((x) => x.name), ["Scarlett 2i2 USB", "Zoom H6", "MacBook Pro Microphone"]);
+  assert.equal(d[0].name, "MacBook Pro Microphone", "does not change the list it is given");
+});
+
+test("meter position: -60 dBFS at the left, 0 dBFS at the right", () => {
+  assert.equal(meterPos(-60), 0); assert.equal(meterPos(-90), 0);
+  assert.equal(meterPos(-30), 50); assert.equal(meterPos(0), 100); assert.equal(meterPos(3), 100);
+});
+
+test("rating text gives advice when poor", () => {
+  assert.equal(ratingText("good"), "Good");
+  assert.equal(ratingText("usable"), "Usable");
+  assert.match(ratingText("poor"), /closer/);
+  assert.match(ratingText("poor"), /sound desk/);
+});
+
+test("decibels are shown with a sign and no em-dash", () => {
+  assert.equal(fmtDb(6), "+6.0 dB"); assert.equal(fmtDb(-3.5), "-3.5 dB"); assert.equal(fmtDb(0), "0.0 dB");
+  assert.equal(fmtDbfs(-54), "-54 dBFS");
 });
