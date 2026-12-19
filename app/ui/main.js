@@ -1,6 +1,6 @@
 // Main window: the interpreter's teleprompter (layout A). Talks to the engine's event feed
 // (docs/protocol.md) and to the Rust shell through Tauri commands and events.
-import { barHeight, smooth, pillLabel, lineKey, applySnapshot, pillState as statePill, isQuiet } from "./lib.js";
+import { sideFraction, barHeight, smooth, pillLabel, lineKey, applySnapshot, pillState as statePill, isQuiet } from "./lib.js";
 
 const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
@@ -8,12 +8,13 @@ const listen = (ev, fn) => (TAURI ? TAURI.event.listen(ev, (e) => fn(e.payload))
 const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- settings
-const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, theme: "system" };
+const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, side_width: 0.5, theme: "system" };
 
 function applySettings() {
   document.body.style.setProperty("--size", S.text_size + "px");
   document.body.classList.toggle("nosrc", !S.show_english);
   document.body.classList.toggle("side", S.scripture_panel);
+  document.body.style.setProperty("--side", S.side_width);
   if (S.theme === "light" || S.theme === "dark") document.documentElement.dataset.theme = S.theme;
   else delete document.documentElement.dataset.theme;
   document.documentElement.lang = S.script === "hans" ? "zh-Hans" : "zh-Hant";
@@ -332,3 +333,26 @@ invoke("get_settings").then(takeSettings).catch(() => applySettings());
 invoke("meeting_state").then(takeMeeting).catch(() => {});
 renderMeeting();
 connect();
+
+// ---------------------------------------------------------------- scripture divider
+// Drag to resize the panel; the width is saved once, when the divider is let go.
+$("divider").addEventListener("pointerdown", (e) => {
+  e.preventDefault();   // no text selection while dragging
+  const div = $("divider");
+  div.setPointerCapture(e.pointerId);
+  div.classList.add("drag");
+  document.body.classList.add("dragging");
+  const move = (ev) => {
+    S.side_width = sideFraction(ev.clientX, $("wrap").clientWidth);
+    document.body.style.setProperty("--side", S.side_width);
+  };
+  const up = () => {
+    div.removeEventListener("pointermove", move);
+    div.classList.remove("drag");
+    document.body.classList.remove("dragging");
+    saveSettings("side_width");
+  };
+  div.addEventListener("pointermove", move);
+  div.addEventListener("pointerup", up, { once: true });
+  div.addEventListener("pointercancel", up, { once: true });
+});

@@ -128,3 +128,12 @@ export function meterGradient() {
   const y = meterPos(YELLOW_DB), r = meterPos(RED_DB);
   return `linear-gradient(to right, var(--meter-green) 0% ${y}%, var(--meter-yellow) ${y}% ${r}%, var(--meter-red) ${r}% 100%)`;
 }
+
+// The scripture panel's share of the window, kept so neither column disappears (as the shell does).
+const SIDE_MIN = 0.25, SIDE_MAX = 0.7;
+
+/** The panel's share of the window when the divider is dropped at `x` px in a window `total` px wide. */
+export function sideFraction(x, total) {
+  if (!(total > 0)) return 0.5;
+  return Math.min(SIDE_MAX, Math.max(SIDE_MIN, (total - x) / total));
+}

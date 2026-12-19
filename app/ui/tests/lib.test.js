@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient, sideFraction } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -154,4 +154,14 @@ test("meter gradient changes colour where the zones meet on the meter", () => {
   assert.match(g, /^linear-gradient\(to right/);
   assert.ok(g.includes(` ${meterPos(-18)}%`), g);
   assert.ok(g.includes(` ${meterPos(-6)}%`), g);
+});
+
+test("dragging the scripture divider gives the panel's share of the window", () => {
+  // window 1200 px wide; the divider dropped at x = 600 leaves the panel 600 px = half
+  assert.equal(sideFraction(600, 1200), 0.5);
+  assert.equal(sideFraction(900, 1200), 0.25);
+  // kept between 25% and 70%, so neither column disappears
+  assert.equal(sideFraction(1190, 1200), 0.25);
+  assert.equal(sideFraction(10, 1200), 0.7);
+  assert.equal(sideFraction(600, 0), 0.5);
 });

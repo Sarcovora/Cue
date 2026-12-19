@@ -89,9 +89,17 @@ button.primary.end { background: var(--bg); color: var(--text); border-color: va
 .pill[data-state="muted"] .label { color: var(--ink-2); }
 
 /* ---- 經文 panel */
-#side { display: none; width: 40%; max-width: 620px; min-width: 300px; flex-direction: column;
-  border-left: 1px solid var(--line); background: var(--panel); }
+#side { display: none; width: calc(var(--side, 0.5) * 100%); min-width: 300px; flex-direction: column;
+  background: var(--panel); }
 body.side #side { display: flex; }
+/* the divider: a thin line with a wider grab area; dragging it resizes the panel */
+#divider { display: none; position: relative; width: 1px; background: var(--line); cursor: col-resize; flex: none; }
+#divider::before { content: ""; position: absolute; top: 0; bottom: 0; left: -5px; right: -5px; }
+#divider:hover, #divider.drag { background: var(--pink); width: 3px; margin: 0 -1px; }
+body.side #divider { display: block; }
+/* while dragging, the iframes must not swallow the pointer */
+body.dragging, body.dragging * { cursor: col-resize !important; user-select: none; }
+body.dragging #frames iframe { pointer-events: none; }
 #side .head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 6px; }
 #side .cur { flex: 1; color: var(--ui-pink); font-family: var(--font-display); font-weight: 700; font-size: 18px; }
 #side .cur a { color: inherit; text-decoration: none; }

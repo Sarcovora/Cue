@@ -20,6 +20,8 @@ pub struct AppSettings {
     pub text_size: u32,
     pub show_english: bool,
     pub scripture_panel: bool,
+    /// The scripture panel's share of the window width (the divider can be dragged).
+    pub side_width: f32,
     /// A soft chime in the headphones at Start meeting and End meeting.
     pub sound_cues: bool,
     /// The last room calibration, if any (what was measured, what was suggested, when).
@@ -37,6 +39,7 @@ impl Default for AppSettings {
             text_size: 34,
             show_english: true,
             scripture_panel: true,
+            side_width: 0.5,
             sound_cues: true,
             calibration: None,
         }
@@ -46,6 +49,7 @@ impl Default for AppSettings {
 pub const GAIN_DB: (f32, f32) = (-12.0, 24.0);
 pub const GATE_DB: (f32, f32) = (-90.0, 0.0);
 pub const TEXT_SIZE: (u32, u32) = (16, 80);
+pub const SIDE_WIDTH: (f32, f32) = (0.25, 0.7);
 
 fn clamp_db(v: f32, (lo, hi): (f32, f32), default: f32) -> f32 {
     if v.is_finite() { v.clamp(lo, hi) } else { default }
@@ -67,6 +71,7 @@ impl AppSettings {
         self.gain_db = clamp_db(self.gain_db, GAIN_DB, d.gain_db);
         self.gate_db = clamp_db(self.gate_db, GATE_DB, d.gate_db);
         self.text_size = self.text_size.clamp(TEXT_SIZE.0, TEXT_SIZE.1);
+        self.side_width = clamp_db(self.side_width, SIDE_WIDTH, d.side_width);
         if !["system", "light", "dark"].contains(&self.theme.as_str()) {
             self.theme = d.theme;
         }
@@ -176,5 +181,17 @@ mod tests {
         assert_eq!((d.input_device.as_str(), d.gain_db, d.gate_db), ("", 0.0, -60.0));
         assert_eq!((d.theme.as_str(), d.script.as_str(), d.text_size), ("system", "hant", 34));
         assert!(d.show_english && d.scripture_panel);
+    }
+
+    #[test]
+    fn scripture_panel_width_defaults_to_half_and_stays_usable() {
+        assert_eq!(AppSettings::default().side_width, 0.5);
+        let s = AppSettings::default();
+        assert_eq!(s.patched(&json!({"side_width": 0.95})).unwrap().side_width, SIDE_WIDTH.1);
+        assert_eq!(s.patched(&json!({"side_width": 0.01})).unwrap().side_width, SIDE_WIDTH.0);
+        assert_eq!(s.patched(&json!({"side_width": 0.42})).unwrap().side_width, 0.42);
+        let mut bad = AppSettings::default();
+        bad.side_width = f32::NAN;
+        assert_eq!(bad.sanitized().side_width, 0.5);
     }
 }
