@@ -71,6 +71,8 @@ pub fn restart_allowed(exits: &[Instant], now: Instant) -> bool {
     exits.iter().filter(|t| now.duration_since(**t) < RESTART_WINDOW).count() < MAX_EXITS
 }
 
+/// A port nobody listens on, for tests (the engine picks its own port now).
+#[cfg(test)]
 pub fn free_port() -> u16 {
     std::net::TcpListener::bind(("127.0.0.1", 0))
         .and_then(|l| l.local_addr())
@@ -331,14 +333,6 @@ mod tests {
         assert_eq!(parse_ready_line("CUE_ENGINE_READY {\"port\": 51234, \"version\": \"0.1.0\"}"), Some(51234));
         assert_eq!(parse_ready_line("[server] warmed up"), None);
         assert_eq!(parse_ready_line("CUE_ENGINE_READY not-json"), None);
-    }
-
-    #[test]
-    fn free_port_is_bindable() {
-        let (a, b) = (free_port(), free_port());
-        assert!(a > 0 && b > 0);
-        std::net::TcpListener::bind(("127.0.0.1", a)).unwrap();
-        std::net::TcpListener::bind(("127.0.0.1", b)).unwrap();
     }
 
     #[test]
