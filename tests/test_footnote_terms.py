@@ -35,7 +35,7 @@ def test_read_notes_strips_markup(tmp_path):
              ["law of the spirit of life"])]
 
 
-def test_candidates_counts_notes_and_keeps_longest():
+def test_candidates_keep_shorter_terms_too():
     notes = [note(v, f"Here the divine dispensing life, case {w}.")
              for v, w in ((1, "one"), (2, "two"), (3, "three"))]
     found = {c.en: c for c in candidates(notes, lambda en: False)}
@@ -43,8 +43,8 @@ def test_candidates_counts_notes_and_keeps_longest():
     assert found["divine dispensing life"].notes == 3
     assert found["divine dispensing life"].verses == [(45, 8, 1), (45, 8, 2), (45, 8, 3)]
     assert found["divine dispensing life"].chapters == [(45, 8)]
-    assert "dispensing life" not in found
-    assert "divine dispensing" not in found
+    assert "dispensing life" in found          # shorter terms are more versatile: kept too
+    assert "divine dispensing" in found
 
 
 def test_candidates_drop_rules():
@@ -198,7 +198,7 @@ def test_run_writes_terms_and_review_list(tmp_path):
     vault, packs, cache = run_setup(tmp_path)
     go(vault, packs, cache)
     entries = yaml.safe_load((packs / "base" / OUT_NAME).read_text("utf-8"))
-    mine = [e for e in entries if e["zh_hant"] == "生機燈臺聯結"]
+    mine = [e for e in entries if e["en"] == ["organic lampstand union"]]
     assert len(mine) == 1
     e = mine[0]
     assert e["en"] == [e["en"][0]] and "organic lampstand union" in e["en"][0]
@@ -276,4 +276,12 @@ def test_a_turned_off_term_is_not_added_back(tmp_path):
         "- id: mine\n  en: [organic lampstand union grows]\n  zh_hant: 甲乙\n  disabled: true\n", "utf-8")
     prompts = []
     go(vault, packs, cache, ask=lambda p: prompts.append(p) or answer(p))
-    assert not any('"organic lampstand union' in p for p in prompts)
+    assert not any('"organic lampstand union grows"' in p for p in prompts)
+    entries = yaml.safe_load((packs / "base" / OUT_NAME).read_text("utf-8"))
+    assert not any(e["en"] == ["organic lampstand union grows"] for e in entries)
+
+
+def test_verify_stores_traditional_even_when_conversion_changes_length(monkeypatch):
+    import cue.footnotes.pairing as pairing
+    monkeypatch.setattr(pairing, "t2s", lambda t: t.replace("靈", "灵") + ("。" if len(t) > 8 else ""))
+    assert verify("生命之灵的律", cand(), ZH) == ("生命之靈的律", 2)

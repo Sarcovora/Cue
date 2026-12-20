@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from typing import Callable
 
-from ..chinese import t2s
+from ..chinese import s2tw, t2s
 from ..config import Config
 from .chinese_notes import ZhNote
 from .english import Candidate
@@ -81,7 +81,7 @@ def verify(zh: str, c: Candidate, notes: Notes) -> tuple[str, int] | None:
                 continue
             hit = True
             if not found:
-                found = n.text[i: i + len(key)] if len(simple) == len(n.text) else zh
+                found = n.text[i: i + len(key)] if len(simple) == len(n.text) else s2tw(zh)
         confirm += hit
     return (found, confirm) if confirm else None
 

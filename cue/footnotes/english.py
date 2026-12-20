@@ -131,19 +131,11 @@ def candidates(notes: list[Note], known: Callable[[str], bool], min_notes: int =
         for run in n.italic:
             italic.update(set(_grams(run.split())) & frequent)
 
+    # shorter phrases are kept too ("dispensing life" beside "divine dispensing life"): they
+    # match more speech, and the glossary prefers the longest match when both are heard
     kept = {p for p in frequent if p in plain}
-    # keep only the longest form: drop a phrase a longer kept phrase contains with the same count
-    # (before dropping known terms, so the parts of a glossary term go with it)
-    shadowed = set()
-    for q in kept:
-        words = q.split()
-        for n in range(2, len(words)):
-            for i in range(len(words) - n + 1):
-                p = " ".join(words[i: i + n])
-                if p in kept and len(where[p]) == len(where[q]):
-                    shadowed.add(p)
     out = []
-    for p in kept - shadowed:
+    for p in kept:
         if known(p):
             continue
         idx = where[p]
