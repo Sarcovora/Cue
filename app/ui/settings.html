@@ -211,7 +211,7 @@
     <div class="r-body" id="rBody">
       <div class="r-col">
         <div class="r-progress" id="rProgress"></div>
-        <div class="r-card" id="rCard">
+        <div class="r-card" id="rCard" hidden>
           <div class="r-en" id="rEn"></div>
           <div class="r-zh" id="rZh" lang="zh-Hant"></div>
           <div class="r-hans" id="rHans" lang="zh-Hans"></div>
@@ -227,12 +227,12 @@
           <div class="r-from" id="rFrom"></div>
         </div>
         <div class="r-done" id="rDone" hidden>Nothing left to review in this list.</div>
-        <div class="r-actions" id="rActions">
+        <div class="r-actions" id="rActions" hidden>
           <button class="primary" id="rGood">✓ Good <kbd>G</kbd></button>
           <button class="r-bad" id="rBad">✗ Bad <kbd>B</kbd></button>
           <button id="rEditBtn">✎ Edit <kbd>E</kbd></button>
         </div>
-        <div class="r-minor"><button class="link" id="rSkip">Skip <kbd>S</kbd></button><button class="link" id="rUndo">Undo <kbd>U</kbd></button></div>
+        <div class="r-minor" id="rMinor" hidden><button class="link" id="rSkip">Skip <kbd>S</kbd></button><button class="link" id="rUndo">Undo <kbd>U</kbd></button></div>
         <div class="r-status" id="rStatus" role="status"></div>
       </div>
       <div class="r-side" id="rSide" hidden>

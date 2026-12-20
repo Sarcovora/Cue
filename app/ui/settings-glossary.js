@@ -32,6 +32,13 @@ function setOnline(on) {
   if (on) renderButtons();
 }
 
+/** Ask the shell for the engine's port and token if this window does not have them yet (the
+ * Review page can be opened before Glossary ever was). */
+export async function engineReady() {
+  if (!engine) { try { engine = await invoke("engine_info"); } catch { engine = null; } }
+  return !!engine;
+}
+
 async function connect() {
   try { engine = await invoke("engine_info"); } catch { engine = null; }
   setOnline(!!engine);

@@ -3,7 +3,7 @@
 // same glossary save as Settings > Glossary. Footnote pairs can show the publisher's verse page
 // beside the card: a frame of their site, never copied text.
 import { whenShown } from "./settings.js";
-import { api } from "./settings-glossary.js";
+import { api, engineReady } from "./settings-glossary.js";
 import { reviewAction, groupLabel, foundText, undoCall, findDuplicate } from "./lib.js";
 
 const TAURI = window.__TAURI__;
@@ -29,6 +29,7 @@ const sourceLabel = (s) => (s.id.startsWith("outline:") ? `Outline ${s.label.rep
 async function load(keepSource = true) {
   clearTimeout(retry);
   try {
+    await engineReady();
     sources = (await api("GET", "/api/review/sources")).sources;
     if (!keepSource || !sources.some((s) => s.id === source)) source = sources[0]?.id || "";
     queue = source ? (await api("GET", `/api/review/queue?source=${encodeURIComponent(source)}`)).items : [];
@@ -69,6 +70,7 @@ function render() {
   $("rActions").hidden = !item;
   $("rDone").hidden = !!item;
   $("rDone").textContent = sources.length ? "Nothing left to review in this list." : "There are no suggested terms yet.";
+  $("rMinor").hidden = !item;
   $("rUndo").disabled = !undo.length;
   $("rSkip").disabled = queue.length < 2;
   if (!item) { $("rProgress").textContent = ""; showSide(false); return; }
