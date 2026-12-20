@@ -48,6 +48,8 @@ struct AudioCtl {
     device: String,
     /// Room quiet measured by calibration step 1, used by step 2.
     noise_db: Option<f32>,
+    /// Listen live: the headphone output and the feed the pipeline copies into.
+    listen: Option<(audio::play::LiveOut, audio::live::Feed)>,
 }
 
 struct Audio {
@@ -75,6 +77,10 @@ fn sync(app: &tauri::AppHandle, ctl: &mut AudioCtl) {
         };
         if let Some(port) = port {
             ctl.pipeline = Some(start_pipeline(app, &settings, port));
+        }
+        match ctl.pipeline.as_ref() {
+            Some(p) => p.set_live(ctl.listen.as_ref().map(|(_, f)| f.clone())),
+            None => stop_listening(app, ctl),
         }
     }
     if let Some(p) = ctl.pipeline.as_ref() {
@@ -153,31 +159,43 @@ fn sound_cue(app: &tauri::AppHandle, start: bool) {
     }
 }
 
-const TEST_SECS: f32 = 5.0;
-
-/// Record 5 s of what the engine would hear (after gain and gate), play it back, forget it.
+/// Listen live: play what the engine hears (after gain and gate) in the headphones, also during
+/// a meeting, until stop_listen, the Audio page closes or the microphone closes.
 #[tauri::command]
-async fn test_input(app: tauri::AppHandle) -> Result<(), String> {
-    if app.state::<Audio>().ctl.lock().unwrap().meeting.active {
-        return Err("End the meeting to test the input.".into());
+async fn start_listen(app: tauri::AppHandle) -> Result<bool, String> {
+    let audio = app.state::<Audio>();
+    let mut ctl = audio.ctl.lock().unwrap();
+    if ctl.listen.is_none() {
+        let p = ctl.pipeline.as_ref().ok_or("Open the Audio page to use the input.")?;
+        let (out, feed) = audio::play::LiveOut::start().map_err(|e| format!("Could not play sound: {e}"))?;
+        p.set_live(Some(feed.clone()));
+        ctl.listen = Some((out, feed));
     }
-    let rec = recorder(&app)?;
-    let phase = |p: &str| {
-        let _ = app.emit("test-input", serde_json::json!({ "phase": p }));
-    };
-    phase("recording");
-    let got = rec.record(audio::Tap::Gated, TEST_SECS);
-    let got = match got {
-        Ok(r) => r,
-        Err(e) => {
-            phase("done");
-            return Err(e.to_string());
-        }
-    };
-    phase("playing");
-    let played = audio::play::play(got.samples, got.rate).map_err(|e| e.to_string());
-    phase("done");
-    played
+    let _ = app.emit("listen-state", true);
+    Ok(true)
+}
+
+#[tauri::command]
+async fn stop_listen(app: tauri::AppHandle) -> bool {
+    let audio = app.state::<Audio>();
+    let mut ctl = audio.ctl.lock().unwrap();
+    stop_listening(&app, &mut ctl);
+    false
+}
+
+#[tauri::command]
+fn listen_state(state: tauri::State<Audio>) -> bool {
+    state.ctl.lock().unwrap().listen.is_some()
+}
+
+/// Called with the AudioCtl lock held.
+fn stop_listening(app: &tauri::AppHandle, ctl: &mut AudioCtl) {
+    if let Some(p) = ctl.pipeline.as_ref() {
+        p.set_live(None);
+    }
+    if ctl.listen.take().is_some() {
+        let _ = app.emit("listen-state", false);
+    }
 }
 
 #[tauri::command]
@@ -191,6 +209,9 @@ async fn set_monitor(app: tauri::AppHandle, on: bool) {
     let audio = app.state::<Audio>();
     let mut ctl = audio.ctl.lock().unwrap();
     ctl.monitor = on;
+    if !on {
+        stop_listening(&app, &mut ctl);
+    }
     sync(&app, &mut ctl);
 }
 
@@ -394,6 +415,7 @@ fn main() {
                     mode: AudioMode::Off,
                     device: String::new(),
                     noise_db: None,
+                    listen: None,
                 }),
                 input: Arc::new(Mutex::new(None)),
             });
@@ -419,7 +441,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_settings, update_settings, engine_info, list_inputs, get_input_state, set_monitor,
-            calibrate_noise, calibrate_speech, test_input, open_settings, open_reference,
+            calibrate_noise, calibrate_speech, start_listen, stop_listen, listen_state, open_settings, open_reference,
             meeting_state, start_meeting, end_meeting, set_muted, restart_engine,
             export_glossary, import_glossary
         ])

@@ -72,7 +72,7 @@ packs/base/                 shipped context; packs/edits/glossary.yaml is the ap
                                loaded: checked ones are added via Settings > Glossary > Import
 app/src-tauri/              desktop app (Tauri 2, Rust): engine supervisor (engine.rs), settings store,
                                audio path in audio/ (cpal capture, gain, noise gate, meter, 16 kHz, sender,
-                               calibrate.rs room calibration, play.rs sound cues and input test),
+                               calibrate.rs room calibration, play.rs sound cues and Listen live, live.rs its buffer),
                                glossary_files.rs (export/import files behind the system dialogs)
 app/ui/                     the app's windows (plain HTML/JS, no bundler): index.html main, settings.html
                                (+ settings-audio.js, settings-glossary.js); pure helpers in lib.js

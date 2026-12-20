@@ -4,6 +4,7 @@ pub mod calibrate;
 pub mod capture;
 pub mod play;
 pub mod dsp;
+pub mod live;
 pub mod resample;
 pub mod sender;
 
@@ -74,6 +75,7 @@ pub struct AudioPipeline {
     muted: Arc<AtomicBool>,
     params: Arc<Mutex<(f32, f32)>>, // (gain_db, gate_db)
     tap: Arc<Mutex<Option<TapReq>>>,
+    live: Arc<Mutex<Option<live::Feed>>>,
     threads: Vec<JoinHandle<()>>,
 }
 
@@ -109,11 +111,12 @@ impl AudioPipeline {
             std::thread::spawn(move || capture_loop(source, wanted, tx, on_state, retry, stop))
         };
         let tap = Arc::new(Mutex::new(None));
+        let live = Arc::new(Mutex::new(None));
         let proc = {
-            let (stop, params, muted, tap) = (stop.clone(), params.clone(), muted.clone(), tap.clone());
-            std::thread::spawn(move || process_loop(rx, port, token, params, muted, tap, on_level, stop))
+            let (stop, params, muted, tap, live) = (stop.clone(), params.clone(), muted.clone(), tap.clone(), live.clone());
+            std::thread::spawn(move || process_loop(rx, port, token, params, muted, tap, live, on_level, stop))
         };
-        AudioPipeline { stop, muted, params, tap, threads: vec![cap, proc] }
+        AudioPipeline { stop, muted, params, tap, live, threads: vec![cap, proc] }
     }
 
     /// Record `secs` seconds from a point of the pipeline, into memory. Blocks until done; fails
@@ -130,6 +133,11 @@ impl AudioPipeline {
     /// New gain / gate values take effect on the next buffer.
     pub fn update(&self, gain_db: f32, gate_db: f32) {
         *self.params.lock().unwrap() = (gain_db, gate_db);
+    }
+
+    /// Listen live: copy what the engine hears (after gain and gate) into `feed`; None stops it.
+    pub fn set_live(&self, feed: Option<live::Feed>) {
+        *self.live.lock().unwrap() = feed;
     }
 
     /// Muted: the engine gets silence (so a phrase in progress still finishes) and the meter
@@ -249,6 +257,7 @@ fn process_loop(
     params: Arc<Mutex<(f32, f32)>>,
     muted: Arc<AtomicBool>,
     tap: Arc<Mutex<Option<TapReq>>>,
+    live: Arc<Mutex<Option<live::Feed>>>,
     on_level: impl Fn(Level),
     stop: Arc<AtomicBool>,
 ) {
@@ -284,6 +293,9 @@ fn process_loop(
                 let gated = gate.process(&mono);
                 feed_tap(&mut tap_req, Tap::Gated, &gated, *rate);
                 drop(tap_req);
+                if let Some(feed) = live.lock().unwrap().as_ref() {
+                    feed.push(&gated, *rate);
+                }
                 if let Some(mut level) = meter.push(&mono) {
                     level.gate_open = gate.is_open();
                     on_level(level);
@@ -615,6 +627,27 @@ mod tests {
         let gated = p.record(Tap::Gated, 0.3).unwrap();
         assert_eq!(gated.samples.len(), 14_400);
         assert!(gated.samples.iter().any(|v| *v != 0.0), "a loud tone passes the gate");
+        p.stop();
+    }
+
+    #[test]
+    fn live_listening_gets_the_gated_audio_until_detached() {
+        let mut s = AppSettings::default();
+        s.gain_db = 6.0;
+        let p = AudioPipeline::start_with(live_tone(), &s, None, "t".into(), |_| {}, |_| {}, Duration::from_millis(50));
+        let feed = live::Feed::new(48_000);
+        p.set_live(Some(feed.clone()));
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(feed.buffered() > 0, "nothing reached the live feed");
+        let mut out = vec![0.0; feed.buffered()];
+        feed.pull(&mut out);
+        let peak = out.iter().fold(0f32, |m, v| m.max(v.abs()));
+        assert!(peak > 0.5, "peak {peak}: the live feed must be after gain");
+        p.set_live(None);
+        std::thread::sleep(Duration::from_millis(100));
+        let left = feed.buffered();
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(feed.buffered(), left, "still fed after detaching");
         p.stop();
     }
 

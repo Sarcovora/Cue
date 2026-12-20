@@ -1,5 +1,5 @@
 // Settings > Audio: input, level meter with the gate drawn on it, gain, noise gate, room
-// calibration, sound cues and the input test. While this page shows, the shell keeps the input
+// calibration, sound cues and Listen live. While this page shows, the shell keeps the input
 // open for the meter (monitor mode); nothing is sent to the engine outside a meeting.
 import { patch, onRender, whenShown, current } from "./settings.js";
 import { sortInputs, meterPos, meterGradient, ratingText, fmtDb, fmtDbfs } from "./lib.js";
@@ -8,6 +8,7 @@ const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
 const listen = (ev, fn) => (TAURI ? TAURI.event.listen(ev, (e) => fn(e.payload)) : null);
 const $ = (id) => document.getElementById(id);
+let listening = false;    // Listen live is playing in the headphones
 
 // ---------------------------------------------------------------- monitor while shown
 let monitoring = null;
@@ -47,6 +48,7 @@ function showInputState(st) {
   const now = $("inputNow"), warn = $("builtinWarn");
   now.classList.remove("err");
   warn.hidden = !(st && st.state === "listening" && st.builtin);
+  renderListen();
   if (!st || st.state === "closed") now.textContent = "";
   else if (st.state === "listening") now.textContent = `Listening to: ${st.device}`;
   else { now.textContent = `No input: ${st.reason}`; now.classList.add("err"); }
@@ -91,16 +93,14 @@ onRender((S) => {
 
 $("cues").onchange = () => patch({ sound_cues: $("cues").checked });
 
-// ---------------------------------------------------------------- calibration and test
-let busy = false;        // one recording at a time (calibration and the test share the input tap)
-let meetingActive = false;
+// ---------------------------------------------------------------- calibration
+let busy = false;        // one calibration recording at a time
 let suggestion = null;
 
 function setBusy(b) {
   busy = b;
   $("calNoise").disabled = b;
   $("calSpeech").disabled = b || !noiseMeasured;
-  renderTest();
 }
 
 function countdown(el, text, secs) {
@@ -158,23 +158,32 @@ function renderLastCalibration(c) {
   $("calLast").textContent = `Last calibrated ${when}: margin ${Math.round(c.margin_db)} dB, ${ratingText(c.rating).split(":")[0].toLowerCase()}.`;
 }
 
-function renderTest() {
-  $("testBtn").disabled = busy || meetingActive;
-  if (meetingActive && !busy) $("testStatus").textContent = "End the meeting to test the input.";
-  else if (!busy && $("testStatus").textContent === "End the meeting to test the input.") $("testStatus").textContent = "";
+// ---------------------------------------------------------------- listen live
+function renderListen() {
+  const btn = $("listenBtn"), st = $("listenStatus");
+  btn.textContent = listening ? "Stop listening" : "Listen live";
+  btn.classList.toggle("on", listening);
+  if (!listening) return;
+  const builtin = !$("builtinWarn").hidden;
+  st.classList.toggle("err", builtin);
+  st.textContent = builtin
+    ? "Listening on the built-in microphone: use headphones, or the speakers will howl."
+    : "Listening. Gain and noise gate changes are heard right away.";
 }
 
-$("testBtn").onclick = async () => {
-  setBusy(true);
-  $("testStatus").classList.remove("err");
-  try { await invoke("test_input"); $("testStatus").textContent = ""; }
-  catch (e) { fail($("testStatus"), e); }
-  setBusy(false);
+$("listenBtn").onclick = async () => {
+  const st = $("listenStatus");
+  st.classList.remove("err");
+  st.textContent = "";
+  try { listening = await invoke(listening ? "stop_listen" : "start_listen"); }
+  catch (e) { listening = false; fail(st, e); }
+  renderListen();
 };
-listen("test-input", ({ phase }) => {
-  $("testStatus").textContent = phase === "recording" ? "Recording 5 s. Speak now, or let the meeting feed play."
-    : phase === "playing" ? "Playing back…" : $("testStatus").textContent;
+listen("listen-state", (on) => {
+  listening = on;
+  if (!on) { $("listenStatus").textContent = ""; $("listenStatus").classList.remove("err"); }
+  renderListen();
 });
+invoke("listen_state").then((on) => { listening = on; renderListen(); }).catch(() => {});
 
-listen("meeting-state", (m) => { meetingActive = m.active; renderTest(); });
-invoke("meeting_state").then((m) => { meetingActive = m.active; renderTest(); }).catch(() => {});
+
