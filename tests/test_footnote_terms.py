@@ -107,3 +107,54 @@ def test_failed_chapter_is_retried_next_run(tmp_path):
     assert fetch_chapters([(45, 8)], tmp_path, get=get, delay=0, log=lambda *a: None) == {}
     assert len(calls) == 2
     assert not list(tmp_path.rglob("*.json"))
+
+
+# ---------------- pairing
+
+from cue.footnotes.english import Candidate  # noqa: E402
+from cue.footnotes.pairing import clean, pair, snippets, verify  # noqa: E402
+
+
+def cand(en="law of the spirit of life", chapters=((45, 8), (45, 7)), verses=((45, 8, 2),)):
+    return Candidate(en, 3, list(chapters), list(verses), False, False, 3.0)
+
+
+ZH = {
+    (45, 8): [ZhNote(45, 8, 5, "這裏說到聖靈。"), ZhNote(45, 8, 2, "這裏的生命之靈的律，是神聖的。")],
+    (45, 7): [ZhNote(45, 7, 23, "與生命之靈的律相對。")],
+}
+
+
+def test_clean():
+    assert clean("「生命之灵的律」。\nextra") == "生命之灵的律"
+    assert clean("NONE") == ""
+    assert clean('  "召會"  ') == "召會"
+
+
+def test_verify_accepts_simplified_answer_and_returns_traditional():
+    assert verify("生命之灵的律", cand(), ZH) == ("生命之靈的律", 2)
+
+
+def test_verify_rejects_text_not_in_notes_and_non_chinese():
+    assert verify("生命的律法", cand(), ZH) is None
+    assert verify("law", cand(), ZH) is None
+    assert verify("律", cand(), ZH) is None
+
+
+def test_pair_records_reason():
+    r = pair(cand(), ZH, lambda prompt: "NONE")
+    assert r["zh"] is None and r["reason"] == "none"
+    asked = []
+    r = pair(cand(chapters=((1, 1),), verses=((1, 1, 1),)), ZH, lambda p: asked.append(p) or "x")
+    assert r["reason"] == "no chinese notes" and not asked
+    r = pair(cand(), ZH, lambda p: "生命的律法")
+    assert r["zh"] is None and r["reason"] == "not in notes"
+    r = pair(cand(), ZH, lambda p: "生命之靈的律")
+    assert (r["en"], r["zh"], r["confirm"], r["chapters"], r["reason"]) == (
+        "law of the spirit of life", "生命之靈的律", 2, 2, "")
+
+
+def test_snippets_prefer_same_verse():
+    s = snippets(cand(), ZH)
+    assert s[0].startswith("這裏的生命之靈的律")
+    assert len(s) == 3
