@@ -85,8 +85,11 @@ class Review:
             out.sort(key=lambda s: _GROUP_ORDER.get(s.group, 3))   # stable: file order within a group
             return out
         if source.startswith(OUTLINE):
-            f = self.outlines / source[len(OUTLINE):] / "terms.txt"
-            if "/" in source[len(OUTLINE):] or not f.is_file():
+            name = source[len(OUTLINE):]
+            f = self.outlines / name / "terms.txt"
+            # only a folder directly inside the outlines folder
+            if not name or name in (".", "..") or any(c in name for c in "/\\") or not f.is_file() \
+                    or f.resolve().parent.parent != self.outlines.resolve():
                 raise KeyError(source)
             out = []
             for line in f.read_text("utf-8").splitlines():

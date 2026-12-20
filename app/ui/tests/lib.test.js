@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient, sideFraction, originLabel, matchesSearch, sortRows, formToEntry, entryToForm, findDuplicate, importSummary, buttonsFor, reviewAction, groupLabel, foundText, undoCall } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient, sideFraction, originLabel, matchesSearch, sortRows, formToEntry, entryToForm, findDuplicate, importSummary, buttonsFor, reviewAction, groupLabel, foundText, undoCalls, rejectsOriginal } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -279,10 +279,26 @@ test("review card labels", () => {
 });
 
 test("undo takes back exactly the last decision", () => {
-  assert.deepEqual(undoCall({ kind: "good", id: "lamp-oil" }),
-    { method: "DELETE", path: "/api/context/glossary/lamp-oil", body: undefined });
-  assert.deepEqual(undoCall({ kind: "edit", id: "a b/c" }),
-    { method: "DELETE", path: "/api/context/glossary/a%20b%2Fc", body: undefined });
-  assert.deepEqual(undoCall({ kind: "bad", en: "x y", zh: "甲" }),
-    { method: "POST", path: "/api/review/unreject", body: { en: "x y", zh: "甲" } });
+  assert.deepEqual(undoCalls({ kind: "good", id: "lamp-oil" }),
+    [{ method: "DELETE", path: "/api/context/glossary/lamp-oil", body: undefined }]);
+  assert.deepEqual(undoCalls({ kind: "edit", id: "a b/c" }),
+    [{ method: "DELETE", path: "/api/context/glossary/a%20b%2Fc", body: undefined }]);
+  assert.deepEqual(undoCalls({ kind: "bad", en: "x y", zh: "甲" }),
+    [{ method: "POST", path: "/api/review/unreject", body: { en: "x y", zh: "甲" } }]);
+  // an edit that changed the English also turned the original down: undo takes back both
+  assert.deepEqual(undoCalls({ kind: "edit", id: "n", rejected: { en: "old", zh: "甲" } }),
+    [{ method: "DELETE", path: "/api/context/glossary/n", body: undefined },
+     { method: "POST", path: "/api/review/unreject", body: { en: "old", zh: "甲" } }]);
+});
+
+test("an edit that changes the English turns the original pair down", () => {
+  const item = { en: "Lamp-stand oil", zh: "甲" };
+  assert.equal(rejectsOriginal(item, "lampstand oil"), true);
+  assert.equal(rejectsOriginal(item, "lamp stand  OIL"), false);   // same English, spacing aside
+});
+
+test("keys do nothing while a Chinese input method is composing", () => {
+  assert.equal(reviewAction("Enter", { editing: true, composing: true }), null);
+  assert.equal(reviewAction("Escape", { editing: true, composing: true }), null);
+  assert.equal(reviewAction("g", { composing: true }), null);
 });

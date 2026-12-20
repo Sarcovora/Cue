@@ -4,7 +4,7 @@
 // beside the card: a frame of their site, never copied text.
 import { whenShown } from "./settings.js";
 import { api, engineReady } from "./settings-glossary.js";
-import { reviewAction, groupLabel, foundText, undoCall, findDuplicate } from "./lib.js";
+import { reviewAction, groupLabel, foundText, undoCalls, rejectsOriginal, findDuplicate } from "./lib.js";
 
 const TAURI = window.__TAURI__;
 const listen = (ev, fn) => (TAURI ? TAURI.event.listen(ev, (e) => fn(e.payload)) : null);
@@ -28,6 +28,7 @@ const sourceLabel = (s) => (s.id.startsWith("outline:") ? `Outline ${s.label.rep
 // ---------------------------------------------------------------- loading
 async function load(keepSource = true) {
   clearTimeout(retry);
+  if (busy || editing) { if (shown) retry = setTimeout(load, 1500); return; }
   try {
     await engineReady();
     sources = (await api("GET", "/api/review/sources")).sources;
@@ -106,6 +107,7 @@ function showSide(on) {
 async function decide(fn) {
   if (busy || !queue[0]) return;
   busy = true;
+  document.activeElement?.blur?.();      // a stray Space or Enter must not press the button again
   try { await fn(queue[0]); } catch (e) { say(e.message); } finally { busy = false; }
 }
 
@@ -131,7 +133,7 @@ const bad = () => decide(async (item) => {
 });
 
 function skip() {
-  if (queue.length < 2) return;
+  if (busy || queue.length < 2) return;
   queue.push(queue.shift());
   say("Skipped. It comes back at the end of the list.");
   render();
@@ -142,8 +144,7 @@ async function undoLast() {
   if (!last || busy) return;
   busy = true;
   try {
-    const c = undoCall(last);
-    await api(c.method, c.path, c.body);
+    for (const c of undoCalls(last)) await api(c.method, c.path, c.body);
     undo.pop();
     if (last.id) rows = rows.filter((r) => r.id !== last.id);
     queue.unshift(last.item);
@@ -158,7 +159,7 @@ let previewTimer = 0;
 
 function openEdit() {
   const item = queue[0];
-  if (!item) return;
+  if (!item || busy) return;
   editing = true;
   $("rEdit").hidden = false;
   $("rActions").hidden = true;
@@ -197,9 +198,14 @@ const saveEdit = () => decide(async (item) => {
   const zh = $("rZhIn").value.trim();
   const { id } = await keep(item, en, zh);
   rows.push({ id, en: [en], origin: "added" });
+  let rejected = null;
+  if (rejectsOriginal(item, en)) {          // new English: the original pair must not come back
+    await api("POST", "/api/review/reject", { en: item.en, zh: item.zh, source: item.source });
+    rejected = { en: item.en, zh: item.zh };
+  }
   editing = false;
   $("rEdit").hidden = true;
-  next({ kind: "edit", id, item }, `Kept with your fix: ${en}`);
+  next({ kind: "edit", id, rejected, item }, `Kept with your fix: ${en}`);
 });
 
 // ---------------------------------------------------------------- wiring
@@ -213,17 +219,23 @@ $("rCancel").onclick = closeEdit;
 $("rEnIn").addEventListener("input", checkEdit);
 $("rZhIn").addEventListener("input", checkEdit);
 for (const id of ["rEnIn", "rZhIn"]) {
-  $(id).addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("rSave").disabled) saveEdit(); });
+  $(id).addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && !$("rSave").disabled) saveEdit();
+  });
 }
 $("rWhere").onclick = () => { side = !side; render(); };
 $("rPrev").onclick = () => { refIdx = Math.max(0, refIdx - 1); showSide(true); };
 $("rNext").onclick = () => { refIdx = Math.min(queue[0].refs.length - 1, refIdx + 1); showSide(true); };
-$("rSource").onchange = () => { source = $("rSource").value; undo = []; say(""); closeEdit(); load(); };
+$("rSource").onchange = () => {
+  if (busy) { $("rSource").value = source; return; }
+  source = $("rSource").value; undo = []; say(""); closeEdit(); load();
+};
 
 document.addEventListener("keydown", (e) => {
   if (!shown || e.repeat) return;
   const inField = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName);
-  const act = reviewAction(e.key, { editing: editing || inField, meta: e.metaKey || e.ctrlKey });
+  const act = reviewAction(e.key, { editing: editing || inField, meta: e.metaKey || e.ctrlKey,
+                                    composing: e.isComposing || e.keyCode === 229 });
   if (!act) return;
   e.preventDefault();
   const item = queue[0];

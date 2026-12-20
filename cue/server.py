@@ -352,12 +352,13 @@ def create_app(cfg: Config) -> FastAPI:
 
     @app.post("/api/review/reject", dependencies=[Depends(admin)])
     async def review_reject(body: dict = Body(...)):
-        _review().reject(str(body.get("en", "")), str(body.get("zh", "")), str(body.get("source", "")))
+        await asyncio.to_thread(_review().reject, str(body.get("en", "")), str(body.get("zh", "")),
+                                str(body.get("source", "")))
         return {"ok": True}
 
     @app.post("/api/review/unreject", dependencies=[Depends(admin)])
     async def review_unreject(body: dict = Body(...)):
-        _review().unreject(str(body.get("en", "")), str(body.get("zh", "")))
+        await asyncio.to_thread(_review().unreject, str(body.get("en", "")), str(body.get("zh", "")))
         return {"ok": True}
 
     @app.get("/api/context/session")

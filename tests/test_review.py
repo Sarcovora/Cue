@@ -119,3 +119,11 @@ def test_this_meetings_terms_can_still_be_reviewed(packs):
     (packs / "user" / "session.json").write_text(json.dumps({"terms": "communal life = 團體生活"}), "utf-8")
     _, r = review(packs)
     assert "communal life" in [i["en"] for i in r.queue("outline:2026-12-20-community")]
+
+
+def test_outline_names_cannot_leave_the_outlines_folder(packs):
+    (packs / "user" / "terms.txt").write_text("x y = 甲乙\n", "utf-8")
+    _, r = review(packs)
+    for bad in ("outline:..", "outline:../..", "outline:a\\..\\.."):
+        with pytest.raises(KeyError):
+            r.queue(bad)

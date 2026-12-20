@@ -232,7 +232,8 @@ const REVIEW_KEYS = { g: "good", b: "bad", e: "edit", s: "skip", u: "undo", w: "
 
 /** What a key press does on the Review page. Nothing while the interpreter is typing a fix,
  * except Escape (cancel the edit); Cmd/Ctrl+Z is undo; other Cmd/Ctrl shortcuts are left alone. */
-export function reviewAction(key, { editing = false, meta = false } = {}) {
+export function reviewAction(key, { editing = false, meta = false, composing = false } = {}) {
+  if (composing) return null;            // a Chinese input method is still picking characters
   const k = (key || "").toLowerCase();
   if (editing) return k === "escape" ? "cancel" : null;
   if (meta) return k === "z" ? "undo" : null;
@@ -251,9 +252,18 @@ export function foundText(found) {
   return Array.isArray(found) && found.length === 2 ? `Found in ${found[0]} of ${found[1]} chapters` : "";
 }
 
-/** The engine call that takes back a decision: remove the term that Good or Edit added, or forget
- * a rejection. */
-export function undoCall(last) {
-  if (last.kind === "bad") return { method: "POST", path: "/api/review/unreject", body: { en: last.en, zh: last.zh } };
-  return { method: "DELETE", path: `/api/context/glossary/${encodeURIComponent(last.id)}`, body: undefined };
+/** The engine calls that take back a decision: remove the term that Good or Edit added, and
+ * forget a rejection (Bad, or the original pair an Edit with new English turned down). */
+export function undoCalls(last) {
+  const unreject = (r) => ({ method: "POST", path: "/api/review/unreject", body: { en: r.en, zh: r.zh } });
+  if (last.kind === "bad") return [unreject(last)];
+  const calls = [{ method: "DELETE", path: `/api/context/glossary/${encodeURIComponent(last.id)}`, body: undefined }];
+  if (last.rejected) calls.push(unreject(last.rejected));
+  return calls;
+}
+
+/** Keeping an edit whose English differs from the suggestion's would leave the suggestion itself
+ * waiting; it is turned down instead, so it never comes back. */
+export function rejectsOriginal(item, english) {
+  return loose(english) !== loose(item.en);
 }
