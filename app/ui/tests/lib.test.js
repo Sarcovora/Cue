@@ -247,3 +247,12 @@ test("a case-sensitive term only clashes with the same capitals", () => {
   assert.equal(findDuplicate(rows, "the economy of God", ""), null);
   assert.equal(findDuplicate(rows, "The  Economy of God", "").id, "book");
 });
+
+test("this meeting's terms are tagged, read-only, findable and listed first", () => {
+  assert.equal(originLabel("this_meeting"), "This meeting");
+  assert.deepEqual(buttonsFor("this_meeting"), []);
+  const row = { en: ["royal priesthood"], zh_hant: "君尊的祭司體系", origin: "this_meeting" };
+  assert.ok(matchesSearch(row, "this meeting"));
+  const other = { en: ["a church"], zh_hant: "召會", origin: "built_in", updated: "2026-12-19" };
+  assert.deepEqual(sortRows([other, row]).map((r) => r.origin), ["this_meeting", "built_in"]);
+});

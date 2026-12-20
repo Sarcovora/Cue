@@ -239,3 +239,11 @@ def test_api_answers_the_app_in_tauri_dev(packs, origin):
         assert got.headers.get("access-control-allow-origin") == origin
         other = c.get("/api/context/glossary", headers={"Origin": "http://localhost:8080"})
         assert "access-control-allow-origin" not in other.headers
+
+
+def test_this_meetings_terms_are_listed(packs):
+    import json
+    (packs / "user" / "session.json").write_text(json.dumps(
+        {"title": "t", "terms": "royal priesthood = 君尊的祭司體系\n# a comment"}), "utf-8")
+    rows = [r for r in ContextStore(packs).list_entries() if r["origin"] == "this_meeting"]
+    assert [(r["en"], r["zh_hant"]) for r in rows] == [(["royal priesthood"], "君尊的祭司體系")]

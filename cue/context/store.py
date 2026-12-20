@@ -357,7 +357,9 @@ class ContextStore:
 
     # ---------- editing ----------
     def origin(self, e: Entry) -> str:
-        """built_in | added | changed | turned_off, as the Glossary page shows it."""
+        """built_in | added | changed | turned_off | this_meeting, as the Glossary page shows it."""
+        if e.layer == "session":
+            return "this_meeting"
         if e.layer != "user":
             return "built_in"
         if e.id not in self.base_entries:
@@ -369,7 +371,8 @@ class ContextStore:
         rows = []
         merged = dict(self.base_entries)
         merged.update(self.user_entries)
-        for e in merged.values():
+        # this meeting's quick terms too (read-only there), so it is easy to see they are loaded
+        for e in [*merged.values(), *self.session.entries()]:
             if e.layer == "bible":
                 continue
             d = asdict(e)

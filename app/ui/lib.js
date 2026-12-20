@@ -140,7 +140,8 @@ export function sideFraction(x, total) {
 
 // ---------------------------------------------------------------- glossary page
 
-const ORIGIN = { built_in: "Built in", added: "Added by you", changed: "Changed by you", turned_off: "Turned off" };
+const ORIGIN = { built_in: "Built in", added: "Added by you", changed: "Changed by you", turned_off: "Turned off",
+  this_meeting: "This meeting" };
 
 /** The small tag beside a term in the glossary list. */
 export function originLabel(origin) {
@@ -160,13 +161,15 @@ const straight = (s) => String(s || "").replace(/[‘’ʼ]/g, "'");
 export function matchesSearch(row, q) {
   const k = loose(q);
   if (!k) return true;
-  return [...row.en, row.zh_hant, row.zh_hans_auto, row.zh_hans, row.note].some((v) => loose(v).includes(k));
+  return [...row.en, row.zh_hant, row.zh_hans_auto, row.zh_hans, row.note, originLabel(row.origin)]
+    .some((v) => loose(v).includes(k));
 }
 
-/** The list's order: the newest edits first, then everything else by its first English. */
+/** The list's order: this meeting's terms, then the newest edits, then the rest by first English. */
 export function sortRows(rows) {
   const first = (r) => (r.en[0] || "").toLowerCase();
-  return [...rows].sort((a, b) =>
+  const meeting = (r) => (r.origin === "this_meeting" ? 0 : 1);
+  return [...rows].sort((a, b) => meeting(a) - meeting(b) ||
     (b.updated || "").localeCompare(a.updated || "") || first(a).localeCompare(first(b)));
 }
 
@@ -219,5 +222,5 @@ export function importSummary(p) {
 /** The form's buttons for a term, by where it came from. */
 export function buttonsFor(origin) {
   return { built_in: ["save", "turn_off"], changed: ["save", "restore"], turned_off: ["turn_on"],
-           added: ["save", "delete"] }[origin] || ["save"];
+           added: ["save", "delete"], this_meeting: [] }[origin] || ["save"];
 }

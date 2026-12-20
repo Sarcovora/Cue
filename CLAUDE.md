@@ -126,6 +126,10 @@ Items 5 and 6 are built in the desktop app (plans 1 and 2); 7 is partly done (Ha
    (measure hall noise and speaker level, set gain and VAD thresholds). Replaces "packaging".
 7. Restyle the screens after Handy's look (needs a proper look at its design first).
 8. If the elders grant permission: load Recovery Version text locally, show verses inline.
+9. Import the week's outline (English + Chinese HWMR translation PDFs) for a meeting: local Gemma
+   pairs terms, each confirmed verbatim in both texts, as that meeting's quick terms; keep each
+   week's pairs locally (packs/user/outlines/) to promote into the glossary over time. Tried by hand
+   2026-12-19 (script kept at packs/user/outlines/outline_terms.py): 129 pairs, ~110 good.
 Not wanted: Handy's pre-display transcription hook.
 
 ## Traps found on this machine (don't relearn these)

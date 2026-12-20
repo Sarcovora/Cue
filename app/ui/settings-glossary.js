@@ -158,7 +158,7 @@ function renderButtons() {
   const map = { save: "gSave", turn_off: "gTurnOff", restore: "gRestore", turn_on: "gTurnOn", delete: "gDelete" };
   for (const [k, id] of Object.entries(map)) $(id).hidden = !show.includes(k) || (!selected && k === "delete");
   $("gCancel").hidden = !!selected && !dirty();
-  const off = selected?.origin === "turned_off";
+  const off = selected?.origin === "turned_off" || selected?.origin === "this_meeting";   // read-only here
   for (const id of ["gEnglish", "gChinese", "gNote", "gAddOther"]) $(id).disabled = !engine || off;
   for (const el of $("gOthers").querySelectorAll("input, button")) el.disabled = !engine || off;
   $("gSave").disabled = !engine || !$("gDup").hidden;
