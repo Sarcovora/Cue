@@ -303,3 +303,17 @@ def test_suggestions_are_grouped_by_confidence_with_evidence(tmp_path):
     assert order == sorted(order)
     assert "# confirmed in 9 of 10 chapters" in text
     assert [e["en"] for e in yaml.safe_load(text)] == [["likely term"], ["possible term"], ["doubtful term"]]
+
+
+def test_suggestions_carry_group_found_and_refs(tmp_path):
+    from cue.context.transfer import preview
+    packs = tmp_path / "packs"
+    shutil.copytree(REPO / "packs" / "base", packs / "base")
+    path = packs / "suggestions" / OUT_NAME
+    path.parent.mkdir()
+    store = ContextStore(packs)
+    write_terms([{"en": "likely term", "zh": "丙丁", "score": 2, "confirm": 9, "chapters": 10,
+                  "verses": [[45, 8, 2]]}], store, set(), path)
+    e = yaml.safe_load(path.read_text("utf-8"))[0]
+    assert (e["group"], e["found"], e["refs"]) == ("likely", [9, 10], [[45, 8, 2]])
+    assert len(preview(store, path.read_text("utf-8"))["new"]) == 1

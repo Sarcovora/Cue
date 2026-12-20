@@ -26,11 +26,11 @@ HEADER = """\
 # wrong ones here first and import this file). Each entry says in how many of the chapters
 # that use the English term the Chinese was found; more is more likely right.
 """
-GROUPS = [
-    ("Likely right: the Chinese is in nearly every chapter that uses the English",
+GROUPS = [   # (id, heading, fits(confirm, chapters))
+    ("likely", "Likely right: the Chinese is in nearly every chapter that uses the English",
      lambda c, n: c >= 5 and c >= 0.8 * n),
-    ("Possible: check these", lambda c, n: c >= 3 and c >= 0.5 * n),
-    ("Doubtful: often a different or partial phrase", lambda c, n: True),
+    ("possible", "Possible: check these", lambda c, n: c >= 3 and c >= 0.5 * n),
+    ("doubtful", "Doubtful: often a different or partial phrase", lambda c, n: True),
 ]
 
 
@@ -74,14 +74,17 @@ def write_terms(results: list[dict], store: ContextStore, own_ids: set[str], pat
         out.append(({"id": eid, "en": [r["en"]], "zh_hant": r["zh"], "category": "term",
                      "review": True}, r))
     parts = [HEADER]
-    for title, fits in GROUPS:
+    for gid, title, fits in GROUPS:
         group = [(e, r) for e, r in out if fits(r.get("confirm", 0), r.get("chapters", 0)) and not e.get("_done")]
         if not group:
             continue
         parts.append(f"\n# ---------------- {title} ({len(group)})\n")
         for e, r in group:
             e["_done"] = True
-            body = yaml.safe_dump([{k: v for k, v in e.items() if k != "_done"}],
+            d = {k: v for k, v in e.items() if k != "_done"}
+            d.update(group=gid, found=[r.get("confirm", 0), r.get("chapters", 0)],
+                     refs=[list(v) for v in r.get("verses", [])[:3]])
+            body = yaml.safe_dump([d],
                                   allow_unicode=True, sort_keys=False)
             parts.append(f"# confirmed in {r.get('confirm', 0)} of {r.get('chapters', 0)} chapters\n{body}")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -139,6 +142,9 @@ def run(vault: Path, packs: Path, cache: Path, ask: Callable[[str], str], *, get
                 log(f"[footnotes] {missing} candidates wait for chapters that failed; run again")
 
     results = [done[c.en] for c in cands if c.en in done]
+    verses = {c.en: c.verses[:3] for c in cands}
+    for r in results:   # where each term is used, for the Review page's verse links
+        r["verses"] = [list(v) for v in verses[r["en"]]]
     _write_review(results, cache / "review.tsv")
     n = write_terms(results, store, own_ids, out_path)
     log(f"[footnotes] {sum(1 for r in results if r['zh'])} confirmed, {n} written to {out_path}")
