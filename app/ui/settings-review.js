@@ -50,7 +50,7 @@ function renderSources() {
   sel.replaceChildren(...sources.map((s) => {
     const o = document.createElement("option");
     o.value = s.id;
-    o.textContent = `${sourceLabel(s)} (${s.left} left)`;
+    o.textContent = `${sourceLabel(s)} (${s.left.toLocaleString("en-US")} left)`;
     o.selected = s.id === source;
     return o;
   }));
@@ -75,7 +75,7 @@ function render() {
   $("rSkip").disabled = queue.length < 2;
   if (!item) { $("rProgress").textContent = ""; showSide(false); return; }
   const s = sources.find((x) => x.id === source);
-  $("rProgress").textContent = [groupLabel(item.group), s ? `${s.left} left` : ""].filter(Boolean).join(" · ");
+  $("rProgress").textContent = s ? `${s.left.toLocaleString("en-US")} left in this list` : "";
   $("rEn").textContent = item.en;
   $("rZh").textContent = item.zh;
   $("rHans").textContent = item.hans;
