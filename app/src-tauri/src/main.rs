@@ -342,7 +342,7 @@ async fn open_settings(app: tauri::AppHandle, section: Option<String>) -> Result
     let page = format!("settings.html#{}", section.unwrap_or_else(|| "audio".into()));
     tauri::WebviewWindowBuilder::new(&app, "settings", tauri::WebviewUrl::App(page.into()))
         .title("Cue settings")
-        .inner_size(980.0, 680.0)
+        .inner_size(1200.0, 780.0)
         .min_inner_size(640.0, 460.0)
         .build()
         .map(|_| ())

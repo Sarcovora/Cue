@@ -146,3 +146,39 @@ button.link:hover:not(:disabled) { background: none; text-decoration: underline;
 .g-choice input { margin-top: 5px; accent-color: var(--ui-pink); }
 .g-choice .zh { font-family: var(--font-hant); font-size: 19px; font-weight: 500; color: var(--text); }
 .g-choice small { display: block; color: var(--ink-2); font-size: 13px; line-height: 18px; }
+
+/* ---------------------------------------------------------------- Review */
+#review select { font: inherit; padding: 5px 8px; border-radius: var(--radius-control); border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); }
+.r-body { display: grid; grid-template-columns: minmax(340px, 1fr); gap: 18px; align-items: start; }
+.r-body.with-side { grid-template-columns: minmax(340px, 1fr) minmax(0, 1.15fr); }
+.r-progress { color: var(--ink-2); margin: 0 0 8px; font-size: 13px; }
+.r-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 22px 24px;
+  display: flex; flex-direction: column; gap: 6px; }
+.r-en { font-size: 22px; font-weight: 600; }
+.r-zh { font-family: var(--font-hant); font-size: 44px; line-height: 1.2; margin-top: 4px; }
+.r-hans { font-family: var(--font-hans); font-size: 20px; color: var(--ink-2); }
+.r-hans::before { content: "简体  "; font-family: var(--font-ui); font-size: 12px; color: var(--ink-3); }
+.r-meta { display: flex; gap: 10px; align-items: center; color: var(--ink-2); font-size: 13px; margin-top: 8px; }
+.r-meta .tag:empty { display: none; }
+.r-from { color: var(--ink-2); font-size: 13px; }
+.r-edit { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.r-edit label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-2); }
+.r-edit input { font: inherit; font-size: 16px; padding: 7px 9px; border-radius: var(--radius-control);
+  border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); }
+.r-preview { font-size: 13px; color: var(--ink-2); min-height: 1.2em; }
+.r-dup { font-size: 13px; color: var(--error); }
+.r-editbtns { display: flex; gap: 8px; }
+.r-actions { display: flex; gap: 10px; margin-top: 16px; }
+.r-actions button { flex: 1; padding: 12px 14px; font-size: 16px; }
+.r-actions .r-bad { color: var(--error); }
+.r-minor { display: flex; gap: 18px; margin-top: 8px; }
+.r-status { min-height: 1.3em; margin-top: 8px; color: var(--ink-2); font-size: 13px; }
+.r-done { padding: 40px 24px; text-align: center; color: var(--ink-2); background: var(--panel);
+  border: 1px dashed var(--line); border-radius: var(--radius-card); }
+.r-side { display: flex; flex-direction: column; gap: 6px; height: calc(100vh - 150px); min-height: 360px; }
+.r-side iframe { flex: 1; width: 100%; border: 1px solid var(--line); border-radius: var(--radius-card); background: #fff; }
+.r-nav { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+kbd { font: 600 11px var(--font-ui); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line-strong);
+  color: var(--ink-2); margin-left: 4px; }
+button.primary kbd { color: inherit; border-color: currentColor; opacity: .7; }

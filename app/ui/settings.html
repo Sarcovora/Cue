@@ -20,6 +20,9 @@
   <a href="#glossary" data-section="glossary">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
     Glossary</a>
+  <a href="#review" data-section="review">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Review</a>
   <a href="#about" data-section="about">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
     About</a>
@@ -196,6 +199,49 @@
     </div>
   </section>
 
+  <!-- ------------------------------------------------------------ Review -->
+  <section id="review" hidden>
+    <div class="g-head">
+      <h1>Review terms</h1>
+      <span class="spacer"></span>
+      <select id="rSource" aria-label="Which suggestions"></select>
+    </div>
+    <p class="g-sub">Suggested translations, one at a time. Keep the good ones, turn down the wrong ones, and fix the ones that are nearly right. Kept terms are used in translation at once.</p>
+    <div class="g-offline" id="rOffline" hidden>Starting the translator…</div>
+    <div class="r-body" id="rBody">
+      <div class="r-col">
+        <div class="r-progress" id="rProgress"></div>
+        <div class="r-card" id="rCard">
+          <div class="r-en" id="rEn"></div>
+          <div class="r-zh" id="rZh" lang="zh-Hant"></div>
+          <div class="r-hans" id="rHans" lang="zh-Hans"></div>
+          <div class="r-edit" id="rEdit" hidden>
+            <label>English<input id="rEnIn" autocomplete="off" spellcheck="false"></label>
+            <label>Chinese<input id="rZhIn" autocomplete="off" lang="zh-Hant"></label>
+            <div class="r-preview" id="rPreview"></div>
+            <div class="r-dup" id="rDup" hidden></div>
+            <div class="r-editbtns"><button class="primary" id="rSave">Save and keep</button><button id="rCancel">Cancel <kbd>Esc</kbd></button></div>
+          </div>
+          <div class="r-meta"><span class="tag" id="rGroup"></span><span id="rFound"></span></div>
+          <button class="link" id="rWhere">Show where it's used <kbd>W</kbd></button>
+          <div class="r-from" id="rFrom"></div>
+        </div>
+        <div class="r-done" id="rDone" hidden>Nothing left to review in this list.</div>
+        <div class="r-actions" id="rActions">
+          <button class="primary" id="rGood">✓ Good <kbd>G</kbd></button>
+          <button class="r-bad" id="rBad">✗ Bad <kbd>B</kbd></button>
+          <button id="rEditBtn">✎ Edit <kbd>E</kbd></button>
+        </div>
+        <div class="r-minor"><button class="link" id="rSkip">Skip <kbd>S</kbd></button><button class="link" id="rUndo">Undo <kbd>U</kbd></button></div>
+        <div class="r-status" id="rStatus" role="status"></div>
+      </div>
+      <div class="r-side" id="rSide" hidden>
+        <iframe id="rFrame" title="Where this term is used"></iframe>
+        <div class="r-nav"><button id="rPrev" aria-label="Previous verse">‹</button><span id="rRef"></span><button id="rNext" aria-label="Next verse">›</button></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ------------------------------------------------------------ About -->
   <section id="about" hidden>
     <h1>About</h1>
@@ -212,5 +258,6 @@
 <script type="module" src="settings.js"></script>
 <script type="module" src="settings-audio.js"></script>
 <script type="module" src="settings-glossary.js"></script>
+<script type="module" src="settings-review.js"></script>
 </body>
 </html>
