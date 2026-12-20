@@ -1,0 +1,9932 @@
+# Suggested glossary terms from the Recovery Version footnotes (English and Chinese), made by
+# `python -m cue.tools footnote-terms`. Only term pairs, never footnote text.
+#
+# NOT used in translation. Cue never reads this folder. To use some of them: copy the entries
+# you have checked into a new file and add it with Settings > Glossary > Import (or delete the
+# wrong ones here first and import this file). Each entry says in how many of the chapters
+# that use the English term the Chinese was found; more is more likely right.
+
+# ---------------- Likely right: the Chinese is in nearly every chapter that uses the English (449)
+# confirmed in 200 of 201 chapters
+- id: new-testament
+  en:
+  - new testament
+  zh_hant: 新約
+  category: term
+  review: true
+# confirmed in 112 of 113 chapters
+- id: children-of-israel
+  en:
+  - children of israel
+  zh_hant: 以色列人
+  category: term
+  review: true
+# confirmed in 106 of 107 chapters
+- id: old-testament
+  en:
+  - old testament
+  zh_hant: 舊約
+  category: term
+  review: true
+# confirmed in 57 of 63 chapters
+- id: dwelling-place
+  en:
+  - dwelling place
+  zh_hant: 居所
+  category: term
+  review: true
+# confirmed in 53 of 53 chapters
+- id: god-s-judgment
+  en:
+  - god's judgment
+  zh_hant: 審判
+  category: term
+  review: true
+# confirmed in 37 of 37 chapters
+- id: burnt-offering
+  en:
+  - burnt offering
+  zh_hant: 燔祭
+  category: term
+  review: true
+# confirmed in 27 of 27 chapters
+- id: sin-offering
+  en:
+  - sin offering
+  zh_hant: 贖罪祭
+  category: term
+  review: true
+# confirmed in 45 of 50 chapters
+- id: word-of-god
+  en:
+  - word of god
+  zh_hant: 神的話
+  category: term
+  review: true
+# confirmed in 33 of 41 chapters
+- id: enjoyment-of-christ
+  en:
+  - enjoyment of christ
+  zh_hant: 享受基督
+  category: term
+  review: true
+# confirmed in 34 of 34 chapters
+- id: great-tribulation
+  en:
+  - great tribulation
+  zh_hant: 大災難
+  category: term
+  review: true
+# confirmed in 22 of 22 chapters
+- id: new-covenant
+  en:
+  - new covenant
+  zh_hant: 新約
+  category: term
+  review: true
+# confirmed in 37 of 37 chapters
+- id: high-priest
+  en:
+  - high priest
+  zh_hant: 大祭司
+  category: term
+  review: true
+# confirmed in 28 of 34 chapters
+- id: christ-s-death
+  en:
+  - christ's death
+  zh_hant: 基督的死
+  category: term
+  review: true
+# confirmed in 38 of 38 chapters
+- id: god-the-father
+  en:
+  - god the father
+  zh_hant: 父神
+  category: term
+  review: true
+# confirmed in 31 of 37 chapters
+- id: resurrected-christ
+  en:
+  - resurrected christ
+  zh_hant: 復活的基督
+  category: term
+  review: true
+# confirmed in 39 of 47 chapters
+- id: god-s-new
+  en:
+  - god's new
+  zh_hant: 神新約
+  category: term
+  review: true
+# confirmed in 33 of 33 chapters
+- id: old-creation
+  en:
+  - old creation
+  zh_hant: 舊造
+  category: term
+  review: true
+# confirmed in 31 of 34 chapters
+- id: coming-back
+  en:
+  - coming back
+  zh_hant: 回來
+  category: term
+  review: true
+# confirmed in 19 of 22 chapters
+- id: resurrection-life
+  en:
+  - resurrection life
+  zh_hant: 復活的生命
+  category: term
+  review: true
+# confirmed in 27 of 27 chapters
+- id: holy-of-holies
+  en:
+  - holy of holies
+  zh_hant: 至聖所
+  category: term
+  review: true
+# confirmed in 31 of 34 chapters
+- id: eyes-of-god
+  en:
+  - eyes of god
+  zh_hant: 神眼中
+  category: term
+  review: true
+# confirmed in 42 of 51 chapters
+- id: carry-out
+  en:
+  - carry out
+  zh_hant: 完成
+  category: term
+  review: true
+# confirmed in 27 of 27 chapters
+- id: new-creation
+  en:
+  - new creation
+  zh_hant: 新造
+  category: term
+  review: true
+# confirmed in 22 of 23 chapters
+- id: old-man
+  en:
+  - old man
+  zh_hant: 舊人
+  category: term
+  review: true
+# confirmed in 12 of 14 chapters
+- id: children-of-god
+  en:
+  - children of god
+  zh_hant: 神的兒女
+  category: term
+  review: true
+# confirmed in 21 of 21 chapters
+- id: new-man
+  en:
+  - new man
+  zh_hant: 新人
+  category: term
+  review: true
+# confirmed in 19 of 20 chapters
+- id: son-of-man
+  en:
+  - son of man
+  zh_hant: 人子
+  category: term
+  review: true
+# confirmed in 31 of 33 chapters
+- id: offered-to-god
+  en:
+  - offered to god
+  zh_hant: 獻給神
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: love-of-god
+  en:
+  - love of god
+  zh_hant: 神的愛
+  category: term
+  review: true
+# confirmed in 26 of 29 chapters
+- id: nation-of-israel
+  en:
+  - nation of israel
+  zh_hant: 以色列國
+  category: term
+  review: true
+# confirmed in 38 of 41 chapters
+- id: people-of-israel
+  en:
+  - people of israel
+  zh_hant: 以色列人
+  category: term
+  review: true
+# confirmed in 31 of 31 chapters
+- id: new-earth
+  en:
+  - new earth
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 15 of 15 chapters
+- id: peace-offering
+  en:
+  - peace offering
+  zh_hant: 平安祭
+  category: term
+  review: true
+# confirmed in 30 of 37 chapters
+- id: type-of-christ
+  en:
+  - type of christ
+  zh_hant: 豫表基督
+  category: term
+  review: true
+# confirmed in 12 of 12 chapters
+- id: trespass-offering
+  en:
+  - trespass offering
+  zh_hant: 贖愆祭
+  category: term
+  review: true
+# confirmed in 36 of 39 chapters
+- id: ancient-versions
+  en:
+  - ancient versions
+  zh_hant: 古譯本
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: kingdom-people
+  en:
+  - kingdom people
+  zh_hant: 國度子民
+  category: term
+  review: true
+# confirmed in 16 of 19 chapters
+- id: coming-kingdom
+  en:
+  - coming kingdom
+  zh_hant: 要來的國度
+  category: term
+  review: true
+# confirmed in 17 of 20 chapters
+- id: regenerated-spirit
+  en:
+  - regenerated spirit
+  zh_hant: 重生的靈
+  category: term
+  review: true
+# confirmed in 15 of 18 chapters
+- id: grace-of-god
+  en:
+  - grace of god
+  zh_hant: 神的恩典
+  category: term
+  review: true
+# confirmed in 19 of 19 chapters
+- id: holy-city
+  en:
+  - holy city
+  zh_hant: 聖城
+  category: term
+  review: true
+# confirmed in 30 of 30 chapters
+- id: new-heaven
+  en:
+  - new heaven
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 11 of 13 chapters
+- id: divine-light
+  en:
+  - divine light
+  zh_hant: 神聖的光
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: old-covenant
+  en:
+  - old covenant
+  zh_hant: 舊約
+  category: term
+  review: true
+# confirmed in 15 of 15 chapters
+- id: human-nature
+  en:
+  - human nature
+  zh_hant: 人性
+  category: term
+  review: true
+# confirmed in 20 of 21 chapters
+- id: whole-earth
+  en:
+  - whole earth
+  zh_hant: 全地
+  category: term
+  review: true
+# confirmed in 13 of 14 chapters
+- id: servant-of-jehovah
+  en:
+  - servant of jehovah
+  zh_hant: 耶和華的僕人
+  category: term
+  review: true
+# confirmed in 29 of 29 chapters
+- id: apostle-paul
+  en:
+  - apostle paul
+  zh_hant: 使徒保羅
+  category: term
+  review: true
+# confirmed in 25 of 30 chapters
+- id: god-s-holy
+  en:
+  - god's holy
+  zh_hant: 神聖
+  category: term
+  review: true
+# confirmed in 25 of 25 chapters
+- id: heaven-and-new
+  en:
+  - heaven and new
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 25 of 25 chapters
+- id: heaven-and-new-earth
+  en:
+  - heaven and new earth
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 25 of 25 chapters
+- id: new-heaven-and-new
+  en:
+  - new heaven and new
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 25 of 25 chapters
+- id: new-heaven-and-new-earth
+  en:
+  - new heaven and new earth
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 15 of 17 chapters
+- id: city-of-jerusalem
+  en:
+  - city of jerusalem
+  zh_hant: 耶路撒冷城
+  category: term
+  review: true
+# confirmed in 20 of 20 chapters
+- id: holy-land
+  en:
+  - holy land
+  zh_hant: 聖地
+  category: term
+  review: true
+# confirmed in 12 of 13 chapters
+- id: spirit-of-christ
+  en:
+  - spirit of christ
+  zh_hant: 基督的靈
+  category: term
+  review: true
+# confirmed in 15 of 15 chapters
+- id: tree-of-knowledge
+  en:
+  - tree of knowledge
+  zh_hant: 知識樹
+  category: term
+  review: true
+# confirmed in 17 of 17 chapters
+- id: roman-empire
+  en:
+  - roman empire
+  zh_hant: 羅馬帝國
+  category: term
+  review: true
+# confirmed in 19 of 21 chapters
+- id: serve-god
+  en:
+  - serve god
+  zh_hant: 事奉神
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: christ-as-the-servant-of-jehovah
+  en:
+  - christ as the servant of jehovah
+  zh_hant: 基督作耶和華的僕人
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: incense-altar
+  en:
+  - incense altar
+  zh_hant: 香壇
+  category: term
+  review: true
+# confirmed in 17 of 17 chapters
+- id: lord-jesus-christ
+  en:
+  - lord jesus christ
+  zh_hant: 耶穌
+  category: term
+  review: true
+# confirmed in 22 of 23 chapters
+- id: cross-of-christ
+  en:
+  - cross of christ
+  zh_hant: 基督的十字架
+  category: term
+  review: true
+# confirmed in 10 of 12 chapters
+- id: heavenly-king
+  en:
+  - heavenly king
+  zh_hant: 屬天的王
+  category: term
+  review: true
+# confirmed in 13 of 13 chapters
+- id: christ-and-the-church
+  en:
+  - christ and the church
+  zh_hant: 基督與召會
+  category: term
+  review: true
+# confirmed in 17 of 17 chapters
+- id: relationship-with-god
+  en:
+  - relationship with god
+  zh_hant: 關係
+  category: term
+  review: true
+# confirmed in 20 of 20 chapters
+- id: organic-union
+  en:
+  - organic union
+  zh_hant: 生機的聯結
+  category: term
+  review: true
+# confirmed in 20 of 21 chapters
+- id: take-place
+  en:
+  - take place
+  zh_hant: 發生
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: catholic-church
+  en:
+  - catholic church
+  zh_hant: 羅馬天主教
+  category: term
+  review: true
+# confirmed in 14 of 15 chapters
+- id: holy-temple
+  en:
+  - holy temple
+  zh_hant: 聖殿
+  category: term
+  review: true
+# confirmed in 20 of 21 chapters
+- id: kingdom-of-israel
+  en:
+  - kingdom of israel
+  zh_hant: 以色列國
+  category: term
+  review: true
+# confirmed in 21 of 21 chapters
+- id: millennial-kingdom
+  en:
+  - millennial kingdom
+  zh_hant: 千年國
+  category: term
+  review: true
+# confirmed in 17 of 21 chapters
+- id: right-hand
+  en:
+  - right hand
+  zh_hant: 右邊
+  category: term
+  review: true
+# confirmed in 19 of 21 chapters
+- id: word-is-used
+  en:
+  - word is used
+  zh_hant: 直譯
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: christ-in-his-resurrection
+  en:
+  - christ in his resurrection
+  zh_hant: 復活的基督
+  category: term
+  review: true
+# confirmed in 13 of 15 chapters
+- id: come-out
+  en:
+  - come out
+  zh_hant: 出來
+  category: term
+  review: true
+# confirmed in 11 of 13 chapters
+- id: lord-s-coming-back
+  en:
+  - lord's coming back
+  zh_hant: 主回來
+  category: term
+  review: true
+# confirmed in 13 of 14 chapters
+- id: testament-age
+  en:
+  - testament age
+  zh_hant: 新約時代
+  category: term
+  review: true
+# confirmed in 17 of 19 chapters
+- id: ascended-christ
+  en:
+  - ascended christ
+  zh_hant: 升天的基督
+  category: term
+  review: true
+# confirmed in 17 of 20 chapters
+- id: embodiment-of-god
+  en:
+  - embodiment of god
+  zh_hant: 具體化身
+  category: term
+  review: true
+# confirmed in 17 of 18 chapters
+- id: firstborn-son
+  en:
+  - firstborn son
+  zh_hant: 長子
+  category: term
+  review: true
+# confirmed in 17 of 17 chapters
+- id: kingdom-age
+  en:
+  - kingdom age
+  zh_hant: 國度時代
+  category: term
+  review: true
+# confirmed in 16 of 20 chapters
+- id: took-place
+  en:
+  - took place
+  zh_hant: 發生
+  category: term
+  review: true
+# confirmed in 12 of 13 chapters
+- id: church-age
+  en:
+  - church age
+  zh_hant: 召會時代
+  category: term
+  review: true
+# confirmed in 14 of 17 chapters
+- id: ten-commandments
+  en:
+  - ten commandments
+  zh_hant: 十誡
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: angel-of-jehovah
+  en:
+  - angel of jehovah
+  zh_hant: 耶和華的使者
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: fine-flour
+  en:
+  - fine flour
+  zh_hant: 細麵
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: human-image
+  en:
+  - human image
+  zh_hant: 大人像
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: lord-himself
+  en:
+  - lord himself
+  zh_hant: 主自己
+  category: term
+  review: true
+# confirmed in 13 of 14 chapters
+- id: new-testament-age
+  en:
+  - new testament age
+  zh_hant: 新約時代
+  category: term
+  review: true
+# confirmed in 16 of 19 chapters
+- id: consummate-in-the-new
+  en:
+  - consummate in the new
+  zh_hant: 終極完成
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: day-of-pentecost
+  en:
+  - day of pentecost
+  zh_hant: 五旬節
+  category: term
+  review: true
+# confirmed in 16 of 16 chapters
+- id: lake-of-fire
+  en:
+  - lake of fire
+  zh_hant: 火湖
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: precious-stones
+  en:
+  - precious stones
+  zh_hant: 寶石
+  category: term
+  review: true
+# confirmed in 17 of 17 chapters
+- id: revelation-concerning
+  en:
+  - revelation concerning
+  zh_hant: 啟示
+  category: term
+  review: true
+# confirmed in 15 of 18 chapters
+- id: sight-of-god
+  en:
+  - sight of god
+  zh_hant: 在神眼中
+  category: term
+  review: true
+# confirmed in 14 of 15 chapters
+- id: worship-god
+  en:
+  - worship god
+  zh_hant: 敬拜神
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: death-into-life
+  en:
+  - death into life
+  zh_hant: 變死亡為生命
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: great-human-image
+  en:
+  - great human image
+  zh_hant: 大人像
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: holy-life
+  en:
+  - holy life
+  zh_hant: 聖別的生活
+  category: term
+  review: true
+# confirmed in 12 of 12 chapters
+- id: human-race
+  en:
+  - human race
+  zh_hant: 人類
+  category: term
+  review: true
+# confirmed in 10 of 12 chapters
+- id: rebellion-against-god
+  en:
+  - rebellion against god
+  zh_hant: 背叛神
+  category: term
+  review: true
+# confirmed in 12 of 13 chapters
+- id: source-of-life
+  en:
+  - source of life
+  zh_hant: 生命的源頭
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: spiritual-house
+  en:
+  - spiritual house
+  zh_hant: 屬靈的殿
+  category: term
+  review: true
+# confirmed in 11 of 13 chapters
+- id: up-of-the-body-of-christ
+  en:
+  - up of the body of christ
+  zh_hant: 基督的身體
+  category: term
+  review: true
+# confirmed in 14 of 16 chapters
+- id: building-up-of-the-church
+  en:
+  - building up of the church
+  zh_hant: 建造召會
+  category: term
+  review: true
+# confirmed in 15 of 18 chapters
+- id: experience-christ
+  en:
+  - experience christ
+  zh_hant: 經歷基督
+  category: term
+  review: true
+# confirmed in 15 of 15 chapters
+- id: john-the-baptist
+  en:
+  - john the baptist
+  zh_hant: 施浸者約翰
+  category: term
+  review: true
+# confirmed in 12 of 15 chapters
+- id: judged-by-god
+  en:
+  - judged by god
+  zh_hant: 神的審判
+  category: term
+  review: true
+# confirmed in 16 of 16 chapters
+- id: up-of-the-church
+  en:
+  - up of the church
+  zh_hant: 召會
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: christ-as-the-servant
+  en:
+  - christ as the servant
+  zh_hant: 基督作耶和華的僕人
+  category: term
+  review: true
+# confirmed in 17 of 17 chapters
+- id: consummate-in-the-new-jerusalem
+  en:
+  - consummate in the new jerusalem
+  zh_hant: 新耶路撒冷
+  category: term
+  review: true
+# confirmed in 15 of 16 chapters
+- id: contact-god
+  en:
+  - contact god
+  zh_hant: 接觸神
+  category: term
+  review: true
+# confirmed in 15 of 15 chapters
+- id: three-and-a-half
+  en:
+  - three and a half
+  zh_hant: 三年半
+  category: term
+  review: true
+# confirmed in 15 of 16 chapters
+- id: typify-christ
+  en:
+  - typify christ
+  zh_hant: 豫表基督
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: testimony-of-god
+  en:
+  - testimony of god
+  zh_hant: 見證
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: christ-jesus
+  en:
+  - christ jesus
+  zh_hant: 基督耶穌
+  category: term
+  review: true
+# confirmed in 15 of 15 chapters
+- id: comes-back
+  en:
+  - comes back
+  zh_hant: 回來
+  category: term
+  review: true
+# confirmed in 17 of 17 chapters
+- id: following-the-septuagint
+  en:
+  - following the septuagint
+  zh_hant: 照七十士
+  category: term
+  review: true
+# confirmed in 14 of 14 chapters
+- id: god-s-divine
+  en:
+  - god's divine
+  zh_hant: 神聖
+  category: term
+  review: true
+# confirmed in 15 of 16 chapters
+- id: god-s-temple
+  en:
+  - god's temple
+  zh_hant: 神的殿
+  category: term
+  review: true
+# confirmed in 14 of 14 chapters
+- id: three-and-a-half-years
+  en:
+  - three and a half years
+  zh_hant: 三年半
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: divine-love
+  en:
+  - divine love
+  zh_hant: 神聖的愛
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: lord-s-name
+  en:
+  - lord's name
+  zh_hant: 主的名
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: man-jesus
+  en:
+  - man jesus
+  zh_hant: 那人耶穌
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: redeeming-christ
+  en:
+  - redeeming christ
+  zh_hant: 救贖的基督
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: righteousness-of-god
+  en:
+  - righteousness of god
+  zh_hant: 神的義
+  category: term
+  review: true
+# confirmed in 12 of 15 chapters
+- id: come-back
+  en:
+  - come back
+  zh_hant: 回來
+  category: term
+  review: true
+# confirmed in 13 of 13 chapters
+- id: dead-sea
+  en:
+  - dead sea
+  zh_hant: 死海
+  category: term
+  review: true
+# confirmed in 9 of 10 chapters
+- id: gentile-believers
+  en:
+  - gentile believers
+  zh_hant: 外邦信徒
+  category: term
+  review: true
+# confirmed in 12 of 12 chapters
+- id: god-s-promise
+  en:
+  - god's promise
+  zh_hant: 應許
+  category: term
+  review: true
+# confirmed in 12 of 12 chapters
+- id: mediterranean-sea
+  en:
+  - mediterranean sea
+  zh_hant: 地中海
+  category: term
+  review: true
+# confirmed in 15 of 15 chapters
+- id: signifying-christ
+  en:
+  - signifying christ
+  zh_hant: 表徵
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: acacia-wood
+  en:
+  - acacia wood
+  zh_hant: 皂莢木
+  category: term
+  review: true
+# confirmed in 13 of 14 chapters
+- id: brought-back
+  en:
+  - brought back
+  zh_hant: 帶回
+  category: term
+  review: true
+# confirmed in 14 of 14 chapters
+- id: christ-became
+  en:
+  - christ became
+  zh_hant: 成為
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: christ-s-ascension
+  en:
+  - christ's ascension
+  zh_hant: 升天
+  category: term
+  review: true
+# confirmed in 8 of 10 chapters
+- id: christ-s-humanity
+  en:
+  - christ's humanity
+  zh_hant: 基督的人性
+  category: term
+  review: true
+# confirmed in 12 of 14 chapters
+- id: jewish-religion
+  en:
+  - jewish religion
+  zh_hant: 猶太宗教
+  category: term
+  review: true
+# confirmed in 14 of 14 chapters
+- id: knowledge-of-good
+  en:
+  - knowledge of good
+  zh_hant: 善惡知識
+  category: term
+  review: true
+# confirmed in 14 of 14 chapters
+- id: knowledge-of-good-and-evil
+  en:
+  - knowledge of good and evil
+  zh_hant: 善惡知識
+  category: term
+  review: true
+# confirmed in 13 of 13 chapters
+- id: man-s-fall
+  en:
+  - man's fall
+  zh_hant: 墮落
+  category: term
+  review: true
+# confirmed in 12 of 12 chapters
+- id: natural-strength
+  en:
+  - natural strength
+  zh_hant: 天然的力量
+  category: term
+  review: true
+# confirmed in 9 of 10 chapters
+- id: next-age
+  en:
+  - next age
+  zh_hant: 來世
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: reconciled-to-god
+  en:
+  - reconciled to god
+  zh_hant: 與神和好
+  category: term
+  review: true
+# confirmed in 15 of 15 chapters
+- id: up-of-the-body
+  en:
+  - up of the body
+  zh_hant: 身體
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: begotten-son
+  en:
+  - begotten son
+  zh_hant: 獨生子
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: central-thought
+  en:
+  - central thought
+  zh_hant: 中心思想
+  category: term
+  review: true
+# confirmed in 9 of 10 chapters
+- id: god-the-son
+  en:
+  - god the son
+  zh_hant: 子神
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: grow-in-life
+  en:
+  - grow in life
+  zh_hant: 長大
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: indwelling-spirit
+  en:
+  - indwelling spirit
+  zh_hant: 內住的靈
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: pneumatic-christ
+  en:
+  - pneumatic christ
+  zh_hant: 是靈的基督
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: triune-god-himself
+  en:
+  - triune god himself
+  zh_hant: 三一神自己
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: antiochus-epiphanes
+  en:
+  - antiochus epiphanes
+  zh_hant: 安提阿克以比凡尼
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: divine-birth
+  en:
+  - divine birth
+  zh_hant: 神聖出生
+  category: term
+  review: true
+# confirmed in 11 of 12 chapters
+- id: jewish-believers
+  en:
+  - jewish believers
+  zh_hant: 猶太信徒
+  category: term
+  review: true
+# confirmed in 12 of 13 chapters
+- id: life-and-nature
+  en:
+  - life and nature
+  zh_hant: 生命和性情
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: passover-lamb
+  en:
+  - passover lamb
+  zh_hant: 逾越節的羊羔
+  category: term
+  review: true
+# confirmed in 9 of 10 chapters
+- id: prophecy-concerning
+  en:
+  - prophecy concerning
+  zh_hant: 豫言
+  category: term
+  review: true
+# confirmed in 13 of 13 chapters
+- id: resurrection-and-ascension
+  en:
+  - resurrection and ascension
+  zh_hant: 升天
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: righteous-judgment
+  en:
+  - righteous judgment
+  zh_hant: 公義的審判
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: dwelling-place-of-god
+  en:
+  - dwelling place of god
+  zh_hant: 神的居所
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: god-s-governmental-dealing
+  en:
+  - god's governmental dealing
+  zh_hant: 神行政
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: out-of-faith
+  en:
+  - out of faith
+  zh_hant: 本於信
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: satanic-world
+  en:
+  - satanic world
+  zh_hant: 撒但的世界
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: seventy-weeks
+  en:
+  - seventy weeks
+  zh_hant: 七十個七
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: church-of-god
+  en:
+  - church of god
+  zh_hant: 神的召會
+  category: term
+  review: true
+# confirmed in 10 of 11 chapters
+- id: accepted-by-god
+  en:
+  - accepted by god
+  zh_hant: 蒙神悅納
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: ancient-authorities
+  en:
+  - ancient authorities
+  zh_hant: 權威古卷
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: concerning-the-church
+  en:
+  - concerning the church
+  zh_hant: 召會
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: living-god
+  en:
+  - living god
+  zh_hant: 活神
+  category: term
+  review: true
+# confirmed in 12 of 12 chapters
+- id: love-god
+  en:
+  - love god
+  zh_hant: 愛神
+  category: term
+  review: true
+# confirmed in 12 of 12 chapters
+- id: place-on-earth
+  en:
+  - place on earth
+  zh_hant: 地上
+  category: term
+  review: true
+# confirmed in 11 of 12 chapters
+- id: right-hand-of-god
+  en:
+  - right hand of god
+  zh_hant: 神的右邊
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: roman-catholic
+  en:
+  - roman catholic
+  zh_hant: 羅馬天主教
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: slave-of-god
+  en:
+  - slave of god
+  zh_hant: 奴僕救主
+  category: term
+  review: true
+# confirmed in 10 of 12 chapters
+- id: temple-of-god
+  en:
+  - temple of god
+  zh_hant: 神的殿
+  category: term
+  review: true
+# confirmed in 12 of 12 chapters
+- id: typifying-christ
+  en:
+  - typifying christ
+  zh_hant: 豫表基督
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: christ-as-the-sin
+  en:
+  - christ as the sin
+  zh_hant: 基督
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: details-concerning
+  en:
+  - details concerning
+  zh_hant: 細節
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: entire-earth
+  en:
+  - entire earth
+  zh_hant: 全地
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: god-promised
+  en:
+  - god promised
+  zh_hant: 應許
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: god-s-love
+  en:
+  - god's love
+  zh_hant: 神的愛
+  category: term
+  review: true
+# confirmed in 9 of 10 chapters
+- id: house-of-israel
+  en:
+  - house of israel
+  zh_hant: 以色列家
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: made-sin
+  en:
+  - made sin
+  zh_hant: 替我們成為罪
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: second-time
+  en:
+  - second time
+  zh_hant: 第二次
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: thousand-years
+  en:
+  - thousand years
+  zh_hant: 千年
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: father-s-name
+  en:
+  - father's name
+  zh_hant: 父的名
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: fine-linen
+  en:
+  - fine linen
+  zh_hant: 細麻
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: god-s-son
+  en:
+  - god's son
+  zh_hant: 神的兒子
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: alexander-the-great
+  en:
+  - alexander the great
+  zh_hant: 亞歷山大大帝
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: babylon-the-great
+  en:
+  - babylon the great
+  zh_hant: 大巴比倫
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: corporate-expression
+  en:
+  - corporate expression
+  zh_hant: 團體的彰顯
+  category: term
+  review: true
+# confirmed in 9 of 11 chapters
+- id: entire-universe
+  en:
+  - entire universe
+  zh_hant: 全宇宙
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: exodus-from-egypt
+  en:
+  - exodus from egypt
+  zh_hant: 出埃及
+  category: term
+  review: true
+# confirmed in 9 of 10 chapters
+- id: first-day
+  en:
+  - first day
+  zh_hant: 第一日
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: following-the-rendering-of-the-septuagint
+  en:
+  - following the rendering of the septuagint
+  zh_hant: 照七十士希臘文譯本
+  category: term
+  review: true
+# confirmed in 9 of 10 chapters
+- id: glad-tidings
+  en:
+  - glad tidings
+  zh_hant: 喜信
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: god-s-mercy
+  en:
+  - god's mercy
+  zh_hant: 憐憫
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: heave-offering
+  en:
+  - heave offering
+  zh_hant: 舉祭
+  category: term
+  review: true
+# confirmed in 10 of 11 chapters
+- id: king-of-babylon
+  en:
+  - king of babylon
+  zh_hant: 巴比倫王
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: kingdom-of-judah
+  en:
+  - kingdom of judah
+  zh_hant: 猶大國
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: know-god
+  en:
+  - know god
+  zh_hant: 認識神
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: life-and-life
+  en:
+  - life and life
+  zh_hant: 生命和生命
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: life-and-life-supply
+  en:
+  - life and life supply
+  zh_hant: 生命和生命的供應
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: mount-sinai
+  en:
+  - mount sinai
+  zh_hant: 西乃山
+  category: term
+  review: true
+# confirmed in 11 of 11 chapters
+- id: mount-zion
+  en:
+  - mount zion
+  zh_hant: 錫安山
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: promised-land
+  en:
+  - promised land
+  zh_hant: 應許之地
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: redemption-accomplished
+  en:
+  - redemption accomplished
+  zh_hant: 救贖
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: rendering-of-the-septuagint
+  en:
+  - rendering of the septuagint
+  zh_hant: 照七十士希臘文譯本
+  category: term
+  review: true
+# confirmed in 10 of 11 chapters
+- id: served-god
+  en:
+  - served god
+  zh_hant: 事奉神
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: tree-of-the-knowledge
+  en:
+  - tree of the knowledge
+  zh_hant: 善惡知識樹
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: tree-of-the-knowledge-of-good
+  en:
+  - tree of the knowledge of good
+  zh_hant: 善惡知識樹
+  category: term
+  review: true
+# confirmed in 10 of 11 chapters
+- id: word-implies
+  en:
+  - word implies
+  zh_hant: 含示
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: absolute-for-god
+  en:
+  - absolute for god
+  zh_hant: 絕對為著神
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: drink-offering
+  en:
+  - drink offering
+  zh_hant: 奠祭
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: enter-into-god
+  en:
+  - enter into god
+  zh_hant: 進入神裏面
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: fig-tree
+  en:
+  - fig tree
+  zh_hant: 無花果樹
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: jehovah-the-savior
+  en:
+  - jehovah the savior
+  zh_hant: 耶和華救主
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: little-children
+  en:
+  - little children
+  zh_hant: 小孩子
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: resurrection-christ
+  en:
+  - resurrection christ
+  zh_hant: 復活裏
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: serve-as-a-slave
+  en:
+  - serve as a slave
+  zh_hant: 奴僕服事
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: signifying-that-christ
+  en:
+  - signifying that christ
+  zh_hant: 表徵
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: tribe-of-judah
+  en:
+  - tribe of judah
+  zh_hant: 猶大支派
+  category: term
+  review: true
+# confirmed in 10 of 10 chapters
+- id: according-to-god
+  en:
+  - according to god
+  zh_hant: 照著神
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: ancient-times
+  en:
+  - ancient times
+  zh_hant: 古時
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: believed-in-the-lord
+  en:
+  - believed in the lord
+  zh_hant: 信主
+  category: term
+  review: true
+# confirmed in 9 of 10 chapters
+- id: earth-for-eternity
+  en:
+  - earth for eternity
+  zh_hant: 直到永遠
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: human-body
+  en:
+  - human body
+  zh_hant: 人的身體
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: lord-said
+  en:
+  - lord said
+  zh_hant: 主在
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: new-king
+  en:
+  - new king
+  zh_hant: 新王
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: new-testament-priests
+  en:
+  - new testament priests
+  zh_hant: 新約的祭司
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: precious-blood
+  en:
+  - precious blood
+  zh_hant: 寶血
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: priestly-garments
+  en:
+  - priestly garments
+  zh_hant: 祭司的衣服
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: spiritual-fornication
+  en:
+  - spiritual fornication
+  zh_hant: 屬靈的淫亂
+  category: term
+  review: true
+# confirmed in 8 of 10 chapters
+- id: types-of-christ
+  en:
+  - types of christ
+  zh_hant: 豫表基督
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: up-the-church
+  en:
+  - up the church
+  zh_hant: 召會
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: walk-according
+  en:
+  - walk according
+  zh_hant: 照著
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: wave-offering
+  en:
+  - wave offering
+  zh_hant: 搖祭
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: asked-god
+  en:
+  - asked god
+  zh_hant: 求神
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: believers-in-the-church
+  en:
+  - believers in the church
+  zh_hant: 信徒
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: burnt-offerings
+  en:
+  - burnt offerings
+  zh_hant: 燔祭
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: christ-as-our-sin
+  en:
+  - christ as our sin
+  zh_hant: 基督作我們的贖罪祭
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: deity-of-christ
+  en:
+  - deity of christ
+  zh_hant: 基督的神格
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: eating-and-drinking
+  en:
+  - eating and drinking
+  zh_hant: 喫喝
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: economy-concerning
+  en:
+  - economy concerning
+  zh_hant: 經綸
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: female-deity
+  en:
+  - female deity
+  zh_hant: 異教女神
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: four-gospels
+  en:
+  - four gospels
+  zh_hant: 四福音
+  category: term
+  review: true
+# confirmed in 8 of 9 chapters
+- id: four-kinds
+  en:
+  - four kinds
+  zh_hant: 四種
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: god-s-interests
+  en:
+  - god's interests
+  zh_hant: 神的權益
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: jerusalem-in-the-new
+  en:
+  - jerusalem in the new
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: jerusalem-in-the-new-heaven
+  en:
+  - jerusalem in the new heaven
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: jewish-leaders
+  en:
+  - jewish leaders
+  zh_hant: 猶太首領
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: living-person
+  en:
+  - living person
+  zh_hant: 活的人
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: love-the-lord
+  en:
+  - love the lord
+  zh_hant: 愛主
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: man-s-natural
+  en:
+  - man's natural
+  zh_hant: 天然的
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: member-of-the-body
+  en:
+  - member of the body
+  zh_hant: 肢體
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: minister-christ
+  en:
+  - minister christ
+  zh_hant: 基督
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: minor-prophets
+  en:
+  - minor prophets
+  zh_hant: 小申言者書
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: new-jerusalem-in-the-new
+  en:
+  - new jerusalem in the new
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: new-jerusalem-in-the-new-heaven
+  en:
+  - new jerusalem in the new heaven
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: objective-faith
+  en:
+  - objective faith
+  zh_hant: 客觀的信仰
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: offer-to-god
+  en:
+  - offer to god
+  zh_hant: 獻給神
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: offering-to-god
+  en:
+  - offering to god
+  zh_hant: 獻給神
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: out-of-egypt
+  en:
+  - out of egypt
+  zh_hant: 出埃及
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: praise-of-a-saint
+  en:
+  - praise of a saint
+  zh_hant: 讚美
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: pure-gold
+  en:
+  - pure gold
+  zh_hant: 純金
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: signifying-the-church
+  en:
+  - signifying the church
+  zh_hant: 召會
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: sixth-seal
+  en:
+  - sixth seal
+  zh_hant: 第六印
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: subjective-consciousness
+  en:
+  - subjective consciousness
+  zh_hant: 主觀的知覺
+  category: term
+  review: true
+# confirmed in 9 of 9 chapters
+- id: three-parts
+  en:
+  - three parts
+  zh_hant: 三部
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: christ-today
+  en:
+  - christ today
+  zh_hant: 今天
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: city-of-rome
+  en:
+  - city of rome
+  zh_hant: 羅馬城
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: contacting-god
+  en:
+  - contacting god
+  zh_hant: 接觸神
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: day-of-judgment
+  en:
+  - day of judgment
+  zh_hant: 審判的日子
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: demon-possessed
+  en:
+  - demon possessed
+  zh_hant: 鬼附的
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: eternal-judgment
+  en:
+  - eternal judgment
+  zh_hant: 永遠的審判
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: eternal-spirit
+  en:
+  - eternal spirit
+  zh_hant: 永遠的靈
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: last-adam
+  en:
+  - last adam
+  zh_hant: 末後的亞當
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: life-study-of-genesis
+  en:
+  - life-study of genesis
+  zh_hant: 創世記生命讀經
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: meaning-jehovah
+  en:
+  - meaning jehovah
+  zh_hant: 耶和華
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: river-of-water-of-life
+  en:
+  - river of water of life
+  zh_hant: 生命水的河
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: unto-salvation
+  en:
+  - unto salvation
+  zh_hant: 得救
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: according-to-the-septuagint
+  en:
+  - according to the septuagint
+  zh_hant: 照七十士希臘文譯本
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: apostle-john
+  en:
+  - apostle john
+  zh_hant: 使徒約翰
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: became-the-life-giving
+  en:
+  - became the life-giving
+  zh_hant: 賜生命的
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: cast-into-the-lake
+  en:
+  - cast into the lake
+  zh_hant: 扔在火湖裏
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: changing-of-death
+  en:
+  - changing of death
+  zh_hant: 變死亡為生命
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: changing-of-death-into-life
+  en:
+  - changing of death into life
+  zh_hant: 變死亡為生命
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: christ-s-divine
+  en:
+  - christ's divine
+  zh_hant: 神聖的
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: coming-kingdom-age
+  en:
+  - coming kingdom age
+  zh_hant: 要來的國度時代
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: concept-concerning
+  en:
+  - concept concerning
+  zh_hant: 觀念
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: crucified-with-christ
+  en:
+  - crucified with christ
+  zh_hant: 與基督同釘十字架
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: divine-truth
+  en:
+  - divine truth
+  zh_hant: 神聖真理
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: enemy-of-god
+  en:
+  - enemy of god
+  zh_hant: 神的仇敵
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: enjoy-god
+  en:
+  - enjoy god
+  zh_hant: 享受神
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: gain-christ
+  en:
+  - gain christ
+  zh_hant: 贏得基督
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: god-as-life
+  en:
+  - god as life
+  zh_hant: 生命
+  category: term
+  review: true
+# confirmed in 7 of 8 chapters
+- id: god-became
+  en:
+  - god became
+  zh_hant: 成了
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: god-judged
+  en:
+  - god judged
+  zh_hant: 審判
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: judgment-seat-of-christ
+  en:
+  - judgment seat of christ
+  zh_hant: 審判臺
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: law-was-given
+  en:
+  - law was given
+  zh_hant: 頒賜
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: live-a-holy
+  en:
+  - live a holy
+  zh_hant: 過聖別
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: members-of-his-body
+  en:
+  - members of his body
+  zh_hant: 肢體
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: ministry-of-the-new
+  en:
+  - ministry of the new
+  zh_hant: 新約的職事
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: mountain-of-god
+  en:
+  - mountain of god
+  zh_hant: 神的山
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: out-of-his-economy
+  en:
+  - out of his economy
+  zh_hant: 經綸
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: partake-of-christ
+  en:
+  - partake of christ
+  zh_hant: 有分於基督
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: principle-of-good
+  en:
+  - principle of good
+  zh_hant: 善惡的原則
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: principle-of-good-and-evil
+  en:
+  - principle of good and evil
+  zh_hant: 善惡的原則
+  category: term
+  review: true
+# confirmed in 8 of 8 chapters
+- id: psalm-david
+  en:
+  - psalm david
+  zh_hant: 大衛
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: redemption-of-our-body
+  en:
+  - redemption of our body
+  zh_hant: 身體得贖
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: satan-s-rebellion
+  en:
+  - satan's rebellion
+  zh_hant: 撒但背叛
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: vision-concerning
+  en:
+  - vision concerning
+  zh_hant: 異象
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: humanity-of-jesus
+  en:
+  - humanity of jesus
+  zh_hant: 耶穌的人性
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: whatever-christ
+  en:
+  - whatever christ
+  zh_hant: 基督
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: altar-of-burnt
+  en:
+  - altar of burnt
+  zh_hant: 燔祭壇
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: altar-of-burnt-offering
+  en:
+  - altar of burnt offering
+  zh_hant: 燔祭壇
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: became-flesh
+  en:
+  - became flesh
+  zh_hant: 成了肉體
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: become-the-life-giving
+  en:
+  - become the life-giving
+  zh_hant: 賜生命的靈
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: become-the-life-giving-spirit
+  en:
+  - become the life-giving spirit
+  zh_hant: 賜生命的靈
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: came-out
+  en:
+  - came out
+  zh_hant: 出來
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: cast-out-demons
+  en:
+  - cast out demons
+  zh_hant: 趕鬼
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: christ-lived
+  en:
+  - christ lived
+  zh_hant: 基督
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: considered-himself
+  en:
+  - considered himself
+  zh_hant: 認為
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: dark-night
+  en:
+  - dark night
+  zh_hant: 黑夜
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: details-related
+  en:
+  - details related
+  zh_hant: 細節
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: enjoyment-of-the-good
+  en:
+  - enjoyment of the good
+  zh_hant: 美地
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: enlargement-of-christ
+  en:
+  - enlargement of christ
+  zh_hant: 基督的擴大
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: eternal-plan
+  en:
+  - eternal plan
+  zh_hant: 神永遠的計畫
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: expresses-god
+  en:
+  - expresses god
+  zh_hant: 彰顯神
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: false-prophet
+  en:
+  - false prophet
+  zh_hant: 假申言者
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: gentile-nations
+  en:
+  - gentile nations
+  zh_hant: 外邦列國
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: go-to-jerusalem
+  en:
+  - go to jerusalem
+  zh_hant: 耶路撒冷
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: god-incarnated
+  en:
+  - god incarnated
+  zh_hant: 神成為肉體
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: god-s-interest
+  en:
+  - god's interest
+  zh_hant: 神的權益
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: god-s-recovery
+  en:
+  - god's recovery
+  zh_hant: 恢復
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: god-s-sovereign
+  en:
+  - god's sovereign
+  zh_hant: 神主宰
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: god-s-tabernacle
+  en:
+  - god's tabernacle
+  zh_hant: 神的帳幕
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: governmental-administration
+  en:
+  - governmental administration
+  zh_hant: 行政管理
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: grace-of-christ
+  en:
+  - grace of christ
+  zh_hant: 基督的恩
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: grew-up
+  en:
+  - grew up
+  zh_hant: 長大
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: heaven-and-the-new
+  en:
+  - heaven and the new
+  zh_hant: 新耶路撒冷
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: heaven-and-the-new-earth
+  en:
+  - heaven and the new earth
+  zh_hant: 新耶路撒冷
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: incarnation-of-christ
+  en:
+  - incarnation of christ
+  zh_hant: 成為肉體
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: individual-christ
+  en:
+  - individual christ
+  zh_hant: 個人的基督
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: jewish-people
+  en:
+  - jewish people
+  zh_hant: 猶太人
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: king-of-assyria
+  en:
+  - king of assyria
+  zh_hant: 亞述王
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: life-according
+  en:
+  - life according
+  zh_hant: 照著
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: live-a-holy-life
+  en:
+  - live a holy life
+  zh_hant: 過聖別的生活
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: mystery-of-god
+  en:
+  - mystery of god
+  zh_hant: 奧祕
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: new-heaven-and-the-new
+  en:
+  - new heaven and the new
+  zh_hant: 新天新地
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: new-heaven-and-the-new-earth
+  en:
+  - new heaven and the new earth
+  zh_hant: 新耶路撒冷
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: new-wine
+  en:
+  - new wine
+  zh_hant: 新酒
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: number-twelve
+  en:
+  - number twelve
+  zh_hant: 十二
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: offering-typifies
+  en:
+  - offering typifies
+  zh_hant: 豫表
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: organic-body
+  en:
+  - organic body
+  zh_hant: 召會
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: out-demons
+  en:
+  - out demons
+  zh_hant: 趕鬼
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: out-his-economy
+  en:
+  - out his economy
+  zh_hant: 經綸
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: power-of-resurrection
+  en:
+  - power of resurrection
+  zh_hant: 復活的大能
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: received-the-divine
+  en:
+  - received the divine
+  zh_hant: 領受
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: redeeming-death
+  en:
+  - redeeming death
+  zh_hant: 救贖的死
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: septuagint-translates
+  en:
+  - septuagint translates
+  zh_hant: 七十士希臘文譯本作
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: southern-kingdom-of-judah
+  en:
+  - southern kingdom of judah
+  zh_hant: 南方的猶大國
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: speak-forth
+  en:
+  - speak forth
+  zh_hant: 申言
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: three-friends
+  en:
+  - three friends
+  zh_hant: 三個朋友
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: three-kinds
+  en:
+  - three kinds
+  zh_hant: 三種
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: three-things
+  en:
+  - three things
+  zh_hant: 三件事
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: trusted-in-god
+  en:
+  - trusted in god
+  zh_hant: 信靠神
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: twelve-tribes-of-israel
+  en:
+  - twelve tribes of israel
+  zh_hant: 以色列十二支派
+  category: term
+  review: true
+# confirmed in 7 of 7 chapters
+- id: type-of-the-church
+  en:
+  - type of the church
+  zh_hant: 召會
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: typify-the-church
+  en:
+  - typify the church
+  zh_hant: 豫表召會
+  category: term
+  review: true
+# confirmed in 6 of 7 chapters
+- id: word-of-the-lord
+  en:
+  - word of the lord
+  zh_hant: 主的話
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: apostle-used
+  en:
+  - apostle used
+  zh_hant: 使徒
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: ark-of-the-testimony
+  en:
+  - ark of the testimony
+  zh_hant: 見證
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: basic-elements
+  en:
+  - basic elements
+  zh_hant: 基本元素
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: blood-shed
+  en:
+  - blood shed
+  zh_hant: 流的血
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: bread-of-the-presence
+  en:
+  - bread of the presence
+  zh_hant: 陳設餅
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: christ-was-resurrected
+  en:
+  - christ was resurrected
+  zh_hant: 復活
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: christ-s-believers
+  en:
+  - christ's believers
+  zh_hant: 基督的信徒
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: christ-s-kingdom
+  en:
+  - christ's kingdom
+  zh_hant: 基督的國
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: church-as-god-s-house
+  en:
+  - church as god's house
+  zh_hant: 神的家
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: created-things
+  en:
+  - created things
+  zh_hant: 受造之物
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: deputy-authority
+  en:
+  - deputy authority
+  zh_hant: 代表權柄
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: desert-of-canaan
+  en:
+  - desert of canaan
+  zh_hant: 迦南南部乾燥的沙漠
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: different-from-the-word
+  en:
+  - different from the word
+  zh_hant: 不同
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: divine-essence
+  en:
+  - divine essence
+  zh_hant: 神聖的素質
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: down-to-the-earth
+  en:
+  - down to the earth
+  zh_hant: 地上
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: dry-southern
+  en:
+  - dry southern
+  zh_hant: 南部乾燥
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: dry-southern-desert
+  en:
+  - dry southern desert
+  zh_hant: 南部乾燥的沙漠
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: dry-southern-desert-of-canaan
+  en:
+  - dry southern desert of canaan
+  zh_hant: 迦南南部乾燥的沙漠
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: enjoyment-of-the-riches
+  en:
+  - enjoyment of the riches
+  zh_hant: 享受
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: experience-and-enjoy
+  en:
+  - experience and enjoy
+  zh_hant: 經歷並享受
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: experience-of-the-cross
+  en:
+  - experience of the cross
+  zh_hant: 十字架的經歷
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: fear-god
+  en:
+  - fear god
+  zh_hant: 敬畏神
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: feast-of-tabernacles
+  en:
+  - feast of tabernacles
+  zh_hant: 住棚節
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: first-stage
+  en:
+  - first stage
+  zh_hant: 第一階段
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: forty-years
+  en:
+  - forty years
+  zh_hant: 四十年
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: god-called
+  en:
+  - god called
+  zh_hant: 呼召
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: god-has-ordained
+  en:
+  - god has ordained
+  zh_hant: 命定
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: god-s-forgiveness
+  en:
+  - god's forgiveness
+  zh_hant: 赦免
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: god-s-sanctuary
+  en:
+  - god's sanctuary
+  zh_hant: 神的聖所
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: highest-standard
+  en:
+  - highest standard
+  zh_hant: 最高標準
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: indulgence-of-lust
+  en:
+  - indulgence of lust
+  zh_hant: 放縱情慾
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: jehovah-god
+  en:
+  - jehovah god
+  zh_hant: 耶和華神
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: jehovah-himself
+  en:
+  - jehovah himself
+  zh_hant: 耶和華自己
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: live-out
+  en:
+  - live out
+  zh_hant: 活出
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: lord-indicated
+  en:
+  - lord indicated
+  zh_hant: 指明
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: lord-jesus-2
+  en:
+  - lord jesus'
+  zh_hant: 主耶穌
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: lord-s-grace
+  en:
+  - lord's grace
+  zh_hant: 恩典
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: lord-s-salvation
+  en:
+  - lord's salvation
+  zh_hant: 主的救恩
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: magnify-christ
+  en:
+  - magnify christ
+  zh_hant: 顯大基督
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: meet-the-need
+  en:
+  - meet the need
+  zh_hant: 需要
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: mutual-dwelling
+  en:
+  - mutual dwelling
+  zh_hant: 相互的居所
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: natural-way
+  en:
+  - natural way
+  zh_hant: 天然的
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: need-to-take
+  en:
+  - need to take
+  zh_hant: 需要
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: offered-himself-to-god
+  en:
+  - offered himself to god
+  zh_hant: 獻給神
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: others-understand
+  en:
+  - others understand
+  zh_hant: 有者領會作
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: people-need
+  en:
+  - people need
+  zh_hant: 需要
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: points-out
+  en:
+  - points out
+  zh_hant: 指出
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: practical-experience
+  en:
+  - practical experience
+  zh_hant: 實際的經歷
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: preaching-the-gospel
+  en:
+  - preaching the gospel
+  zh_hant: 傳福音
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: principle-set
+  en:
+  - principle set
+  zh_hant: 原則
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: principle-set-forth
+  en:
+  - principle set forth
+  zh_hant: 所立定的原則
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: red-sea
+  en:
+  - red sea
+  zh_hant: 紅海
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: religious-people
+  en:
+  - religious people
+  zh_hant: 宗教的人
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: revealed-in-this-book
+  en:
+  - revealed in this book
+  zh_hant: 本書所啟示
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: river-of-water
+  en:
+  - river of water
+  zh_hant: 生命水的河
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: royal-family
+  en:
+  - royal family
+  zh_hant: 王室
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: second-group
+  en:
+  - second group
+  zh_hant: 第二組
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: serious-matter
+  en:
+  - serious matter
+  zh_hant: 嚴肅的事
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: servant-of-god
+  en:
+  - servant of god
+  zh_hant: 神的僕人
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: serving-god
+  en:
+  - serving god
+  zh_hant: 事奉神
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: southern-desert
+  en:
+  - southern desert
+  zh_hant: 南部乾燥的沙漠
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: southern-desert-of-canaan
+  en:
+  - southern desert of canaan
+  zh_hant: 迦南南部乾燥的沙漠
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: speaking-for-god
+  en:
+  - speaking for god
+  zh_hant: 為神說話
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: speaks-for-god
+  en:
+  - speaks for god
+  zh_hant: 為神說話
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: spirit-of-reality
+  en:
+  - spirit of reality
+  zh_hant: 實際的靈
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: strong-proof
+  en:
+  - strong proof
+  zh_hant: 有力的證明
+  category: term
+  review: true
+# confirmed in 5 of 6 chapters
+- id: takes-place
+  en:
+  - takes place
+  zh_hant: 發生
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: trust-in-god
+  en:
+  - trust in god
+  zh_hant: 信靠
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: twelve-apostles
+  en:
+  - twelve apostles
+  zh_hant: 十二使徒
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: typifies-the-church
+  en:
+  - typifies the church
+  zh_hant: 召會
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: unbelieving-jews
+  en:
+  - unbelieving jews
+  zh_hant: 不信的猶太人
+  category: term
+  review: true
+# confirmed in 6 of 6 chapters
+- id: unto-maturity
+  en:
+  - unto maturity
+  zh_hant: 成熟
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: wedding-feast
+  en:
+  - wedding feast
+  zh_hant: 婚筵
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: worship-of-idols
+  en:
+  - worship of idols
+  zh_hant: 拜偶像
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: worshipping-god
+  en:
+  - worshipping god
+  zh_hant: 敬拜神
+  category: term
+  review: true
+# confirmed in 5 of 5 chapters
+- id: writer-of-this-book
+  en:
+  - writer of this book
+  zh_hant: 本書作者
+  category: term
+  review: true
+
+# ---------------- Possible: check these (413)
+# confirmed in 38 of 59 chapters
+- id: jesus-christ
+  en:
+  - jesus christ
+  zh_hant: 主耶穌
+  category: term
+  review: true
+# confirmed in 35 of 46 chapters
+- id: son-of-god
+  en:
+  - son of god
+  zh_hant: 神的兒子
+  category: term
+  review: true
+# confirmed in 31 of 40 chapters
+- id: natural-life
+  en:
+  - natural life
+  zh_hant: 天然的生命
+  category: term
+  review: true
+# confirmed in 15 of 27 chapters
+- id: fellowship-with-god
+  en:
+  - fellowship with god
+  zh_hant: 與神的交通
+  category: term
+  review: true
+# confirmed in 47 of 63 chapters
+- id: believers-in-christ
+  en:
+  - believers in christ
+  zh_hant: 在基督裏的信徒
+  category: term
+  review: true
+# confirmed in 25 of 38 chapters
+- id: christ-s-resurrection
+  en:
+  - christ's resurrection
+  zh_hant: 基督復活
+  category: term
+  review: true
+# confirmed in 27 of 38 chapters
+- id: house-of-god
+  en:
+  - house of god
+  zh_hant: 神的家
+  category: term
+  review: true
+# confirmed in 15 of 20 chapters
+- id: spirit-of-life
+  en:
+  - spirit of life
+  zh_hant: 生命之靈
+  category: term
+  review: true
+# confirmed in 12 of 23 chapters
+- id: meal-offering
+  en:
+  - meal offering
+  zh_hant: 供物
+  category: term
+  review: true
+# confirmed in 25 of 38 chapters
+- id: human-life
+  en:
+  - human life
+  zh_hant: 人生
+  category: term
+  review: true
+# confirmed in 21 of 33 chapters
+- id: god-s-salvation
+  en:
+  - god's salvation
+  zh_hant: 神的救恩
+  category: term
+  review: true
+# confirmed in 20 of 31 chapters
+- id: christian-life
+  en:
+  - christian life
+  zh_hant: 基督徒生活
+  category: term
+  review: true
+# confirmed in 22 of 30 chapters
+- id: god-s-house
+  en:
+  - god's house
+  zh_hant: 神的家
+  category: term
+  review: true
+# confirmed in 23 of 41 chapters
+- id: god-s-new-testament
+  en:
+  - god's new testament
+  zh_hant: 神新約經綸
+  category: term
+  review: true
+# confirmed in 19 of 26 chapters
+- id: christ-s-redemption
+  en:
+  - christ's redemption
+  zh_hant: 基督的救贖
+  category: term
+  review: true
+# confirmed in 23 of 40 chapters
+- id: god-and-man
+  en:
+  - god and man
+  zh_hant: 神與人
+  category: term
+  review: true
+# confirmed in 19 of 24 chapters
+- id: holy-place
+  en:
+  - holy place
+  zh_hant: 聖所
+  category: term
+  review: true
+# confirmed in 9 of 14 chapters
+- id: according-to-the-flesh
+  en:
+  - according to the flesh
+  zh_hant: 照著肉體
+  category: term
+  review: true
+# confirmed in 22 of 29 chapters
+- id: typifies-christ
+  en:
+  - typifies christ
+  zh_hant: 表徵
+  category: term
+  review: true
+# confirmed in 15 of 19 chapters
+- id: god-s-grace
+  en:
+  - god's grace
+  zh_hant: 神的恩典
+  category: term
+  review: true
+# confirmed in 25 of 36 chapters
+- id: divine-revelation
+  en:
+  - divine revelation
+  zh_hant: 神聖啟示
+  category: term
+  review: true
+# confirmed in 15 of 19 chapters
+- id: god-s-glory
+  en:
+  - god's glory
+  zh_hant: 神的榮耀
+  category: term
+  review: true
+# confirmed in 19 of 25 chapters
+- id: god-s-word
+  en:
+  - god's word
+  zh_hant: 神的話
+  category: term
+  review: true
+# confirmed in 15 of 24 chapters
+- id: life-of-god
+  en:
+  - life of god
+  zh_hant: 神的生命
+  category: term
+  review: true
+# confirmed in 12 of 19 chapters
+- id: corinthian-believers
+  en:
+  - corinthian believers
+  zh_hant: 哥林多信徒
+  category: term
+  review: true
+# confirmed in 13 of 17 chapters
+- id: law-of-god
+  en:
+  - law of god
+  zh_hant: 神的律法
+  category: term
+  review: true
+# confirmed in 14 of 26 chapters
+- id: god-s-elect
+  en:
+  - god's elect
+  zh_hant: 神選民
+  category: term
+  review: true
+# confirmed in 22 of 30 chapters
+- id: death-and-resurrection
+  en:
+  - death and resurrection
+  zh_hant: 死與復活
+  category: term
+  review: true
+# confirmed in 15 of 19 chapters
+- id: worship-of-god
+  en:
+  - worship of god
+  zh_hant: 敬拜神
+  category: term
+  review: true
+# confirmed in 13 of 19 chapters
+- id: god-in-christ
+  en:
+  - god in christ
+  zh_hant: 神在基督裏
+  category: term
+  review: true
+# confirmed in 14 of 19 chapters
+- id: unto-god
+  en:
+  - unto god
+  zh_hant: 歸神
+  category: term
+  review: true
+# confirmed in 17 of 23 chapters
+- id: experience-of-christ
+  en:
+  - experience of christ
+  zh_hant: 經歷基督
+  category: term
+  review: true
+# confirmed in 22 of 28 chapters
+- id: throughout-the-book
+  en:
+  - throughout the book
+  zh_hant: 全書同
+  category: term
+  review: true
+# confirmed in 11 of 17 chapters
+- id: death-on-the-cross
+  en:
+  - death on the cross
+  zh_hant: 十字架上的死
+  category: term
+  review: true
+# confirmed in 8 of 13 chapters
+- id: tent-of-meeting
+  en:
+  - tent of meeting
+  zh_hant: 帳幕
+  category: term
+  review: true
+# confirmed in 13 of 17 chapters
+- id: resurrection-of-christ
+  en:
+  - resurrection of christ
+  zh_hant: 基督的復活
+  category: term
+  review: true
+# confirmed in 15 of 22 chapters
+- id: raised-up
+  en:
+  - raised up
+  zh_hant: 興起
+  category: term
+  review: true
+# confirmed in 8 of 13 chapters
+- id: heavenly-kingdom
+  en:
+  - heavenly kingdom
+  zh_hant: 諸天之國
+  category: term
+  review: true
+# confirmed in 7 of 13 chapters
+- id: overcoming-believers
+  en:
+  - overcoming believers
+  zh_hant: 得勝的信徒
+  category: term
+  review: true
+# confirmed in 14 of 22 chapters
+- id: build-up
+  en:
+  - build up
+  zh_hant: 建造
+  category: term
+  review: true
+# confirmed in 12 of 19 chapters
+- id: god-s-creation
+  en:
+  - god's creation
+  zh_hant: 神的創造
+  category: term
+  review: true
+# confirmed in 12 of 17 chapters
+- id: god-s-righteousness
+  en:
+  - god's righteousness
+  zh_hant: 神的義
+  category: term
+  review: true
+# confirmed in 12 of 18 chapters
+- id: riches-of-christ
+  en:
+  - riches of christ
+  zh_hant: 基督的豐富
+  category: term
+  review: true
+# confirmed in 11 of 15 chapters
+- id: entire-bible
+  en:
+  - entire bible
+  zh_hant: 整本聖經
+  category: term
+  review: true
+# confirmed in 11 of 15 chapters
+- id: god-wants
+  en:
+  - god wants
+  zh_hant: 神要
+  category: term
+  review: true
+# confirmed in 10 of 14 chapters
+- id: god-s-habitation
+  en:
+  - god's habitation
+  zh_hant: 神的居所
+  category: term
+  review: true
+# confirmed in 7 of 9 chapters
+- id: place-of-god
+  en:
+  - place of god
+  zh_hant: 神的居所
+  category: term
+  review: true
+# confirmed in 7 of 12 chapters
+- id: governmental-dealing
+  en:
+  - governmental dealing
+  zh_hant: 行政對付
+  category: term
+  review: true
+# confirmed in 7 of 10 chapters
+- id: law-of-life
+  en:
+  - law of life
+  zh_hant: 生命的律
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: fullness-of-god
+  en:
+  - fullness of god
+  zh_hant: 神的豐滿
+  category: term
+  review: true
+# confirmed in 15 of 19 chapters
+- id: express-god
+  en:
+  - express god
+  zh_hant: 彰顯神
+  category: term
+  review: true
+# confirmed in 12 of 16 chapters
+- id: god-s-administration
+  en:
+  - god's administration
+  zh_hant: 神的行政
+  category: term
+  review: true
+# confirmed in 13 of 17 chapters
+- id: god-s-righteous
+  en:
+  - god's righteous
+  zh_hant: 神公義
+  category: term
+  review: true
+# confirmed in 10 of 15 chapters
+- id: human-virtues
+  en:
+  - human virtues
+  zh_hant: 人性美德
+  category: term
+  review: true
+# confirmed in 10 of 13 chapters
+- id: crucified-christ
+  en:
+  - crucified christ
+  zh_hant: 釘十字架的基督
+  category: term
+  review: true
+# confirmed in 7 of 12 chapters
+- id: priestly-service
+  en:
+  - priestly service
+  zh_hant: 祭司的事奉
+  category: term
+  review: true
+# confirmed in 9 of 18 chapters
+- id: different-aspects
+  en:
+  - different aspects
+  zh_hant: 不同方面
+  category: term
+  review: true
+# confirmed in 14 of 18 chapters
+- id: eternal-perdition
+  en:
+  - eternal perdition
+  zh_hant: 永遠的沉淪
+  category: term
+  review: true
+# confirmed in 10 of 13 chapters
+- id: fallen-angels
+  en:
+  - fallen angels
+  zh_hant: 墮落的天使
+  category: term
+  review: true
+# confirmed in 8 of 16 chapters
+- id: god-s-full
+  en:
+  - god's full
+  zh_hant: 神完全的
+  category: term
+  review: true
+# confirmed in 10 of 18 chapters
+- id: god-s-heart
+  en:
+  - god's heart
+  zh_hant: 神心
+  category: term
+  review: true
+# confirmed in 9 of 16 chapters
+- id: three-times
+  en:
+  - three times
+  zh_hant: 三次
+  category: term
+  review: true
+# confirmed in 8 of 11 chapters
+- id: all-inclusive-life-giving-spirit
+  en:
+  - all-inclusive life-giving spirit
+  zh_hant: 包羅萬有賜生命的靈
+  category: term
+  review: true
+# confirmed in 6 of 9 chapters
+- id: power-of-god
+  en:
+  - power of god
+  zh_hant: 神的能力
+  category: term
+  review: true
+# confirmed in 6 of 9 chapters
+- id: put-to-death
+  en:
+  - put to death
+  zh_hant: 治死
+  category: term
+  review: true
+# confirmed in 6 of 10 chapters
+- id: water-of-life
+  en:
+  - water of life
+  zh_hant: 生命水
+  category: term
+  review: true
+# confirmed in 9 of 13 chapters
+- id: god-created
+  en:
+  - god created
+  zh_hant: 神創造
+  category: term
+  review: true
+# confirmed in 10 of 16 chapters
+- id: god-s-presence
+  en:
+  - god's presence
+  zh_hant: 神的同在
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: gospel-service
+  en:
+  - gospel service
+  zh_hant: 福音服事
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: apostate-church
+  en:
+  - apostate church
+  zh_hant: 背道的召會
+  category: term
+  review: true
+# confirmed in 8 of 11 chapters
+- id: eternal-salvation
+  en:
+  - eternal salvation
+  zh_hant: 永遠的救恩
+  category: term
+  review: true
+# confirmed in 6 of 9 chapters
+- id: fallen-mankind
+  en:
+  - fallen mankind
+  zh_hant: 墮落人類
+  category: term
+  review: true
+# confirmed in 5 of 10 chapters
+- id: god-s-speaking
+  en:
+  - god's speaking
+  zh_hant: 神的說話
+  category: term
+  review: true
+# confirmed in 5 of 10 chapters
+- id: nature-of-god
+  en:
+  - nature of god
+  zh_hant: 神聖的性情
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: spiritual-warfare
+  en:
+  - spiritual warfare
+  zh_hant: 屬靈的爭戰
+  category: term
+  review: true
+# confirmed in 10 of 14 chapters
+- id: bring-forth
+  en:
+  - bring forth
+  zh_hant: 產生
+  category: term
+  review: true
+# confirmed in 8 of 13 chapters
+- id: divinity-and-humanity
+  en:
+  - divinity and humanity
+  zh_hant: 神性與人性
+  category: term
+  review: true
+# confirmed in 8 of 13 chapters
+- id: holy-nature
+  en:
+  - holy nature
+  zh_hant: 聖別性情
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: go-forth
+  en:
+  - go forth
+  zh_hant: 出去
+  category: term
+  review: true
+# confirmed in 6 of 10 chapters
+- id: according-to-the-spirit
+  en:
+  - according to the spirit
+  zh_hant: 照著靈
+  category: term
+  review: true
+# confirmed in 8 of 15 chapters
+- id: expression-of-god
+  en:
+  - expression of god
+  zh_hant: 神的彰顯
+  category: term
+  review: true
+# confirmed in 11 of 14 chapters
+- id: god-the-spirit
+  en:
+  - god the spirit
+  zh_hant: 靈神
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: lord-s-resurrection
+  en:
+  - lord's resurrection
+  zh_hant: 主的復活
+  category: term
+  review: true
+# confirmed in 8 of 12 chapters
+- id: physical-body
+  en:
+  - physical body
+  zh_hant: 肉體
+  category: term
+  review: true
+# confirmed in 7 of 12 chapters
+- id: taken-away
+  en:
+  - taken away
+  zh_hant: 除去
+  category: term
+  review: true
+# confirmed in 11 of 15 chapters
+- id: two-aspects
+  en:
+  - two aspects
+  zh_hant: 兩面
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: roman-church
+  en:
+  - roman church
+  zh_hant: 羅馬教
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: speaking-in-tongues
+  en:
+  - speaking in tongues
+  zh_hant: 說方言
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: aaron-and-his-sons
+  en:
+  - aaron and his sons
+  zh_hant: 亞倫和他兒子們
+  category: term
+  review: true
+# confirmed in 7 of 12 chapters
+- id: christ-in-his-humanity
+  en:
+  - christ in his humanity
+  zh_hant: 基督在祂的人性裏
+  category: term
+  review: true
+# confirmed in 7 of 13 chapters
+- id: christ-s-incarnation
+  en:
+  - christ's incarnation
+  zh_hant: 基督成為肉體
+  category: term
+  review: true
+# confirmed in 6 of 11 chapters
+- id: divine-attributes
+  en:
+  - divine attributes
+  zh_hant: 神聖屬性
+  category: term
+  review: true
+# confirmed in 11 of 14 chapters
+- id: god-s-redemption
+  en:
+  - god's redemption
+  zh_hant: 神的救贖
+  category: term
+  review: true
+# confirmed in 7 of 12 chapters
+- id: members-of-the-body
+  en:
+  - members of the body
+  zh_hant: 基督身體的肢體
+  category: term
+  review: true
+# confirmed in 7 of 14 chapters
+- id: negative-side
+  en:
+  - negative side
+  zh_hant: 消極一面
+  category: term
+  review: true
+# confirmed in 8 of 12 chapters
+- id: northern-kingdom-of-israel
+  en:
+  - northern kingdom of israel
+  zh_hant: 北方的以色列國
+  category: term
+  review: true
+# confirmed in 8 of 12 chapters
+- id: objective-knowledge
+  en:
+  - objective knowledge
+  zh_hant: 客觀的知識
+  category: term
+  review: true
+# confirmed in 7 of 12 chapters
+- id: overcoming-saints
+  en:
+  - overcoming saints
+  zh_hant: 得勝的聖徒
+  category: term
+  review: true
+# confirmed in 10 of 14 chapters
+- id: presence-of-god
+  en:
+  - presence of god
+  zh_hant: 神面前
+  category: term
+  review: true
+# confirmed in 7 of 14 chapters
+- id: spiritual-experience
+  en:
+  - spiritual experience
+  zh_hant: 屬靈的經歷
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: gives-life
+  en:
+  - gives life
+  zh_hant: 賜給
+  category: term
+  review: true
+# confirmed in 6 of 9 chapters
+- id: god-s-revelation
+  en:
+  - god's revelation
+  zh_hant: 神的啟示
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: holy-things
+  en:
+  - holy things
+  zh_hant: 聖物
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: jehovah-as-christ
+  en:
+  - jehovah as christ
+  zh_hant: 耶和華作為基督
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: love-one-another
+  en:
+  - love one another
+  zh_hant: 彼此相愛
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: son-of-david
+  en:
+  - son of david
+  zh_hant: 大衛的子孫
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: stumbling-block
+  en:
+  - stumbling block
+  zh_hant: 絆腳石
+  category: term
+  review: true
+# confirmed in 7 of 10 chapters
+- id: christ-s-divinity
+  en:
+  - christ's divinity
+  zh_hant: 基督的神性
+  category: term
+  review: true
+# confirmed in 5 of 9 chapters
+- id: fullest-extent
+  en:
+  - fullest extent
+  zh_hant: 最完滿的地步
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: genealogy-of-christ
+  en:
+  - genealogy of christ
+  zh_hant: 基督家譜
+  category: term
+  review: true
+# confirmed in 9 of 13 chapters
+- id: god-s-authority
+  en:
+  - god's authority
+  zh_hant: 神的權柄
+  category: term
+  review: true
+# confirmed in 8 of 13 chapters
+- id: man-and-god
+  en:
+  - man and god
+  zh_hant: 人與神
+  category: term
+  review: true
+# confirmed in 6 of 10 chapters
+- id: new-beginning
+  en:
+  - new beginning
+  zh_hant: 新的開始
+  category: term
+  review: true
+# confirmed in 7 of 13 chapters
+- id: positive-side
+  en:
+  - positive side
+  zh_hant: 積極一面
+  category: term
+  review: true
+# confirmed in 8 of 12 chapters
+- id: redemptive-work
+  en:
+  - redemptive work
+  zh_hant: 救贖的工作
+  category: term
+  review: true
+# confirmed in 8 of 13 chapters
+- id: word-concerning
+  en:
+  - word concerning
+  zh_hant: 關於
+  category: term
+  review: true
+# confirmed in 7 of 11 chapters
+- id: age-of-restoration
+  en:
+  - age of restoration
+  zh_hant: 復興時代
+  category: term
+  review: true
+# confirmed in 8 of 11 chapters
+- id: all-inclusive-life-giving
+  en:
+  - all-inclusive life-giving
+  zh_hant: 包羅萬有賜生命的
+  category: term
+  review: true
+# confirmed in 5 of 9 chapters
+- id: body-life
+  en:
+  - body life
+  zh_hant: 身體的生活
+  category: term
+  review: true
+# confirmed in 7 of 11 chapters
+- id: building-of-the-church
+  en:
+  - building of the church
+  zh_hant: 召會的建造
+  category: term
+  review: true
+# confirmed in 7 of 11 chapters
+- id: divine-power
+  en:
+  - divine power
+  zh_hant: 神聖的能力
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: fellowship-of-the-divine
+  en:
+  - fellowship of the divine
+  zh_hant: 神聖生命的交通
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: fellowship-of-the-divine-life
+  en:
+  - fellowship of the divine life
+  zh_hant: 神聖生命的交通
+  category: term
+  review: true
+# confirmed in 6 of 12 chapters
+- id: following-some-ancient
+  en:
+  - following some ancient
+  zh_hant: 照一些古譯本
+  category: term
+  review: true
+# confirmed in 6 of 12 chapters
+- id: following-some-ancient-versions
+  en:
+  - following some ancient versions
+  zh_hant: 照一些古譯本
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: fulfillment-of-god-s-purpose
+  en:
+  - fulfillment of god's purpose
+  zh_hant: 完成神的定旨
+  category: term
+  review: true
+# confirmed in 8 of 12 chapters
+- id: full-enjoyment
+  en:
+  - full enjoyment
+  zh_hant: 完滿的享受
+  category: term
+  review: true
+# confirmed in 7 of 11 chapters
+- id: members-of-the-body-of-christ
+  en:
+  - members of the body of christ
+  zh_hant: 基督身體的肢體
+  category: term
+  review: true
+# confirmed in 7 of 10 chapters
+- id: ministry-journey
+  en:
+  - ministry journey
+  zh_hant: 出外盡職的旅程
+  category: term
+  review: true
+# confirmed in 7 of 12 chapters
+- id: others-translate
+  en:
+  - others translate
+  zh_hant: 有者譯作
+  category: term
+  review: true
+# confirmed in 6 of 12 chapters
+- id: spiritual-life
+  en:
+  - spiritual life
+  zh_hant: 屬靈的生命
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: divine-element
+  en:
+  - divine element
+  zh_hant: 神聖的元素
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: governmental-judgment
+  en:
+  - governmental judgment
+  zh_hant: 神行政的審判
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: heavenly-jerusalem
+  en:
+  - heavenly jerusalem
+  zh_hant: 天上的耶路撒冷
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: promised-blessing
+  en:
+  - promised blessing
+  zh_hant: 應許的福
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: spirit-of-power
+  en:
+  - spirit of power
+  zh_hant: 能力之靈
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: word-used
+  en:
+  - word used
+  zh_hant: 所用
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: year-of-jubilee
+  en:
+  - year of jubilee
+  zh_hant: 禧年
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: law-and-the-prophets
+  en:
+  - law and the prophets
+  zh_hant: 律法和申言者
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: make-propitiation
+  en:
+  - make propitiation
+  zh_hant: 成就平息
+  category: term
+  review: true
+# confirmed in 6 of 11 chapters
+- id: first-section
+  en:
+  - first section
+  zh_hant: 第一段
+  category: term
+  review: true
+# confirmed in 7 of 9 chapters
+- id: gentile-world
+  en:
+  - gentile world
+  zh_hant: 外邦世界
+  category: term
+  review: true
+# confirmed in 7 of 10 chapters
+- id: god-for-his-satisfaction
+  en:
+  - god for his satisfaction
+  zh_hant: 使神滿足
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: god-s-food
+  en:
+  - god's food
+  zh_hant: 神的食物
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: god-s-government
+  en:
+  - god's government
+  zh_hant: 神的行政
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: judgment-seat
+  en:
+  - judgment seat
+  zh_hant: 審判臺前
+  category: term
+  review: true
+# confirmed in 7 of 11 chapters
+- id: land-of-israel
+  en:
+  - land of israel
+  zh_hant: 以色列地
+  category: term
+  review: true
+# confirmed in 5 of 9 chapters
+- id: man-s-flesh
+  en:
+  - man's flesh
+  zh_hant: 人的肉體
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: new-law
+  en:
+  - new law
+  zh_hant: 國度的新律法
+  category: term
+  review: true
+# confirmed in 6 of 11 chapters
+- id: rise-up
+  en:
+  - rise up
+  zh_hant: 起來
+  category: term
+  review: true
+# confirmed in 8 of 11 chapters
+- id: service-to-god
+  en:
+  - service to god
+  zh_hant: 事奉神
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: testament-priests
+  en:
+  - testament priests
+  zh_hant: 新約的祭司
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: blood-of-jesus
+  en:
+  - blood of jesus
+  zh_hant: 耶穌的血
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: god-s-wisdom
+  en:
+  - god's wisdom
+  zh_hant: 神的智慧
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: ministry-of-the-new-covenant
+  en:
+  - ministry of the new covenant
+  zh_hant: 新約的職事
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: offering-christ
+  en:
+  - offering christ
+  zh_hant: 獻上基督
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: subjective-faith
+  en:
+  - subjective faith
+  zh_hant: 主觀的信心
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: taken-place
+  en:
+  - taken place
+  zh_hant: 發生
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: unleavened-bread
+  en:
+  - unleavened bread
+  zh_hant: 無酵餅
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: word-of-life
+  en:
+  - word of life
+  zh_hant: 生命的話
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: carrying-out-of-god-s-economy
+  en:
+  - carrying out of god's economy
+  zh_hant: 神的經綸
+  category: term
+  review: true
+# confirmed in 7 of 10 chapters
+- id: expression-of-christ
+  en:
+  - expression of christ
+  zh_hant: 基督的彰顯
+  category: term
+  review: true
+# confirmed in 5 of 9 chapters
+- id: father-s-house
+  en:
+  - father's house
+  zh_hant: 父家
+  category: term
+  review: true
+# confirmed in 7 of 10 chapters
+- id: fulfillment-of-his-eternal
+  en:
+  - fulfillment of his eternal
+  zh_hant: 完成祂永遠的定旨
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: given-up
+  en:
+  - given up
+  zh_hant: 放棄
+  category: term
+  review: true
+# confirmed in 6 of 10 chapters
+- id: god-s-expression
+  en:
+  - god's expression
+  zh_hant: 神的彰顯
+  category: term
+  review: true
+# confirmed in 5 of 10 chapters
+- id: god-s-goal
+  en:
+  - god's goal
+  zh_hant: 神的目標
+  category: term
+  review: true
+# confirmed in 6 of 9 chapters
+- id: head-of-the-body
+  en:
+  - head of the body
+  zh_hant: 身體的頭
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: indwelling-sin
+  en:
+  - indwelling sin
+  zh_hant: 內住之罪
+  category: term
+  review: true
+# confirmed in 5 of 9 chapters
+- id: lived-out
+  en:
+  - lived out
+  zh_hant: 活出來
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: lord-s-move
+  en:
+  - lord's move
+  zh_hant: 主的行動
+  category: term
+  review: true
+# confirmed in 5 of 9 chapters
+- id: matter-of-life
+  en:
+  - matter of life
+  zh_hant: 生命的事
+  category: term
+  review: true
+# confirmed in 6 of 10 chapters
+- id: members-of-christ
+  en:
+  - members of christ
+  zh_hant: 基督的肢體
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: proper-ground
+  en:
+  - proper ground
+  zh_hant: 正確立場
+  category: term
+  review: true
+# confirmed in 5 of 9 chapters
+- id: accomplish-redemption
+  en:
+  - accomplish redemption
+  zh_hant: 完成救贖
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: christ-becomes
+  en:
+  - christ becomes
+  zh_hant: 成了
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: christian-perfection
+  en:
+  - christian perfection
+  zh_hant: 基督徒實行之完全
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: cutting-off
+  en:
+  - cutting off
+  zh_hant: 割除
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: divine-government
+  en:
+  - divine government
+  zh_hant: 神的行政
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: evil-spirit
+  en:
+  - evil spirit
+  zh_hant: 邪靈
+  category: term
+  review: true
+# confirmed in 7 of 9 chapters
+- id: fallen-human
+  en:
+  - fallen human
+  zh_hant: 墮落的人
+  category: term
+  review: true
+# confirmed in 7 of 9 chapters
+- id: fulfillment-of-his-eternal-purpose
+  en:
+  - fulfillment of his eternal purpose
+  zh_hant: 完成祂永遠的定旨
+  category: term
+  review: true
+# confirmed in 5 of 9 chapters
+- id: go-together
+  en:
+  - go together
+  zh_hant: 並行的
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: god-in-eternity
+  en:
+  - god in eternity
+  zh_hant: 已過的永遠
+  category: term
+  review: true
+# confirmed in 7 of 9 chapters
+- id: god-wanted
+  en:
+  - god wanted
+  zh_hant: 神要
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: god-s-divine-nature
+  en:
+  - god's divine nature
+  zh_hant: 神的神聖性情
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: holy-word
+  en:
+  - holy word
+  zh_hant: 神的聖言
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: law-of-the-kingdom
+  en:
+  - law of the kingdom
+  zh_hant: 國度的新律法
+  category: term
+  review: true
+# confirmed in 6 of 9 chapters
+- id: man-s-body
+  en:
+  - man's body
+  zh_hant: 人的身體
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: new-law-of-the-kingdom
+  en:
+  - new law of the kingdom
+  zh_hant: 國度的新律法
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: offered-himself
+  en:
+  - offered himself
+  zh_hant: 將自己獻給神
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: perfect-man
+  en:
+  - perfect man
+  zh_hant: 完全的人
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: practical-christian-perfection
+  en:
+  - practical christian perfection
+  zh_hant: 基督徒實行之完全
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: refer-to-christ
+  en:
+  - refer to christ
+  zh_hant: 指基督
+  category: term
+  review: true
+# confirmed in 7 of 9 chapters
+- id: referring-to-christ
+  en:
+  - referring to christ
+  zh_hant: 指基督
+  category: term
+  review: true
+# confirmed in 6 of 9 chapters
+- id: referring-to-god
+  en:
+  - referring to god
+  zh_hant: 指神
+  category: term
+  review: true
+# confirmed in 7 of 9 chapters
+- id: satan-in-his-rebellion
+  en:
+  - satan in his rebellion
+  zh_hant: 撒但背叛
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: sin-and-death
+  en:
+  - sin and death
+  zh_hant: 罪和死
+  category: term
+  review: true
+# confirmed in 7 of 9 chapters
+- id: tribes-of-israel
+  en:
+  - tribes of israel
+  zh_hant: 以色列十二支派
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: two-hundred
+  en:
+  - two hundred
+  zh_hant: 二百
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: two-sons
+  en:
+  - two sons
+  zh_hant: 兩個兒子
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: uplifted-humanity
+  en:
+  - uplifted humanity
+  zh_hant: 拔高的人性
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: day-of-the-lord
+  en:
+  - day of the lord
+  zh_hant: 主的日子
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: fallen-body
+  en:
+  - fallen body
+  zh_hant: 墮落的身體
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: feast-of-unleavened-bread
+  en:
+  - feast of unleavened bread
+  zh_hant: 除酵節
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: given-to-us-by-god
+  en:
+  - given to us by god
+  zh_hant: 所賜給我們
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: god-s-governmental-judgment
+  en:
+  - god's governmental judgment
+  zh_hant: 神行政的審判
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: gospel-of-christ
+  en:
+  - gospel of christ
+  zh_hant: 基督的福音
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: kingly-savior
+  en:
+  - kingly savior
+  zh_hant: 君尊的救主
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: made-alive
+  en:
+  - made alive
+  zh_hant: 點活
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: power-of-christ-s-resurrection
+  en:
+  - power of christ's resurrection
+  zh_hant: 基督復活的大能
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: presence-of-christ
+  en:
+  - presence of christ
+  zh_hant: 基督的同在
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: putting-off
+  en:
+  - putting off
+  zh_hant: 脫去
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: source-of-death
+  en:
+  - source of death
+  zh_hant: 死亡的源頭
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: testament-principle
+  en:
+  - testament principle
+  zh_hant: 原則
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: three-days
+  en:
+  - three days
+  zh_hant: 三天
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: urim-and-the-thummim
+  en:
+  - urim and the thummim
+  zh_hant: 烏陵和土明
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: age-to-come
+  en:
+  - age to come
+  zh_hant: 來世
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: holy-priesthood
+  en:
+  - holy priesthood
+  zh_hant: 祭司體系
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: according-to-god-s-heart
+  en:
+  - according to god's heart
+  zh_hant: 照著神的心
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: adam-and-eve
+  en:
+  - adam and eve
+  zh_hant: 亞當和夏娃
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: age-of-grace
+  en:
+  - age of grace
+  zh_hant: 恩典時代
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: came-forth
+  en:
+  - came forth
+  zh_hant: 出來
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: chosen-and-redeemed
+  en:
+  - chosen and redeemed
+  zh_hant: 所揀選並救贖
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: christ-s-human
+  en:
+  - christ's human
+  zh_hant: 基督的人性
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: concluding-word
+  en:
+  - concluding word
+  zh_hant: 結語
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: divine-person
+  en:
+  - divine person
+  zh_hant: 神聖的人位
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: divine-spirit
+  en:
+  - divine spirit
+  zh_hant: 神聖的靈
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: earthly-things
+  en:
+  - earthly things
+  zh_hant: 屬地的事物
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: embodied-in-christ
+  en:
+  - embodied in christ
+  zh_hant: 具體化身在基督裏
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: expiation-cover
+  en:
+  - expiation cover
+  zh_hant: 遮罪蓋
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: first-group
+  en:
+  - first group
+  zh_hant: 第一組
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: foundation-of-the-world
+  en:
+  - foundation of the world
+  zh_hant: 世界
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: four-living
+  en:
+  - four living
+  zh_hant: 四活物
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: four-living-creatures
+  en:
+  - four living creatures
+  zh_hant: 四活物
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: glory-of-the-lord
+  en:
+  - glory of the lord
+  zh_hant: 神的榮耀
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: justified-by-god
+  en:
+  - justified by god
+  zh_hant: 蒙神稱義
+  category: term
+  review: true
+# confirmed in 4 of 8 chapters
+- id: old-testament-saints
+  en:
+  - old testament saints
+  zh_hant: 舊約的聖徒
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: overlaid-with-gold
+  en:
+  - overlaid with gold
+  zh_hant: 包金
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: physical-death
+  en:
+  - physical death
+  zh_hant: 肉身的死亡
+  category: term
+  review: true
+# confirmed in 6 of 8 chapters
+- id: physical-life
+  en:
+  - physical life
+  zh_hant: 肉身的生命
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: power-of-darkness
+  en:
+  - power of darkness
+  zh_hant: 黑暗的權勢
+  category: term
+  review: true
+# confirmed in 5 of 8 chapters
+- id: preach-the-gospel
+  en:
+  - preach the gospel
+  zh_hant: 傳福音
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: put-away
+  en:
+  - put away
+  zh_hant: 除掉
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: regenerated-human
+  en:
+  - regenerated human
+  zh_hant: 重生之人的靈
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: second-man
+  en:
+  - second man
+  zh_hant: 第二個人
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: seed-of-abraham
+  en:
+  - seed of abraham
+  zh_hant: 亞伯拉罕的後裔
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: spiritual-death
+  en:
+  - spiritual death
+  zh_hant: 屬靈的死亡
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: two-kinds
+  en:
+  - two kinds
+  zh_hant: 這兩種
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: vain-manner
+  en:
+  - vain manner
+  zh_hant: 虛妄的生活
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: vain-manner-of-life
+  en:
+  - vain manner of life
+  zh_hant: 虛妄的生活
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: accomplished-by-christ
+  en:
+  - accomplished by christ
+  zh_hant: 所成就
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: building-of-god
+  en:
+  - building of god
+  zh_hant: 神的建造
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: dealing-with-his-people
+  en:
+  - dealing with his people
+  zh_hant: 對付祂子民
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: entire-book
+  en:
+  - entire book
+  zh_hant: 整卷書
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: experience-of-the-divine-life
+  en:
+  - experience of the divine life
+  zh_hant: 神聖生命的經歷
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: first-place
+  en:
+  - first place
+  zh_hant: 居首位
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: god-s-selection
+  en:
+  - god's selection
+  zh_hant: 神揀選
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: house-of-jehovah
+  en:
+  - house of jehovah
+  zh_hant: 耶和華的殿
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: identified-with-christ
+  en:
+  - identified with christ
+  zh_hant: 與祂聯合
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: indicating-that-god
+  en:
+  - indicating that god
+  zh_hant: 指明
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: keeping-the-sabbath
+  en:
+  - keeping the sabbath
+  zh_hant: 守安息日
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: kingdom-life
+  en:
+  - kingdom life
+  zh_hant: 國度生活
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: man-s-heart
+  en:
+  - man's heart
+  zh_hant: 人心
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: many-things
+  en:
+  - many things
+  zh_hant: 許多事
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: mortal-body
+  en:
+  - mortal body
+  zh_hant: 必死的身體
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: moses-and-aaron
+  en:
+  - moses and aaron
+  zh_hant: 摩西和亞倫
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: power-of-sin
+  en:
+  - power of sin
+  zh_hant: 罪的權勢
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: resurrection-of-the-dead
+  en:
+  - resurrection of the dead
+  zh_hant: 從死人中復活
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: sabbath-rest
+  en:
+  - sabbath rest
+  zh_hant: 安息日
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: savior-jesus-christ
+  en:
+  - savior jesus christ
+  zh_hant: 救主耶穌基督
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: third-stage
+  en:
+  - third stage
+  zh_hant: 第三階段
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: true-god
+  en:
+  - true god
+  zh_hant: 真神
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: according-to-god-s-economy
+  en:
+  - according to god's economy
+  zh_hant: 照著神的經綸
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: anointing-spirit
+  en:
+  - anointing spirit
+  zh_hant: 膏油
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: apart-from-christ
+  en:
+  - apart from christ
+  zh_hant: 在基督之外
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: apostle-s-time
+  en:
+  - apostle's time
+  zh_hant: 使徒時代
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: apostles-teaching
+  en:
+  - apostles' teaching
+  zh_hant: 使徒的教訓
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: appeared-to-abraham
+  en:
+  - appeared to abraham
+  zh_hant: 顯現
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: bringing-forth
+  en:
+  - bringing forth
+  zh_hant: 產生
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: christ-as-our-life
+  en:
+  - christ as our life
+  zh_hant: 基督作我們生命的供應
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: christ-s-death-and-resurrection
+  en:
+  - christ's death and resurrection
+  zh_hant: 基督的死與復活
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: covenant-of-promise
+  en:
+  - covenant of promise
+  zh_hant: 應許的約
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: eighth-day
+  en:
+  - eighth day
+  zh_hant: 第八日
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: enjoyment-of-the-good-land
+  en:
+  - enjoyment of the good land
+  zh_hant: 美地的享受
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: eventually-becomes
+  en:
+  - eventually becomes
+  zh_hant: 至終成了
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: exercise-our-spirit
+  en:
+  - exercise our spirit
+  zh_hant: 操練我們的靈
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: fallen-people
+  en:
+  - fallen people
+  zh_hant: 墮落的人
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: first-man
+  en:
+  - first man
+  zh_hant: 頭一個人
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: four-things
+  en:
+  - four things
+  zh_hant: 四件事
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: give-up
+  en:
+  - give up
+  zh_hant: 放棄
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: god-always
+  en:
+  - god always
+  zh_hant: 神總是
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: god-appeared
+  en:
+  - god appeared
+  zh_hant: 顯現
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: god-s-commandments
+  en:
+  - god's commandments
+  zh_hant: 神的誡命
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: heavenly-christ
+  en:
+  - heavenly christ
+  zh_hant: 屬天的基督
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: james-and-john
+  en:
+  - james and john
+  zh_hant: 雅各和約翰
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: john-s-gospel
+  en:
+  - john's gospel
+  zh_hant: 約翰福音
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: last-three-and-a-half
+  en:
+  - last three and a half
+  zh_hant: 末了三年半
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: made-of-acacia
+  en:
+  - made of acacia
+  zh_hant: 皂莢木
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: made-of-acacia-wood
+  en:
+  - made of acacia wood
+  zh_hant: 皂莢木
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: make-himself
+  en:
+  - make himself
+  zh_hant: 成了
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: many-sons-of-god
+  en:
+  - many sons of god
+  zh_hant: 神的眾子
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: nazarite-vow
+  en:
+  - nazarite vow
+  zh_hant: 拿細耳人的願
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: order-to-keep
+  en:
+  - order to keep
+  zh_hant: 為著
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: organic-body-of-christ
+  en:
+  - organic body of christ
+  zh_hant: 召會作基督生機的身體
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: sacrificed-to-idols
+  en:
+  - sacrificed to idols
+  zh_hant: 喫祭偶像之物
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: separated-unto
+  en:
+  - separated unto
+  zh_hant: 分別歸神
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: seven-churches
+  en:
+  - seven churches
+  zh_hant: 七個召會
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: seven-times
+  en:
+  - seven times
+  zh_hant: 七次
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: side-chambers
+  en:
+  - side chambers
+  zh_hant: 旁屋
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: subjective-experience
+  en:
+  - subjective experience
+  zh_hant: 主觀的經歷
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: three-different
+  en:
+  - three different
+  zh_hant: 三個不同的
+  category: term
+  review: true
+# confirmed in 4 of 7 chapters
+- id: took-care
+  en:
+  - took care
+  zh_hant: 保守
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: two-groups
+  en:
+  - two groups
+  zh_hant: 兩組
+  category: term
+  review: true
+# confirmed in 5 of 7 chapters
+- id: two-kings
+  en:
+  - two kings
+  zh_hant: 二王
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: whole-church
+  en:
+  - whole church
+  zh_hant: 全召會
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: abide-in-the-lord
+  en:
+  - abide in the lord
+  zh_hant: 住在主裏面
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: abiding-in-the-lord
+  en:
+  - abiding in the lord
+  zh_hant: 住在主裏
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: accomplishing-of-redemption
+  en:
+  - accomplishing of redemption
+  zh_hant: 成功救贖
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: according-to-god-s-new
+  en:
+  - according to god's new
+  zh_hant: 照著神新約的經綸
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: according-to-god-s-new-testament
+  en:
+  - according to god's new testament
+  zh_hant: 照著神新約的經綸
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: according-to-god-s-new-testament-economy
+  en:
+  - according to god's new testament economy
+  zh_hant: 照著神新約的經綸
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: according-to-history
+  en:
+  - according to history
+  zh_hant: 根據歷史
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: according-to-righteousness
+  en:
+  - according to righteousness
+  zh_hant: 公義
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: according-to-the-new
+  en:
+  - according to the new
+  zh_hant: 照著新約
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: actual-situation
+  en:
+  - actual situation
+  zh_hant: 真實的光景
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: age-of-the-kingdom
+  en:
+  - age of the kingdom
+  zh_hant: 國度時代
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: apostle-said
+  en:
+  - apostle said
+  zh_hant: 使徒說
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: became-fallen
+  en:
+  - became fallen
+  zh_hant: 墮落了
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: bring-them-back
+  en:
+  - bring them back
+  zh_hant: 帶回
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: christ-offered
+  en:
+  - christ offered
+  zh_hant: 將自己獻給神
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: christ-on-the-cross
+  en:
+  - christ on the cross
+  zh_hant: 基督在十字架上
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: christ-s-death-on-the-cross
+  en:
+  - christ's death on the cross
+  zh_hant: 基督在十字架上的死
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: constitute-the-church
+  en:
+  - constitute the church
+  zh_hant: 構成召會
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: day-of-resurrection
+  en:
+  - day of resurrection
+  zh_hant: 復活之日
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: divine-concept
+  en:
+  - divine concept
+  zh_hant: 神聖的觀念
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: entrance-of-the-tent
+  en:
+  - entrance of the tent
+  zh_hant: 會幕門口
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: eyes-of-the-lord
+  en:
+  - eyes of the lord
+  zh_hant: 主眼中
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: fall-of-man
+  en:
+  - fall of man
+  zh_hant: 人的墮落
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: false-teachers
+  en:
+  - false teachers
+  zh_hant: 假教師
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: feast-of-unleavened
+  en:
+  - feast of unleavened
+  zh_hant: 除酵節
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: filled-with-the-spirit
+  en:
+  - filled with the spirit
+  zh_hant: 被那靈充滿
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: first-century
+  en:
+  - first century
+  zh_hant: 第一世紀
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: first-thing
+  en:
+  - first thing
+  zh_hant: 第一件事
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: following-many
+  en:
+  - following many
+  zh_hant: 許多
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: form-of-a-slave
+  en:
+  - form of a slave
+  zh_hant: 奴僕的形狀
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: fulfill-god-s-eternal
+  en:
+  - fulfill god's eternal
+  zh_hant: 完成神永遠的定旨
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: fulfill-god-s-eternal-purpose
+  en:
+  - fulfill god's eternal purpose
+  zh_hant: 完成神永遠的定旨
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: fulfillment-of-isa
+  en:
+  - fulfillment of isa
+  zh_hant: 應驗了
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: go-back
+  en:
+  - go back
+  zh_hant: 歸回
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: god-as-priests
+  en:
+  - god as priests
+  zh_hant: 祭司事奉神
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: god-s-children
+  en:
+  - god's children
+  zh_hant: 神兒女
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: god-s-commandment
+  en:
+  - god's commandment
+  zh_hant: 神的命令
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: god-s-enjoyment
+  en:
+  - god's enjoyment
+  zh_hant: 神享受
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: god-s-image
+  en:
+  - god's image
+  zh_hant: 神的形像
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: god-s-old
+  en:
+  - god's old
+  zh_hant: 神舊約
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: god-s-promised-blessing
+  en:
+  - god's promised blessing
+  zh_hant: 神應許之福
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: god-s-promises
+  en:
+  - god's promises
+  zh_hant: 神的應許
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: great-mystery
+  en:
+  - great mystery
+  zh_hant: 極大奧祕
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: group-of-people
+  en:
+  - group of people
+  zh_hant: 一班
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: holy-god
+  en:
+  - holy god
+  zh_hant: 聖靈
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: incarnated-christ
+  en:
+  - incarnated christ
+  zh_hant: 具體化身
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: inner-court
+  en:
+  - inner court
+  zh_hant: 內院
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: king-of-judah
+  en:
+  - king of judah
+  zh_hant: 猶大王
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: last-time
+  en:
+  - last time
+  zh_hant: 末次
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: light-of-life
+  en:
+  - light of life
+  zh_hant: 生命的光
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: live-in-the-flesh
+  en:
+  - live in the flesh
+  zh_hant: 活在肉體裏
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: lord-s-blood
+  en:
+  - lord's blood
+  zh_hant: 主血
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: many-aspects
+  en:
+  - many aspects
+  zh_hant: 多方面
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: mingling-of-divinity
+  en:
+  - mingling of divinity
+  zh_hant: 神性與人性的調和
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: ministers-of-the-new-covenant
+  en:
+  - ministers of the new covenant
+  zh_hant: 新約的職事
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: new-testament-jubilee
+  en:
+  - new testament jubilee
+  zh_hant: 新約禧年
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: new-testament-revelation
+  en:
+  - new testament revelation
+  zh_hant: 新約的啟示
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: order-to-fulfill
+  en:
+  - order to fulfill
+  zh_hant: 就必須
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: paul-s-word
+  en:
+  - paul's word
+  zh_hant: 保羅在
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: precious-materials
+  en:
+  - precious materials
+  zh_hant: 寶貴的材料
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: processed-and-consummated-triune
+  en:
+  - processed and consummated triune
+  zh_hant: 經過過程並終極完成的
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: psalm-concerns
+  en:
+  - psalm concerns
+  zh_hant: 詩人
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: reality-of-the-kingdom
+  en:
+  - reality of the kingdom
+  zh_hant: 國度的實際
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: receive-the-spirit
+  en:
+  - receive the spirit
+  zh_hant: 接受那靈
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: resurrected-from-the-dead
+  en:
+  - resurrected from the dead
+  zh_hant: 從死人中復活
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: separated-unto-god
+  en:
+  - separated unto god
+  zh_hant: 分別歸神
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: serve-god-as-priests
+  en:
+  - serve god as priests
+  zh_hant: 祭司事奉神
+  category: term
+  review: true
+# confirmed in 3 of 5 chapters
+- id: shadow-of-death
+  en:
+  - shadow of death
+  zh_hant: 死蔭
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: sovereignty-god
+  en:
+  - sovereignty god
+  zh_hant: 神主宰
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: spiritual-condition
+  en:
+  - spiritual condition
+  zh_hant: 屬靈的情形
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: strong-ground
+  en:
+  - strong ground
+  zh_hant: 有力的根據
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: testament-jubilee
+  en:
+  - testament jubilee
+  zh_hant: 禧年
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: testament-revelation
+  en:
+  - testament revelation
+  zh_hant: 新約的啟示
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: two-books
+  en:
+  - two books
+  zh_hant: 兩卷書
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: two-different
+  en:
+  - two different
+  zh_hant: 兩種不同的
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: two-witnesses
+  en:
+  - two witnesses
+  zh_hant: 兩個見證人
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: typifies-the-resurrected
+  en:
+  - typifies the resurrected
+  zh_hant: 表徵復活的基督
+  category: term
+  review: true
+# confirmed in 3 of 6 chapters
+- id: typifies-the-resurrected-christ
+  en:
+  - typifies the resurrected christ
+  zh_hant: 表徵復活的基督
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: ultimate-consummation
+  en:
+  - ultimate consummation
+  zh_hant: 終極完成
+  category: term
+  review: true
+# confirmed in 4 of 5 chapters
+- id: vegetable-life
+  en:
+  - vegetable life
+  zh_hant: 植物生命
+  category: term
+  review: true
+# confirmed in 4 of 6 chapters
+- id: worship-to-god
+  en:
+  - worship to god
+  zh_hant: 敬拜神
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: young-children
+  en:
+  - young children
+  zh_hant: 小孩子
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: angel-of-god
+  en:
+  - angel of god
+  zh_hant: 神的使者
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: apostles-and-the-believers
+  en:
+  - apostles and the believers
+  zh_hant: 使徒和信徒
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: believe-into-christ
+  en:
+  - believe into christ
+  zh_hant: 信入
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: better-covenant
+  en:
+  - better covenant
+  zh_hant: 更美之約
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: christ-as-the-burnt-offering
+  en:
+  - christ as the burnt offering
+  zh_hant: 基督作燔祭
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: concerning-christ-and-the-church
+  en:
+  - concerning christ and the church
+  zh_hant: 關於基督與召會
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: concerning-god-s-new-testament-economy
+  en:
+  - concerning god's new testament economy
+  zh_hant: 神新約經綸
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: consecration-for-the-priesthood
+  en:
+  - consecration for the priesthood
+  zh_hant: 承接聖職
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: constant-word
+  en:
+  - constant word
+  zh_hant: 常時的話
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: divine-nature-of-god
+  en:
+  - divine nature of god
+  zh_hant: 神聖的性情
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: eternal-covenant
+  en:
+  - eternal covenant
+  zh_hant: 永遠的約
+  category: term
+  review: true
+# confirmed in 3 of 4 chapters
+- id: eternal-inheritance
+  en:
+  - eternal inheritance
+  zh_hant: 永遠的產業
+  category: term
+  review: true
+# confirmed in 4 of 4 chapters
+- id: fellow-worker
+  en:
+  - fellow worker
+  zh_hant: 同工
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: forever-and-ever
+  en:
+  - forever and ever
+  zh_hant: 永永遠遠
+  category: term
+  review: true
+# confirmed in 3 of 3 chapters
+- id: full-of-glory
+  en:
+  - full of glory
+  zh_hant: 滿了榮耀
+  category: term
+  review: true
+
+# ---------------- Doubtful: often a different or partial phrase (555)
+# confirmed in 3 of 140 chapters
+- id: god-s-people
+  en:
+  - god's people
+  zh_hant: 神所有的子民
+  category: term
+  review: true
+# confirmed in 24 of 62 chapters
+- id: kingdom-of-god
+  en:
+  - kingdom of god
+  zh_hant: 神國
+  category: term
+  review: true
+# confirmed in 26 of 56 chapters
+- id: testament-economy
+  en:
+  - testament economy
+  zh_hant: 神新約經綸
+  category: term
+  review: true
+# confirmed in 19 of 39 chapters
+- id: divine-nature
+  en:
+  - divine nature
+  zh_hant: 神聖的性情
+  category: term
+  review: true
+# confirmed in 18 of 45 chapters
+- id: life-supply
+  en:
+  - life supply
+  zh_hant: 生命供應
+  category: term
+  review: true
+# confirmed in 6 of 47 chapters
+- id: spirit-of-god
+  en:
+  - spirit of god
+  zh_hant: 靈神
+  category: term
+  review: true
+# confirmed in 3 of 70 chapters
+- id: building-up
+  en:
+  - building up
+  zh_hant: 建築
+  category: term
+  review: true
+# confirmed in 7 of 40 chapters
+- id: concerning-christ
+  en:
+  - concerning christ
+  zh_hant: 關乎基督
+  category: term
+  review: true
+# confirmed in 3 of 46 chapters
+- id: god-s-kingdom
+  en:
+  - god's kingdom
+  zh_hant: 神國度
+  category: term
+  review: true
+# confirmed in 15 of 59 chapters
+- id: chosen-people
+  en:
+  - chosen people
+  zh_hant: 神所揀選的人
+  category: term
+  review: true
+# confirmed in 3 of 40 chapters
+- id: eternal-purpose
+  en:
+  - eternal purpose
+  zh_hant: 神聖經綸
+  category: term
+  review: true
+# confirmed in 2 of 40 chapters
+- id: christ-himself
+  en:
+  - christ himself
+  zh_hant: 那人耶穌
+  category: term
+  review: true
+# confirmed in 3 of 35 chapters
+- id: testament-believers
+  en:
+  - testament believers
+  zh_hant: 團體人
+  category: term
+  review: true
+# confirmed in 14 of 51 chapters
+- id: carrying-out
+  en:
+  - carrying out
+  zh_hant: 執行
+  category: term
+  review: true
+# confirmed in 4 of 36 chapters
+- id: second-coming
+  en:
+  - second coming
+  zh_hant: 第二次來臨時
+  category: term
+  review: true
+# confirmed in 11 of 50 chapters
+- id: god-s-purpose
+  en:
+  - god's purpose
+  zh_hant: 神定旨
+  category: term
+  review: true
+# confirmed in 13 of 36 chapters
+- id: eternal-economy
+  en:
+  - eternal economy
+  zh_hant: 永遠經綸
+  category: term
+  review: true
+# confirmed in 12 of 39 chapters
+- id: god-s-dwelling
+  en:
+  - god's dwelling
+  zh_hant: 神的家
+  category: term
+  review: true
+# confirmed in 16 of 49 chapters
+- id: god-s-chosen
+  en:
+  - god's chosen
+  zh_hant: 神所揀選的人
+  category: term
+  review: true
+# confirmed in 1 of 30 chapters
+- id: god-s-building
+  en:
+  - god's building
+  zh_hant: 神永遠建築
+  category: term
+  review: true
+# confirmed in 11 of 36 chapters
+- id: god-s-dwelling-place
+  en:
+  - god's dwelling place
+  zh_hant: 神的家
+  category: term
+  review: true
+# confirmed in 3 of 14 chapters
+- id: manner-of-life
+  en:
+  - manner of life
+  zh_hant: 生活樣式
+  category: term
+  review: true
+# confirmed in 2 of 22 chapters
+- id: lord-s-coming
+  en:
+  - lord's coming
+  zh_hant: 主回來的時候
+  category: term
+  review: true
+# confirmed in 1 of 27 chapters
+- id: death-of-christ
+  en:
+  - death of christ
+  zh_hant: 基督的替死
+  category: term
+  review: true
+# confirmed in 12 of 40 chapters
+- id: god-s-chosen-people
+  en:
+  - god's chosen people
+  zh_hant: 神所揀選的人
+  category: term
+  review: true
+# confirmed in 10 of 25 chapters
+- id: built-up
+  en:
+  - built up
+  zh_hant: 建立
+  category: term
+  review: true
+# confirmed in 5 of 21 chapters
+- id: coming-age
+  en:
+  - coming age
+  zh_hant: 過程
+  category: term
+  review: true
+# confirmed in 8 of 22 chapters
+- id: fallen-man
+  en:
+  - fallen man
+  zh_hant: 敗壞
+  category: term
+  review: true
+# confirmed in 1 of 37 chapters
+- id: carried-out
+  en:
+  - carried out
+  zh_hant: 執行了
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: lover-of-christ
+  en:
+  - lover of christ
+  zh_hant: 愛基督者
+  category: term
+  review: true
+# confirmed in 1 of 20 chapters
+- id: inward-parts
+  en:
+  - inward parts
+  zh_hant: 內裏的部分
+  category: term
+  review: true
+# confirmed in 1 of 36 chapters
+- id: set-up
+  en:
+  - set up
+  zh_hant: 立了先例
+  category: term
+  review: true
+# confirmed in 3 of 29 chapters
+- id: according-to-the-context
+  en:
+  - according to the context
+  zh_hant: 根據上下文
+  category: term
+  review: true
+# confirmed in 1 of 23 chapters
+- id: good-and-evil
+  en:
+  - good and evil
+  zh_hant: 良善和邪惡
+  category: term
+  review: true
+# confirmed in 3 of 22 chapters
+- id: present-age
+  en:
+  - present age
+  zh_hant: 現今的世代
+  category: term
+  review: true
+# confirmed in 1 of 24 chapters
+- id: used-by-god
+  en:
+  - used by god
+  zh_hant: 神主宰的用
+  category: term
+  review: true
+# confirmed in 1 of 13 chapters
+- id: name-of-the-lord
+  en:
+  - name of the lord
+  zh_hant: 耶和華的名
+  category: term
+  review: true
+# confirmed in 1 of 13 chapters
+- id: person-of-christ
+  en:
+  - person of christ
+  zh_hant: 基督人位
+  category: term
+  review: true
+# confirmed in 1 of 25 chapters
+- id: redeemed-people
+  en:
+  - redeemed people
+  zh_hant: 蒙救贖的罪人
+  category: term
+  review: true
+# confirmed in 4 of 15 chapters
+- id: living-water
+  en:
+  - living water
+  zh_hant: 生命水
+  category: term
+  review: true
+# confirmed in 7 of 17 chapters
+- id: blood-of-christ
+  en:
+  - blood of christ
+  zh_hant: 基督救贖的血
+  category: term
+  review: true
+# confirmed in 1 of 25 chapters
+- id: enjoyment-of-god
+  en:
+  - enjoyment of god
+  zh_hant: 完滿的享受神
+  category: term
+  review: true
+# confirmed in 5 of 21 chapters
+- id: god-s-redeemed
+  en:
+  - god's redeemed
+  zh_hant: 神所救贖的人
+  category: term
+  review: true
+# confirmed in 6 of 13 chapters
+- id: outer-court
+  en:
+  - outer court
+  zh_hant: 外院子
+  category: term
+  review: true
+# confirmed in 3 of 19 chapters
+- id: people-of-god
+  en:
+  - people of god
+  zh_hant: 神所有的子民
+  category: term
+  review: true
+# confirmed in 2 of 17 chapters
+- id: poured-out
+  en:
+  - poured out
+  zh_hant: 傾倒出來
+  category: term
+  review: true
+# confirmed in 5 of 27 chapters
+- id: god-according
+  en:
+  - god according
+  zh_hant: 按照
+  category: term
+  review: true
+# confirmed in 3 of 24 chapters
+- id: material-things
+  en:
+  - material things
+  zh_hant: 物質的事
+  category: term
+  review: true
+# confirmed in 8 of 21 chapters
+- id: preaching-of-the-gospel
+  en:
+  - preaching of the gospel
+  zh_hant: 福音的傳揚
+  category: term
+  review: true
+# confirmed in 3 of 14 chapters
+- id: daily-life
+  en:
+  - daily life
+  zh_hant: 日常的生活行動
+  category: term
+  review: true
+# confirmed in 3 of 16 chapters
+- id: glory-of-god
+  en:
+  - glory of god
+  zh_hant: 神的榮光
+  category: term
+  review: true
+# confirmed in 4 of 25 chapters
+- id: created-by-god
+  en:
+  - created by god
+  zh_hant: 神造人
+  category: term
+  review: true
+# confirmed in 1 of 24 chapters
+- id: god-s-intention
+  en:
+  - god's intention
+  zh_hant: 神造人的心意
+  category: term
+  review: true
+# confirmed in 3 of 12 chapters
+- id: unto-death
+  en:
+  - unto death
+  zh_hant: 至死
+  category: term
+  review: true
+# confirmed in 3 of 21 chapters
+- id: god-s-eternal-purpose
+  en:
+  - god's eternal purpose
+  zh_hant: 神聖經綸
+  category: term
+  review: true
+# confirmed in 1 of 18 chapters
+- id: human-living
+  en:
+  - human living
+  zh_hant: 實際生活
+  category: term
+  review: true
+# confirmed in 6 of 23 chapters
+- id: life-of-christ
+  en:
+  - life of christ
+  zh_hant: 基督生命
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: law-of-the-spirit-of-life
+  en:
+  - law of the spirit of life
+  zh_hant: 生命的律
+  category: term
+  review: true
+# confirmed in 10 of 24 chapters
+- id: cut-off
+  en:
+  - cut off
+  zh_hant: 剪除
+  category: term
+  review: true
+# confirmed in 2 of 17 chapters
+- id: god-s-testimony
+  en:
+  - god's testimony
+  zh_hant: 神在地上的見證
+  category: term
+  review: true
+# confirmed in 1 of 15 chapters
+- id: god-s-life
+  en:
+  - god's life
+  zh_hant: 神生命
+  category: term
+  review: true
+# confirmed in 6 of 16 chapters
+- id: natural-man
+  en:
+  - natural man
+  zh_hant: 天然人
+  category: term
+  review: true
+# confirmed in 4 of 18 chapters
+- id: full-salvation
+  en:
+  - full salvation
+  zh_hant: 神完滿的救恩
+  category: term
+  review: true
+# confirmed in 1 of 15 chapters
+- id: god-s-governmental
+  en:
+  - god's governmental
+  zh_hant: 神的行政管理
+  category: term
+  review: true
+# confirmed in 2 of 19 chapters
+- id: sons-of-god
+  en:
+  - sons of god
+  zh_hant: 神的兒子們
+  category: term
+  review: true
+# confirmed in 5 of 12 chapters
+- id: daily-walk
+  en:
+  - daily walk
+  zh_hant: 日常行事
+  category: term
+  review: true
+# confirmed in 7 of 15 chapters
+- id: growth-in-life
+  en:
+  - growth in life
+  zh_hant: 生命長大
+  category: term
+  review: true
+# confirmed in 1 of 15 chapters
+- id: holy-people
+  en:
+  - holy people
+  zh_hant: 神聖民
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: things-of-god
+  en:
+  - things of god
+  zh_hant: 神聖的事物
+  category: term
+  review: true
+# confirmed in 5 of 21 chapters
+- id: god-s-enemy
+  en:
+  - god's enemy
+  zh_hant: 神仇敵
+  category: term
+  review: true
+# confirmed in 1 of 19 chapters
+- id: redemption-of-christ
+  en:
+  - redemption of christ
+  zh_hant: 基督完全的救贖
+  category: term
+  review: true
+# confirmed in 2 of 18 chapters
+- id: embodiment-of-the-triune
+  en:
+  - embodiment of the triune
+  zh_hant: 基督作神的具體化身
+  category: term
+  review: true
+# confirmed in 2 of 18 chapters
+- id: embodiment-of-the-triune-god
+  en:
+  - embodiment of the triune god
+  zh_hant: 基督作神的具體化身
+  category: term
+  review: true
+# confirmed in 1 of 18 chapters
+- id: live-a-life
+  en:
+  - live a life
+  zh_hant: 過信心的生活
+  category: term
+  review: true
+# confirmed in 2 of 10 chapters
+- id: divine-reality
+  en:
+  - divine reality
+  zh_hant: 是靈的神
+  category: term
+  review: true
+# confirmed in 1 of 14 chapters
+- id: first-part
+  en:
+  - first part
+  zh_hant: 頭一段
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: law-of-sin
+  en:
+  - law of sin
+  zh_hant: 罪的律
+  category: term
+  review: true
+# confirmed in 7 of 17 chapters
+- id: processed-triune
+  en:
+  - processed triune
+  zh_hant: 經過過程之三一神
+  category: term
+  review: true
+# confirmed in 7 of 17 chapters
+- id: processed-triune-god
+  en:
+  - processed triune god
+  zh_hant: 經過過程之三一神
+  category: term
+  review: true
+# confirmed in 5 of 18 chapters
+- id: proper-church
+  en:
+  - proper church
+  zh_hant: 正確的召會生活
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: cast-out
+  en:
+  - cast out
+  zh_hant: 扔在外面的
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: divine-glory
+  en:
+  - divine glory
+  zh_hant: 神的榮耀
+  category: term
+  review: true
+# confirmed in 4 of 13 chapters
+- id: first-time
+  en:
+  - first time
+  zh_hant: 頭一次
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: roman-catholic-church
+  en:
+  - roman catholic church
+  zh_hant: 背道之羅馬天主教
+  category: term
+  review: true
+# confirmed in 1 of 16 chapters
+- id: god-s-ordination
+  en:
+  - god's ordination
+  zh_hant: 神的命定與安排
+  category: term
+  review: true
+# confirmed in 4 of 15 chapters
+- id: god-s-sovereignty
+  en:
+  - god's sovereignty
+  zh_hant: 神主宰
+  category: term
+  review: true
+# confirmed in 7 of 19 chapters
+- id: land-of-canaan
+  en:
+  - land of canaan
+  zh_hant: 迦南美地
+  category: term
+  review: true
+# confirmed in 4 of 19 chapters
+- id: ordained-by-god
+  en:
+  - ordained by god
+  zh_hant: 神所命定的
+  category: term
+  review: true
+# confirmed in 5 of 17 chapters
+- id: proper-church-life
+  en:
+  - proper church life
+  zh_hant: 正確的召會生活
+  category: term
+  review: true
+# confirmed in 5 of 17 chapters
+- id: god-sent
+  en:
+  - god sent
+  zh_hant: 神打發
+  category: term
+  review: true
+# confirmed in 7 of 17 chapters
+- id: god-s-desire
+  en:
+  - god's desire
+  zh_hant: 神的願望
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: god-s-redeemed-people
+  en:
+  - god's redeemed people
+  zh_hant: 蒙救贖的罪人
+  category: term
+  review: true
+# confirmed in 1 of 15 chapters
+- id: half-years
+  en:
+  - half years
+  zh_hant: 半年
+  category: term
+  review: true
+# confirmed in 3 of 15 chapters
+- id: live-christ
+  en:
+  - live christ
+  zh_hant: 活神
+  category: term
+  review: true
+# confirmed in 3 of 15 chapters
+- id: many-sons
+  en:
+  - many sons
+  zh_hant: 多子
+  category: term
+  review: true
+# confirmed in 6 of 13 chapters
+- id: seven-days
+  en:
+  - seven days
+  zh_hant: 七日
+  category: term
+  review: true
+# confirmed in 2 of 12 chapters
+- id: brought-forth
+  en:
+  - brought forth
+  zh_hant: 所產生的
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: christ-as-the-sin-offering
+  en:
+  - christ as the sin offering
+  zh_hant: 基督作為贖罪祭
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: christ-s-life
+  en:
+  - christ's life
+  zh_hant: 活的基督
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: church-as-the-body-of-christ
+  en:
+  - church as the body of christ
+  zh_hant: 基督身體的召會
+  category: term
+  review: true
+# confirmed in 5 of 11 chapters
+- id: corporate-christ
+  en:
+  - corporate christ
+  zh_hant: 團體基督
+  category: term
+  review: true
+# confirmed in 2 of 12 chapters
+- id: lord-s-second-coming
+  en:
+  - lord's second coming
+  zh_hant: 主的來臨
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: lord-s-supper
+  en:
+  - lord's supper
+  zh_hant: 救主的晚餐
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: name-of-jesus
+  en:
+  - name of jesus
+  zh_hant: 耶穌尊大的名
+  category: term
+  review: true
+# confirmed in 6 of 16 chapters
+- id: god-s-move
+  en:
+  - god's move
+  zh_hant: 神的行動
+  category: term
+  review: true
+# confirmed in 6 of 15 chapters
+- id: god-s-satisfaction
+  en:
+  - god's satisfaction
+  zh_hant: 神的滿足
+  category: term
+  review: true
+# confirmed in 3 of 17 chapters
+- id: shortened-form
+  en:
+  - shortened form
+  zh_hant: 縮寫
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: begotten-of-god
+  en:
+  - begotten of god
+  zh_hant: 由神所生
+  category: term
+  review: true
+# confirmed in 1 of 11 chapters
+- id: god-desires
+  en:
+  - god desires
+  zh_hant: 神要求
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: law-of-the-spirit
+  en:
+  - law of the spirit
+  zh_hant: 生命的律
+  category: term
+  review: true
+# confirmed in 4 of 10 chapters
+- id: out-of-death
+  en:
+  - out of death
+  zh_hant: 從死裏復活
+  category: term
+  review: true
+# confirmed in 2 of 15 chapters
+- id: god-came
+  en:
+  - god came
+  zh_hant: 神來
+  category: term
+  review: true
+# confirmed in 6 of 14 chapters
+- id: god-gave
+  en:
+  - god gave
+  zh_hant: 神給
+  category: term
+  review: true
+# confirmed in 1 of 13 chapters
+- id: god-s-dealing
+  en:
+  - god's dealing
+  zh_hant: 神的行政管理
+  category: term
+  review: true
+# confirmed in 2 of 15 chapters
+- id: hand-of-god
+  en:
+  - hand of god
+  zh_hant: 神的手
+  category: term
+  review: true
+# confirmed in 5 of 14 chapters
+- id: lamb-of-god
+  en:
+  - lamb of god
+  zh_hant: 羊羔
+  category: term
+  review: true
+# confirmed in 3 of 12 chapters
+- id: manifestation-of-the-kingdom
+  en:
+  - manifestation of the kingdom
+  zh_hant: 國度的實際
+  category: term
+  review: true
+# confirmed in 3 of 14 chapters
+- id: northern-kingdom
+  en:
+  - northern kingdom
+  zh_hant: 北國
+  category: term
+  review: true
+# confirmed in 5 of 14 chapters
+- id: take-christ
+  en:
+  - take christ
+  zh_hant: 取用基督
+  category: term
+  review: true
+# confirmed in 1 of 13 chapters
+- id: according-to-the-law
+  en:
+  - according to the law
+  zh_hant: 照著律法的作法
+  category: term
+  review: true
+# confirmed in 1 of 13 chapters
+- id: back-to-god
+  en:
+  - back to god
+  zh_hant: 獻回給祂
+  category: term
+  review: true
+# confirmed in 1 of 13 chapters
+- id: christ-as-the-embodiment
+  en:
+  - christ as the embodiment
+  zh_hant: 基督作神的見證
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: christ-died
+  en:
+  - christ died
+  zh_hant: 基督已經為他們的罪死了
+  category: term
+  review: true
+# confirmed in 4 of 12 chapters
+- id: sinful-nature
+  en:
+  - sinful nature
+  zh_hant: 有罪的性情
+  category: term
+  review: true
+# confirmed in 6 of 15 chapters
+- id: take-care
+  en:
+  - take care
+  zh_hant: 照顧
+  category: term
+  review: true
+# confirmed in 2 of 14 chapters
+- id: twelve-tribes
+  en:
+  - twelve tribes
+  zh_hant: 十二個兒子
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: concerning-the-person-of-christ
+  en:
+  - concerning the person of christ
+  zh_hant: 關乎基督身位
+  category: term
+  review: true
+# confirmed in 1 of 13 chapters
+- id: according-to-the-divine
+  en:
+  - according to the divine
+  zh_hant: 神聖決議
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: christ-to-god
+  en:
+  - christ to god
+  zh_hant: 將基督獻給神
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: end-of-this-age
+  en:
+  - end of this age
+  zh_hant: 今世末了
+  category: term
+  review: true
+# confirmed in 3 of 13 chapters
+- id: first-four
+  en:
+  - first four
+  zh_hant: 頭四個
+  category: term
+  review: true
+# confirmed in 3 of 13 chapters
+- id: god-made
+  en:
+  - god made
+  zh_hant: 創造
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: god-s-holiness
+  en:
+  - god's holiness
+  zh_hant: 神聖別的榮耀
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: god-s-promised
+  en:
+  - god's promised
+  zh_hant: 神應許之產業
+  category: term
+  review: true
+# confirmed in 2 of 14 chapters
+- id: last-three
+  en:
+  - last three
+  zh_hant: 後三個
+  category: term
+  review: true
+# confirmed in 4 of 14 chapters
+- id: sent-by-god
+  en:
+  - sent by god
+  zh_hant: 受神差遣
+  category: term
+  review: true
+# confirmed in 1 of 14 chapters
+- id: set-forth
+  en:
+  - set forth
+  zh_hant: 申述
+  category: term
+  review: true
+# confirmed in 4 of 11 chapters
+- id: spiritual-things
+  en:
+  - spiritual things
+  zh_hant: 屬靈的事物
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: take-away
+  en:
+  - take away
+  zh_hant: 取去
+  category: term
+  review: true
+# confirmed in 4 of 13 chapters
+- id: take-possession
+  en:
+  - take possession
+  zh_hant: 取得
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: give-life
+  en:
+  - give life
+  zh_hant: 生命分賜
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: god-s-spirit
+  en:
+  - god's spirit
+  zh_hant: 神在祂經綸之靈
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: gospel-of-the-kingdom
+  en:
+  - gospel of the kingdom
+  zh_hant: 國度福音
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: move-on-earth
+  en:
+  - move on earth
+  zh_hant: 神在地上的權益和行動
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: person-and-work
+  en:
+  - person and work
+  zh_hant: 人位和工作
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: pouring-out
+  en:
+  - pouring out
+  zh_hant: 澆奠
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: revelation-concerning-christ
+  en:
+  - revelation concerning christ
+  zh_hant: 神聖啟示
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: testimony-of-jesus
+  en:
+  - testimony of jesus
+  zh_hant: 耶穌作見證
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: brotherly-love
+  en:
+  - brotherly love
+  zh_hant: 兄弟之愛
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: eternal-glory
+  en:
+  - eternal glory
+  zh_hant: 永遠榮耀
+  category: term
+  review: true
+# confirmed in 5 of 12 chapters
+- id: carried-away
+  en:
+  - carried away
+  zh_hant: 帶回
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: christ-s-victory
+  en:
+  - christ's victory
+  zh_hant: 基督的得勝
+  category: term
+  review: true
+# confirmed in 3 of 12 chapters
+- id: church-as-the-body
+  en:
+  - church as the body
+  zh_hant: 基督身體的召會
+  category: term
+  review: true
+# confirmed in 2 of 11 chapters
+- id: coming-of-christ
+  en:
+  - coming of christ
+  zh_hant: 基督的再來
+  category: term
+  review: true
+# confirmed in 2 of 11 chapters
+- id: god-in-resurrection
+  en:
+  - god in resurrection
+  zh_hant: 復活生命
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: god-used
+  en:
+  - god used
+  zh_hant: 神主宰的使用
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: god-s-calling
+  en:
+  - god's calling
+  zh_hant: 神的呼召
+  category: term
+  review: true
+# confirmed in 3 of 12 chapters
+- id: good-things
+  en:
+  - good things
+  zh_hant: 好事
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: keep-the-law
+  en:
+  - keep the law
+  zh_hant: 謹守遵行
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: negative-things
+  en:
+  - negative things
+  zh_hant: 消極的東西
+  category: term
+  review: true
+# confirmed in 5 of 12 chapters
+- id: redeeming-blood
+  en:
+  - redeeming blood
+  zh_hant: 基督救贖的血
+  category: term
+  review: true
+# confirmed in 5 of 12 chapters
+- id: word-spoken
+  en:
+  - word spoken
+  zh_hant: 所說的話
+  category: term
+  review: true
+# confirmed in 4 of 12 chapters
+- id: work-together
+  en:
+  - work together
+  zh_hant: 同工
+  category: term
+  review: true
+# confirmed in 1 of 12 chapters
+- id: accomplishing-of-his-economy
+  en:
+  - accomplishing of his economy
+  zh_hant: 完成神關於基督的經綸
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: apostate-roman
+  en:
+  - apostate roman
+  zh_hant: 背道之羅馬天主教
+  category: term
+  review: true
+# confirmed in 2 of 12 chapters
+- id: appointed-by-god
+  en:
+  - appointed by god
+  zh_hant: 神所設立
+  category: term
+  review: true
+# confirmed in 1 of 11 chapters
+- id: bountiful-supply
+  en:
+  - bountiful supply
+  zh_hant: 豐足
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: christ-in-resurrection
+  en:
+  - christ in resurrection
+  zh_hant: 復活裏被基督所頂替
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: christ-s-person
+  en:
+  - christ's person
+  zh_hant: 祂的人位
+  category: term
+  review: true
+# confirmed in 4 of 11 chapters
+- id: first-coming
+  en:
+  - first coming
+  zh_hant: 第一次來臨
+  category: term
+  review: true
+# confirmed in 5 of 11 chapters
+- id: firstborn-son-of-god
+  en:
+  - firstborn son of god
+  zh_hant: 神的兒子
+  category: term
+  review: true
+# confirmed in 2 of 10 chapters
+- id: god-has-given
+  en:
+  - god has given
+  zh_hant: 神所賜給
+  category: term
+  review: true
+# confirmed in 4 of 11 chapters
+- id: god-on-earth
+  en:
+  - god on earth
+  zh_hant: 神在地上的國
+  category: term
+  review: true
+# confirmed in 4 of 12 chapters
+- id: god-s-full-salvation
+  en:
+  - god's full salvation
+  zh_hant: 神完滿的救恩
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: god-s-way
+  en:
+  - god's way
+  zh_hant: 神的路
+  category: term
+  review: true
+# confirmed in 4 of 12 chapters
+- id: god-s-work
+  en:
+  - god's work
+  zh_hant: 神的工作
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: gospel-of-god
+  en:
+  - gospel of god
+  zh_hant: 新約福音
+  category: term
+  review: true
+# confirmed in 1 of 11 chapters
+- id: himself-to-god
+  en:
+  - himself to god
+  zh_hant: 將自己奉獻給神
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: human-government
+  en:
+  - human government
+  zh_hant: 人治
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: living-christ
+  en:
+  - living christ
+  zh_hant: 活的基督
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: lord-s-work
+  en:
+  - lord's work
+  zh_hant: 救贖工作
+  category: term
+  review: true
+# confirmed in 1 of 11 chapters
+- id: man-according
+  en:
+  - man according
+  zh_hant: 照著神的人
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: mentioned-in-the-preceding
+  en:
+  - mentioned in the preceding
+  zh_hant: 前段
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: seventh-trumpet
+  en:
+  - seventh trumpet
+  zh_hant: 第七號吹響時
+  category: term
+  review: true
+# confirmed in 2 of 11 chapters
+- id: testament-time
+  en:
+  - testament time
+  zh_hant: 舊約時期
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: christ-as-the-life-supply
+  en:
+  - christ as the life supply
+  zh_hant: 基督作生命的供應
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: church-meetings
+  en:
+  - church meetings
+  zh_hant: 召會的聚會
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: head-covering
+  en:
+  - head covering
+  zh_hant: 蒙頭
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: healthy-words
+  en:
+  - healthy words
+  zh_hant: 健康的教
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: heavens-and-the-earth
+  en:
+  - heavens and the earth
+  zh_hant: 諸天和地
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: throne-of-god
+  en:
+  - throne of god
+  zh_hant: 神和羔羊的寶座
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: universal-church
+  en:
+  - universal church
+  zh_hant: 宇宙的召會
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: bread-of-life
+  en:
+  - bread of life
+  zh_hant: 生命之餅
+  category: term
+  review: true
+# confirmed in 2 of 11 chapters
+- id: born-of-god
+  en:
+  - born of god
+  zh_hant: 由神所生
+  category: term
+  review: true
+# confirmed in 1 of 11 chapters
+- id: chosen-by-god
+  en:
+  - chosen by god
+  zh_hant: 神所選擇
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: christ-s-blood
+  en:
+  - christ's blood
+  zh_hant: 基督救贖的血
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: christ-s-coming
+  en:
+  - christ's coming
+  zh_hant: 基督的來臨
+  category: term
+  review: true
+# confirmed in 3 of 10 chapters
+- id: christ-s-crucifixion
+  en:
+  - christ's crucifixion
+  zh_hant: 基督的釘十字架
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: christ-s-lover
+  en:
+  - christ's lover
+  zh_hant: 愛基督者
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: consummated-triune-god
+  en:
+  - consummated triune god
+  zh_hant: 經過過程的三一神
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: eternal-kingdom
+  en:
+  - eternal kingdom
+  zh_hant: 永遠經綸
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: first-two
+  en:
+  - first two
+  zh_hant: 頭兩個
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: four-corners
+  en:
+  - four corners
+  zh_hant: 四角
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: god-in-his-house
+  en:
+  - god in his house
+  zh_hant: 神的家中
+  category: term
+  review: true
+# confirmed in 1 of 11 chapters
+- id: god-s-nature
+  en:
+  - god's nature
+  zh_hant: 神聖構成
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: going-up
+  en:
+  - going up
+  zh_hant: 上行
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: going-up-to-zion
+  en:
+  - going up to zion
+  zh_hant: 上行之歌
+  category: term
+  review: true
+# confirmed in 4 of 11 chapters
+- id: good-news
+  en:
+  - good news
+  zh_hant: 好消息
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: lifted-up
+  en:
+  - lifted up
+  zh_hant: 舉手
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: lord-s-death
+  en:
+  - lord's death
+  zh_hant: 主受死的
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: many-ancient
+  en:
+  - many ancient
+  zh_hant: 許多古譯本
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: offer-christ
+  en:
+  - offer christ
+  zh_hant: 把基督獻給神
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: teaching-concerning
+  en:
+  - teaching concerning
+  zh_hant: 論到
+  category: term
+  review: true
+# confirmed in 5 of 11 chapters
+- id: things-mentioned
+  en:
+  - things mentioned
+  zh_hant: 所說的事
+  category: term
+  review: true
+# confirmed in 5 of 11 chapters
+- id: took-the-lead
+  en:
+  - took the lead
+  zh_hant: 帶頭
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: truth-concerning
+  en:
+  - truth concerning
+  zh_hant: 實情
+  category: term
+  review: true
+# confirmed in 3 of 11 chapters
+- id: up-to-zion
+  en:
+  - up to zion
+  zh_hant: 上行之歌
+  category: term
+  review: true
+# confirmed in 2 of 2 chapters
+- id: apostate-roman-church
+  en:
+  - apostate roman church
+  zh_hant: 背道的羅馬教
+  category: term
+  review: true
+# confirmed in 2 of 2 chapters
+- id: church-meeting
+  en:
+  - church meeting
+  zh_hant: 召會
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: concerns-christ
+  en:
+  - concerns christ
+  zh_hant: 關乎基督
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: life-in-resurrection
+  en:
+  - life in resurrection
+  zh_hant: 復活裏的生命
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: living-word
+  en:
+  - living word
+  zh_hant: 活話
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: out-of-heaven
+  en:
+  - out of heaven
+  zh_hant: 從諸天出來
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: purpose-of-god
+  en:
+  - purpose of god
+  zh_hant: 神的目的
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: sinner-who-is-to-be-cleansed
+  en:
+  - sinner who is to be cleansed
+  zh_hant: 求潔淨的罪人
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: verb-form
+  en:
+  - verb form
+  zh_hant: 動詞形式
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: accomplishing-of-god-s-eternal
+  en:
+  - accomplishing of god's eternal
+  zh_hant: 神聖經綸的完成
+  category: term
+  review: true
+# confirmed in 3 of 10 chapters
+- id: called-by-god
+  en:
+  - called by god
+  zh_hant: 蒙了神的呼召
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: comes-out
+  en:
+  - comes out
+  zh_hant: 所出
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: concerning-the-person
+  en:
+  - concerning the person
+  zh_hant: 關乎基督身位
+  category: term
+  review: true
+# confirmed in 2 of 10 chapters
+- id: created-man
+  en:
+  - created man
+  zh_hant: 受造的人
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: eternal-redemption
+  en:
+  - eternal redemption
+  zh_hant: 神永遠的救贖
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: eternity-future
+  en:
+  - eternity future
+  zh_hant: 終極完成
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: father-and-the-son
+  en:
+  - father and the son
+  zh_hant: 父和子
+  category: term
+  review: true
+# confirmed in 2 of 10 chapters
+- id: first-three
+  en:
+  - first three
+  zh_hant: 頭三條
+  category: term
+  review: true
+# confirmed in 3 of 10 chapters
+- id: forth-christ
+  en:
+  - forth christ
+  zh_hant: 產生基督
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: full-of-life
+  en:
+  - full of life
+  zh_hant: 充滿了生命
+  category: term
+  review: true
+# confirmed in 2 of 10 chapters
+- id: given-by-god
+  en:
+  - given by god
+  zh_hant: 神所賜給
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: god-s-anointed
+  en:
+  - god's anointed
+  zh_hant: 神受膏者
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: heart-s-desire
+  en:
+  - heart's desire
+  zh_hant: 心意
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: law-of-moses
+  en:
+  - law of moses
+  zh_hant: 摩西律法
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: man-was-created
+  en:
+  - man was created
+  zh_hant: 神造人
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: out-of-god-s-economy
+  en:
+  - out of god's economy
+  zh_hant: 神聖別
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: people-on-earth
+  en:
+  - people on earth
+  zh_hant: 在地上與神是一的人
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: probably-referring
+  en:
+  - probably referring
+  zh_hant: 大概指
+  category: term
+  review: true
+# confirmed in 3 of 10 chapters
+- id: remnant-of-israel
+  en:
+  - remnant of israel
+  zh_hant: 以色列餘民
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: southern-kingdom
+  en:
+  - southern kingdom
+  zh_hant: 南國
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: time-of-the-great
+  en:
+  - time of the great
+  zh_hant: 大災難時期
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: time-of-the-great-tribulation
+  en:
+  - time of the great tribulation
+  zh_hant: 大災難時期
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: took-away
+  en:
+  - took away
+  zh_hant: 奪走
+  category: term
+  review: true
+# confirmed in 1 of 10 chapters
+- id: two-sections
+  en:
+  - two sections
+  zh_hant: 兩個餅
+  category: term
+  review: true
+# confirmed in 3 of 10 chapters
+- id: two-things
+  en:
+  - two things
+  zh_hant: 二者
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: union-with-christ
+  en:
+  - union with christ
+  zh_hant: 與祂的聯合
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: absolutely-for-god
+  en:
+  - absolutely for god
+  zh_hant: 絕對為神而活
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: accomplished-redemption
+  en:
+  - accomplished redemption
+  zh_hant: 完成了救贖
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: according-to-the-principle
+  en:
+  - according to the principle
+  zh_hant: 按照
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: became-a-man
+  en:
+  - became a man
+  zh_hant: 成為肉體
+  category: term
+  review: true
+# confirmed in 3 of 9 chapters
+- id: centrality-and-universality
+  en:
+  - centrality and universality
+  zh_hant: 中心和普及
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: christ-as-our-sin-offering
+  en:
+  - christ as our sin offering
+  zh_hant: 作我們贖罪祭的基督
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: christ-comes
+  en:
+  - christ comes
+  zh_hant: 基督回來時
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: christ-will-come
+  en:
+  - christ will come
+  zh_hant: 基督要來
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: christian-faith
+  en:
+  - christian faith
+  zh_hant: 純正的基督徒信仰
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: different-kinds
+  en:
+  - different kinds
+  zh_hant: 各種的
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: fulfill-god-s-purpose
+  en:
+  - fulfill god's purpose
+  zh_hant: 完成神定旨
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: god-s-law
+  en:
+  - god's law
+  zh_hant: 神律法
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: god-s-righteous-judgment
+  en:
+  - god's righteous judgment
+  zh_hant: 神的審判
+  category: term
+  review: true
+# confirmed in 3 of 9 chapters
+- id: god-s-throne
+  en:
+  - god's throne
+  zh_hant: 神寶座
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: idol-worship
+  en:
+  - idol worship
+  zh_hant: 偶像敬拜
+  category: term
+  review: true
+# confirmed in 2 of 9 chapters
+- id: old-testament-time
+  en:
+  - old testament time
+  zh_hant: 舊約時期
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: outward-expression
+  en:
+  - outward expression
+  zh_hant: 外面的彰顯
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: people-according
+  en:
+  - people according
+  zh_hant: 按著
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: practical-christian
+  en:
+  - practical christian
+  zh_hant: 基督徒實行之完全的美德
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: son-and-the-father
+  en:
+  - son and the father
+  zh_hant: 子和父
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: taking-care
+  en:
+  - taking care
+  zh_hant: 照管
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: testament-saints
+  en:
+  - testament saints
+  zh_hant: 舊約的聖徒
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: triune-god-in-resurrection
+  en:
+  - triune god in resurrection
+  zh_hant: 復活之三一神
+  category: term
+  review: true
+# confirmed in 4 of 9 chapters
+- id: unsearchable-riches
+  en:
+  - unsearchable riches
+  zh_hant: 追測不盡之豐富
+  category: term
+  review: true
+# confirmed in 1 of 9 chapters
+- id: way-of-life
+  en:
+  - way of life
+  zh_hant: 生命的路
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: apostate-roman-catholic-church
+  en:
+  - apostate roman catholic church
+  zh_hant: 背道之羅馬天主教
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: burned-up
+  en:
+  - burned up
+  zh_hant: 燒掉
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: christ-alone
+  en:
+  - christ alone
+  zh_hant: 獨一的
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: christ-as-our-high-priest
+  en:
+  - christ as our high priest
+  zh_hant: 基督作我們的大祭司
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: court-of-the-tabernacle
+  en:
+  - court of the tabernacle
+  zh_hant: 外院子
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-in-his-economy
+  en:
+  - god in his economy
+  zh_hant: 神在祂經綸裏
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: god-in-the-flesh
+  en:
+  - god in the flesh
+  zh_hant: 神在肉體
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: going-out
+  en:
+  - going out
+  zh_hant: 進出往來
+  category: term
+  review: true
+# confirmed in 2 of 2 chapters
+- id: heavenly-father
+  en:
+  - heavenly father
+  zh_hant: 天父
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: life-on-earth
+  en:
+  - life on earth
+  zh_hant: 在地上的人生
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: lord-comes
+  en:
+  - lord comes
+  zh_hant: 主眷臨
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: prepared-by-god
+  en:
+  - prepared by god
+  zh_hant: 神所豫備的
+  category: term
+  review: true
+# confirmed in 2 of 3 chapters
+- id: remembrance-of-the-lord
+  en:
+  - remembrance of the lord
+  zh_hant: 擘餅記念
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: walk-by-the-spirit
+  en:
+  - walk by the spirit
+  zh_hant: 憑那靈而行
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: water-of-baptism
+  en:
+  - water of baptism
+  zh_hant: 受浸之水
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: whatever-god
+  en:
+  - whatever god
+  zh_hant: 神的所是
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: years-old
+  en:
+  - years old
+  zh_hant: 三歲
+  category: term
+  review: true
+# confirmed in 1 of 2 chapters
+- id: mystery-of-godliness
+  en:
+  - mystery of godliness
+  zh_hant: 敬虔的奧祕
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: things-in-heaven
+  en:
+  - things in heaven
+  zh_hant: 天上之物
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: according-to-god-s-ordination
+  en:
+  - according to god's ordination
+  zh_hant: 照神的命定與安排
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: carrying-out-of-his-economy
+  en:
+  - carrying out of his economy
+  zh_hant: 執行神的經綸
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: cast-into-the-lake-of-fire
+  en:
+  - cast into the lake of fire
+  zh_hant: 永遠被扔在火湖裏
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: christ-as-life
+  en:
+  - christ as life
+  zh_hant: 基督作光照
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: christ-as-the-embodiment-of-god
+  en:
+  - christ as the embodiment of god
+  zh_hant: 基督作神的見證
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: christ-as-the-life
+  en:
+  - christ as the life
+  zh_hant: 基督作生命的供應
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: coming-christ
+  en:
+  - coming christ
+  zh_hant: 基督第二次來時
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: crucified-and-resurrected
+  en:
+  - crucified and resurrected
+  zh_hant: 釘十字架並復活
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: daily-living
+  en:
+  - daily living
+  zh_hant: 日常行事
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: dwelling-place-on-earth
+  en:
+  - dwelling place on earth
+  zh_hant: 地上作祂的居所
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: experiences-of-christ
+  en:
+  - experiences of christ
+  zh_hant: 基督豐富經歷
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: fulfillment-of-his-purpose
+  en:
+  - fulfillment of his purpose
+  zh_hant: 完成神的定旨
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: god-and-christ
+  en:
+  - god and christ
+  zh_hant: 神與基督
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: god-and-his-people
+  en:
+  - god and his people
+  zh_hant: 神和祂子民
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: god-expressed
+  en:
+  - god expressed
+  zh_hant: 表明出來
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: god-took
+  en:
+  - god took
+  zh_hant: 神將
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: god-s-condemnation
+  en:
+  - god's condemnation
+  zh_hant: 神的定罪之下
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: god-s-power
+  en:
+  - god's power
+  zh_hant: 神在祂恩典中的大能
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: himself-into-man
+  en:
+  - himself into man
+  zh_hant: 將祂自己分賜到人裏面
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: human-concept
+  en:
+  - human concept
+  zh_hant: 屬人觀念
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: life-unto
+  en:
+  - life unto
+  zh_hant: 生命所充滿
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: lord-s-presence
+  en:
+  - lord's presence
+  zh_hant: 神的同在
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: many-brothers
+  en:
+  - many brothers
+  zh_hant: 基督許多的弟兄
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: ministers-of-christ
+  en:
+  - ministers of christ
+  zh_hant: 基督的執事
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: old-religion
+  en:
+  - old religion
+  zh_hant: 老舊宗教
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: praise-to-god
+  en:
+  - praise to god
+  zh_hant: 讚美神
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: priests-and-the-levites
+  en:
+  - priests and the levites
+  zh_hant: 祭司與利未人
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: resurrected-and-ascended
+  en:
+  - resurrected and ascended
+  zh_hant: 復活並升天
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: return-to-god
+  en:
+  - return to god
+  zh_hant: 悔改歸向神
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: riches-of-the-divine
+  en:
+  - riches of the divine
+  zh_hant: 大能者
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: shoulder-pieces
+  en:
+  - shoulder pieces
+  zh_hant: 肩帶
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: spirit-himself
+  en:
+  - spirit himself
+  zh_hant: 那靈自己
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: sprinkling-of-the-blood
+  en:
+  - sprinkling of the blood
+  zh_hant: 灑血
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: swallowed-up
+  en:
+  - swallowed up
+  zh_hant: 吞沒
+  category: term
+  review: true
+# confirmed in 3 of 8 chapters
+- id: three-sections
+  en:
+  - three sections
+  zh_hant: 三段
+  category: term
+  review: true
+# confirmed in 1 of 8 chapters
+- id: throughout-the-centuries
+  en:
+  - throughout the centuries
+  zh_hant: 歷世歷代以來
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: time-of-restoration
+  en:
+  - time of restoration
+  zh_hant: 復興的時期
+  category: term
+  review: true
+# confirmed in 2 of 8 chapters
+- id: unique-god
+  en:
+  - unique god
+  zh_hant: 獨一之神
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: vicarious-death
+  en:
+  - vicarious death
+  zh_hant: 代死的過程
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: according-to-god-s-revelation
+  en:
+  - according to god's revelation
+  zh_hant: 照著神的神聖啟
+  category: term
+  review: true
+# confirmed in 1 of 2 chapters
+- id: account-of-christ
+  en:
+  - account of christ
+  zh_hant: 基督的經歷
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: christ-as-the-peace-offering
+  en:
+  - christ as the peace offering
+  zh_hant: 平安祭的基督
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: entire-life
+  en:
+  - entire life
+  zh_hant: 整個人生
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: faith-in-the-lord
+  en:
+  - faith in the lord
+  zh_hant: 相信主
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: follow-the-lord
+  en:
+  - follow the lord
+  zh_hant: 跟隨主
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: god-alone
+  en:
+  - god alone
+  zh_hant: 惟獨神
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: heavenly-ladder
+  en:
+  - heavenly ladder
+  zh_hant: 這梯子
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: high-mountain
+  en:
+  - high mountain
+  zh_hant: 最高峰
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: high-places
+  en:
+  - high places
+  zh_hant: 高處
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: history-of-israel
+  en:
+  - history of israel
+  zh_hant: 以色列的歷史
+  category: term
+  review: true
+# confirmed in 2 of 3 chapters
+- id: holy-building
+  en:
+  - holy building
+  zh_hant: 神聖別的建造
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: judgment-upon-the-nations
+  en:
+  - judgment upon the nations
+  zh_hant: 對列國的審判
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: keeping-the-law
+  en:
+  - keeping the law
+  zh_hant: 遵守律法的實際
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: light-of-the-sun
+  en:
+  - light of the sun
+  zh_hant: 太陽
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: lord-s-body
+  en:
+  - lord's body
+  zh_hant: 主耶穌的母親
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: lord-s-gift
+  en:
+  - lord's gift
+  zh_hant: 主所給我們的恩賜
+  category: term
+  review: true
+# confirmed in 2 of 2 chapters
+- id: lord-s-parousia
+  en:
+  - lord's parousia
+  zh_hant: 主的巴路西亞
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: name-of-the-lord-jesus
+  en:
+  - name of the lord jesus
+  zh_hant: 耶穌基督的名
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: perfect-and-complete
+  en:
+  - perfect and complete
+  zh_hant: 完整和完全
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: practice-the-church
+  en:
+  - practice the church
+  zh_hant: 實行召會生活
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: reality-of-all-the-offerings
+  en:
+  - reality of all the offerings
+  zh_hant: 一切供物的實際
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: right-with-god
+  en:
+  - right with god
+  zh_hant: 與神是對的
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: second-epistle
+  en:
+  - second epistle
+  zh_hant: 哥林多後書
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: set-apart
+  en:
+  - set apart
+  zh_hant: 分別為聖
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: take-the-lead
+  en:
+  - take the lead
+  zh_hant: 領頭
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: truth-of-god
+  en:
+  - truth of god
+  zh_hant: 神的真理
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: unique-place
+  en:
+  - unique place
+  zh_hant: 惟一地方
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: useful-to-god
+  en:
+  - useful to god
+  zh_hant: 有用的器皿
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: went-forth
+  en:
+  - went forth
+  zh_hant: 走出去
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: work-of-the-spirit
+  en:
+  - work of the spirit
+  zh_hant: 那靈的工作
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: apostles-preaching
+  en:
+  - apostles' preaching
+  zh_hant: 使徒傳福音
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: aspects-of-christ
+  en:
+  - aspects of christ
+  zh_hant: 基督不同的方面
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: bring-forth-christ
+  en:
+  - bring forth christ
+  zh_hant: 產生基督
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: captivity-in-babylon
+  en:
+  - captivity in babylon
+  zh_hant: 巴比倫被擄
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: carries-out
+  en:
+  - carries out
+  zh_hant: 運行
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: christ-as-the-lamb
+  en:
+  - christ as the lamb
+  zh_hant: 神的羔羊基督
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: christ-as-the-lamb-of-god
+  en:
+  - christ as the lamb of god
+  zh_hant: 神的羔羊基督
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: christ-in-order
+  en:
+  - christ in order
+  zh_hant: 以基督作
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: closely-related
+  en:
+  - closely related
+  zh_hant: 關係密切
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: come-up
+  en:
+  - come up
+  zh_hant: 洗淨上來
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: common-people
+  en:
+  - common people
+  zh_hant: 凡俗人
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: complete-and-perfect
+  en:
+  - complete and perfect
+  zh_hant: 完整並完全
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: detailed-way
+  en:
+  - detailed way
+  zh_hant: 很詳細的
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: died-on-the-cross
+  en:
+  - died on the cross
+  zh_hant: 在十字架上為我們的罪死了
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: enjoyment-of-god-in-his-house
+  en:
+  - enjoyment of god in his house
+  zh_hant: 在神殿中對神的享受
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: enter-into-the-kingdom
+  en:
+  - enter into the kingdom
+  zh_hant: 進入國度
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: execute-his-judgment
+  en:
+  - execute his judgment
+  zh_hant: 執行祂的審判
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: faith-in-christ
+  en:
+  - faith in christ
+  zh_hant: 信耶穌基督
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: first-five
+  en:
+  - first five
+  zh_hant: 頭五條
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: full-knowledge
+  en:
+  - full knowledge
+  zh_hant: 充足的知識
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: fully-qualified
+  en:
+  - fully qualified
+  zh_hant: 完全合格
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: god-began
+  en:
+  - god began
+  zh_hant: 神開始作工
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-directly
+  en:
+  - god directly
+  zh_hant: 直接事奉神
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: god-manifested
+  en:
+  - god manifested
+  zh_hant: 內在彰顯
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: headship-of-christ
+  en:
+  - headship of christ
+  zh_hant: 元首
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: human-image-in-dan
+  en:
+  - human image in dan
+  zh_hant: 但二的大人像
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: image-in-dan
+  en:
+  - image in dan
+  zh_hant: 但二的大人像
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: instigated-by-satan
+  en:
+  - instigated by satan
+  zh_hant: 撒但所煽動的
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: jews-and-the-gentiles
+  en:
+  - jews and the gentiles
+  zh_hant: 猶太和外邦
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: judgment-of-god
+  en:
+  - judgment of god
+  zh_hant: 神公義審判
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: kingdom-of-darkness
+  en:
+  - kingdom of darkness
+  zh_hant: 撒但黑暗國度
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: kingdom-on-earth
+  en:
+  - kingdom on earth
+  zh_hant: 祂的國
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: knowledge-of-god
+  en:
+  - knowledge of god
+  zh_hant: 認識神的
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: last-day
+  en:
+  - last day
+  zh_hant: 最後一日
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: last-three-and-a-half-years
+  en:
+  - last three and a half years
+  zh_hant: 今世末了三年半
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: life-and-live
+  en:
+  - life and live
+  zh_hant: 生命並活著
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: lord-came
+  en:
+  - lord came
+  zh_hant: 主來
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: lord-gave
+  en:
+  - lord gave
+  zh_hant: 主給定
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: majority-of-the-believers
+  en:
+  - majority of the believers
+  zh_hant: 大部分以色列人
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: man-s-relationship
+  en:
+  - man's relationship
+  zh_hant: 人際關係
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: many-members
+  en:
+  - many members
+  zh_hant: 許多弟兄
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: meaning-destruction
+  en:
+  - meaning destruction
+  zh_hant: 毀滅
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: ministers-of-the-new
+  en:
+  - ministers of the new
+  zh_hant: 新約執事
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: mutual-enjoyment
+  en:
+  - mutual enjoyment
+  zh_hant: 彼此的享受
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: near-to-god
+  en:
+  - near to god
+  zh_hant: 接近神
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: order-to-gain
+  en:
+  - order to gain
+  zh_hant: 為得
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: outward-appearance
+  en:
+  - outward appearance
+  zh_hant: 外在彰顯
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: produce-of-the-good
+  en:
+  - produce of the good
+  zh_hant: 美地出產的
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: produce-of-the-good-land
+  en:
+  - produce of the good land
+  zh_hant: 美地出產
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: rebuilding-of-the-temple
+  en:
+  - rebuilding of the temple
+  zh_hant: 重建聖殿
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: regenerated-human-spirit
+  en:
+  - regenerated human spirit
+  zh_hant: 我們重生之人的靈
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: restoration-of-israel
+  en:
+  - restoration of israel
+  zh_hant: 以色列得復興
+  category: term
+  review: true
+# confirmed in 3 of 7 chapters
+- id: resurrected-and-ascended-christ
+  en:
+  - resurrected and ascended christ
+  zh_hant: 復活並升天的基督
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: satan-s-evil
+  en:
+  - satan's evil
+  zh_hant: 撒但邪惡的意念
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: second-section
+  en:
+  - second section
+  zh_hant: 第二段話
+  category: term
+  review: true
+# confirmed in 2 of 7 chapters
+- id: something-for-god
+  en:
+  - something for god
+  zh_hant: 為神作甚麼
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: sons-of-israel
+  en:
+  - sons of israel
+  zh_hant: 以色列家
+  category: term
+  review: true
+# confirmed in 2 of 2 chapters
+- id: ten-kings
+  en:
+  - ten kings
+  zh_hant: 十王
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: three-years
+  en:
+  - three years
+  zh_hant: 三歲
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: two-natures
+  en:
+  - two natures
+  zh_hant: 兩種性情
+  category: term
+  review: true
+# confirmed in 1 of 7 chapters
+- id: up-by-god
+  en:
+  - up by god
+  zh_hant: 神所興起的
+  category: term
+  review: true
+# confirmed in 2 of 3 chapters
+- id: bearing-fruit
+  en:
+  - bearing fruit
+  zh_hant: 結果子
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: chosen-race
+  en:
+  - chosen race
+  zh_hant: 蒙揀選族類
+  category: term
+  review: true
+# confirmed in 2 of 2 chapters
+- id: lord-christ
+  en:
+  - lord christ
+  zh_hant: 主基督
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: outward-form
+  en:
+  - outward form
+  zh_hant: 外表的形式
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: accomplishing-of-his-eternal
+  en:
+  - accomplishing of his eternal
+  zh_hant: 成就神永遠的定旨
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: according-to-historical
+  en:
+  - according to historical
+  zh_hant: 根據歷史記載
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: according-to-the-apostles
+  en:
+  - according to the apostles'
+  zh_hant: 按照使徒的教訓
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: apostate-roman-catholic
+  en:
+  - apostate roman catholic
+  zh_hant: 背道之羅馬天主教
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: army-to-fight
+  en:
+  - army to fight
+  zh_hant: 編組成軍
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: bear-the-responsibility
+  en:
+  - bear the responsibility
+  zh_hant: 承擔責任
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: believers-of-christ
+  en:
+  - believers of christ
+  zh_hant: 基督的信徒
+  category: term
+  review: true
+# confirmed in 2 of 3 chapters
+- id: blood-of-the-lord
+  en:
+  - blood of the lord
+  zh_hant: 主耶穌的血
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: building-of-the-tabernacle
+  en:
+  - building of the tabernacle
+  zh_hant: 作神居所的帳幕得著建造
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: building-of-the-temple
+  en:
+  - building of the temple
+  zh_hant: 聖殿的建造
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: burning-fire
+  en:
+  - burning fire
+  zh_hant: 焚燒的火
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: cast-down
+  en:
+  - cast down
+  zh_hant: 打倒了
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: christ-as-god-s-testimony
+  en:
+  - christ as god's testimony
+  zh_hant: 基督作神的見證
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: christ-as-our-good
+  en:
+  - christ as our good
+  zh_hant: 基督作我們的美地
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: christ-as-our-good-land
+  en:
+  - christ as our good land
+  zh_hant: 基督作美地
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: christ-as-our-high
+  en:
+  - christ as our high
+  zh_hant: 基督作我們的大祭司
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: christ-as-the-reality
+  en:
+  - christ as the reality
+  zh_hant: 基督作祭物的實際
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: christ-as-the-son
+  en:
+  - christ as the son
+  zh_hant: 基督作為人子
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: christ-ascended
+  en:
+  - christ ascended
+  zh_hant: 基督升到
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: christ-in-different
+  en:
+  - christ in different
+  zh_hant: 基督不同的方面
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: christ-is-the-reality
+  en:
+  - christ is the reality
+  zh_hant: 基督是實際
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: city-of-god
+  en:
+  - city of god
+  zh_hant: 神城
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: concerning-man-s-relationship
+  en:
+  - concerning man's relationship
+  zh_hant: 人際關係
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: defeat-antichrist
+  en:
+  - defeat antichrist
+  zh_hant: 勝過了眾仇敵
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: different-ways
+  en:
+  - different ways
+  zh_hant: 各不相同
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: divine-and-human
+  en:
+  - divine and human
+  zh_hant: 神聖而屬人
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: divine-authority
+  en:
+  - divine authority
+  zh_hant: 神聖的權柄
+  category: term
+  review: true
+# confirmed in 2 of 2 chapters
+- id: divine-conception
+  en:
+  - divine conception
+  zh_hant: 神聖的成孕
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: divine-grace
+  en:
+  - divine grace
+  zh_hant: 神聖的恩典
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: divine-things
+  en:
+  - divine things
+  zh_hant: 神聖的事物
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: dried-up
+  en:
+  - dried up
+  zh_hant: 枯槁了
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: early-days
+  en:
+  - early days
+  zh_hant: 召會初期
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: earth-and-the-heavens
+  en:
+  - earth and the heavens
+  zh_hant: 諸天與地
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: enjoy-the-riches
+  en:
+  - enjoy the riches
+  zh_hant: 享受基督的豐富
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: enjoyment-of-the-divine
+  en:
+  - enjoyment of the divine
+  zh_hant: 享受神聖的恩惠和慈愛
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: eternal-blessing
+  en:
+  - eternal blessing
+  zh_hant: 永遠祝福
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: express-christ
+  en:
+  - express christ
+  zh_hant: 彰顯祂
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: faith-in-god
+  en:
+  - faith in god
+  zh_hant: 相信神
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: first-half
+  en:
+  - first half
+  zh_hant: 上半年
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: first-layer
+  en:
+  - first layer
+  zh_hant: 頭一層
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: five-books
+  en:
+  - five books
+  zh_hant: 摩西五經
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: god-and-with-god
+  en:
+  - god and with god
+  zh_hant: 神並同神
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-causes
+  en:
+  - god causes
+  zh_hant: 神就叫
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: god-concerning
+  en:
+  - god concerning
+  zh_hant: 神所吩咐
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-for-the-accomplishing
+  en:
+  - god for the accomplishing
+  zh_hant: 成就神永遠的定旨
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-in-life
+  en:
+  - god in life
+  zh_hant: 在生命裏與神是一
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-in-the-heavens
+  en:
+  - god in the heavens
+  zh_hant: 神在天上
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: god-to-carry
+  en:
+  - god to carry
+  zh_hant: 同伴
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: god-to-carry-out
+  en:
+  - god to carry out
+  zh_hant: 執行祂在地上的事業
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: god-s-blessing
+  en:
+  - god's blessing
+  zh_hant: 神的祝福
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: god-s-dwelling-place-on-earth
+  en:
+  - god's dwelling place on earth
+  zh_hant: 作神居所的帳幕
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-s-economy-concerning
+  en:
+  - god's economy concerning
+  zh_hant: 神關於基督的經綸
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-s-holy-people
+  en:
+  - god's holy people
+  zh_hant: 神聖民
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: god-s-leading
+  en:
+  - god's leading
+  zh_hant: 主的帶領
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: going-forth
+  en:
+  - going forth
+  zh_hant: 流出來
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: good-order
+  en:
+  - good order
+  zh_hant: 美好的秩序
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: good-works
+  en:
+  - good works
+  zh_hant: 好行為
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: great-blessing
+  en:
+  - great blessing
+  zh_hant: 極大祝福
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: great-human-image-in-dan
+  en:
+  - great human image in dan
+  zh_hant: 大人像的頭
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: himself-as-life
+  en:
+  - himself as life
+  zh_hant: 祂自己作生命
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: intrinsic-significance
+  en:
+  - intrinsic significance
+  zh_hant: 內在啟示
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: inward-reality
+  en:
+  - inward reality
+  zh_hant: 內裏的實際
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: jesus-came
+  en:
+  - jesus came
+  zh_hant: 祂來的時候
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: jesus-is-god
+  en:
+  - jesus is god
+  zh_hant: 主耶穌是神
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: jewish-and-the-gentile
+  en:
+  - jewish and the gentile
+  zh_hant: 猶太和外邦
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: jewish-and-the-gentile-believers
+  en:
+  - jewish and the gentile believers
+  zh_hant: 猶太和外邦信徒
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: judge-the-nations
+  en:
+  - judge the nations
+  zh_hant: 對付列國
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: king-of-the-heavenly
+  en:
+  - king of the heavenly
+  zh_hant: 天國度之王
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: king-of-the-heavenly-kingdom
+  en:
+  - king of the heavenly kingdom
+  zh_hant: 天國度之王
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: kingdom-on-the-earth
+  en:
+  - kingdom on the earth
+  zh_hant: 國度
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: last-part
+  en:
+  - last part
+  zh_hant: 末了一段
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: last-two
+  en:
+  - last two
+  zh_hant: 末了兩章
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: law-keeping
+  en:
+  - law keeping
+  zh_hant: 守律法
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: life-and-the-life
+  en:
+  - life and the life
+  zh_hant: 生命和生命的
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: life-and-the-life-supply
+  en:
+  - life and the life supply
+  zh_hant: 生命和生命的供應
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: live-together
+  en:
+  - live together
+  zh_hant: 生活在一起
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: living-waters
+  en:
+  - living waters
+  zh_hant: 活水的泉源
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: maturity-in-the-divine
+  en:
+  - maturity in the divine
+  zh_hant: 在神聖生命裏成熟
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: maturity-in-the-divine-life
+  en:
+  - maturity in the divine life
+  zh_hant: 神聖生命裏成熟的
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: mingling-of-god
+  en:
+  - mingling of god
+  zh_hant: 神人調和
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: natural-ability
+  en:
+  - natural ability
+  zh_hant: 天然生命剛強
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: old-testament-economy
+  en:
+  - old testament economy
+  zh_hant: 神舊約的經綸
+  category: term
+  review: true
+# confirmed in 2 of 2 chapters
+- id: olive-trees
+  en:
+  - olive trees
+  zh_hant: 橄欖樹
+  category: term
+  review: true
+# confirmed in 1 of 2 chapters
+- id: part-of-the-church
+  en:
+  - part of the church
+  zh_hant: 一部分召會
+  category: term
+  review: true
+# confirmed in 2 of 3 chapters
+- id: paul-s-preaching
+  en:
+  - paul's preaching
+  zh_hant: 保羅傳福音
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: people-to-worship
+  en:
+  - people to worship
+  zh_hant: 選民
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: positive-sense
+  en:
+  - positive sense
+  zh_hant: 積極一面
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: power-of-the-spirit
+  en:
+  - power of the spirit
+  zh_hant: 靈聯結的能力
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: precious-things
+  en:
+  - precious things
+  zh_hant: 寶物
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: proper-christian
+  en:
+  - proper christian
+  zh_hant: 與神呼召相配之行事為人
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: rebelled-against-god
+  en:
+  - rebelled against god
+  zh_hant: 叛逆神
+  category: term
+  review: true
+# confirmed in 1 of 1 chapters
+- id: recovered-church
+  en:
+  - recovered church
+  zh_hant: 恢復的召會
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: regulations-concerning
+  en:
+  - regulations concerning
+  zh_hant: 規則
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: remnant-of-the-jews
+  en:
+  - remnant of the jews
+  zh_hant: 餘剩的猶太人
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: rich-christ
+  en:
+  - rich christ
+  zh_hant: 豐富基督
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: riches-of-the-life
+  en:
+  - riches of the life
+  zh_hant: 豐富的豐富
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: rose-up
+  en:
+  - rose up
+  zh_hant: 升起
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: sea-of-galilee
+  en:
+  - sea of galilee
+  zh_hant: 基尼烈海
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: second-coming-of-christ
+  en:
+  - second coming of christ
+  zh_hant: 基督第二次的來臨
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: serving-priests
+  en:
+  - serving priests
+  zh_hant: 作神祭司的
+  category: term
+  review: true
+# confirmed in 2 of 5 chapters
+- id: signified-by-the-number
+  en:
+  - signified by the number
+  zh_hant: 四這數字表徵
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: sin-of-the-world
+  en:
+  - sin of the world
+  zh_hant: 世人一切的罪
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: sinful-life
+  en:
+  - sinful life
+  zh_hant: 犯罪的生活
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: stirred-up
+  en:
+  - stirred up
+  zh_hant: 激起
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: things-on-the-earth
+  en:
+  - things on the earth
+  zh_hant: 地上的活物
+  category: term
+  review: true
+# confirmed in 1 of 6 chapters
+- id: three-categories
+  en:
+  - three categories
+  zh_hant: 三樣
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: unto-destruction
+  en:
+  - unto destruction
+  zh_hant: 以至於毀滅
+  category: term
+  review: true
+# confirmed in 1 of 5 chapters
+- id: view-concerning
+  en:
+  - view concerning
+  zh_hant: 景象
+  category: term
+  review: true
+# confirmed in 2 of 6 chapters
+- id: way-of-god
+  en:
+  - way of god
+  zh_hant: 神的路
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: young-men
+  en:
+  - young men
+  zh_hant: 少年人
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: anything-other-than-god
+  en:
+  - anything other than god
+  zh_hant: 神以外的任何事物
+  category: term
+  review: true
+# confirmed in 1 of 2 chapters
+- id: armor-of-god
+  en:
+  - armor of god
+  zh_hant: 軟的甲冑
+  category: term
+  review: true
+# confirmed in 1 of 2 chapters
+- id: birth-with-the-divine-life
+  en:
+  - birth with the divine life
+  zh_hant: 從祂而生
+  category: term
+  review: true
+# confirmed in 1 of 2 chapters
+- id: blood-of-the-lord-jesus
+  en:
+  - blood of the lord jesus
+  zh_hant: 主耶穌作贖愆祭的血
+  category: term
+  review: true
+# confirmed in 2 of 3 chapters
+- id: christ-as-our-trespass-offering
+  en:
+  - christ as our trespass offering
+  zh_hant: 基督作我們的贖愆祭
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: christ-s-deity
+  en:
+  - christ's deity
+  zh_hant: 基督的神性
+  category: term
+  review: true
+# confirmed in 1 of 4 chapters
+- id: church-in-the-new-testament
+  en:
+  - church in the new testament
+  zh_hant: 新約的召會
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: confess-that-jesus
+  en:
+  - confess that jesus
+  zh_hant: 口裏承認
+  category: term
+  review: true
+# confirmed in 1 of 3 chapters
+- id: destiny-of-israel
+  en:
+  - destiny of israel
+  zh_hant: 以色列定命
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: divine-administration
+  en:
+  - divine administration
+  zh_hant: 神聖的行政
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: eternal-administration
+  en:
+  - eternal administration
+  zh_hant: 神的行政
+  category: term
+  review: true
+# confirmed in 2 of 4 chapters
+- id: eternal-economy-of-god
+  en:
+  - eternal economy of god
+  zh_hant: 神永遠的經綸
+  category: term
+  review: true
+# confirmed in 2 of 3 chapters
+- id: full-taste
+  en:
+  - full taste
+  zh_hant: 全享
+  category: term
+  review: true

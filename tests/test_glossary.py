@@ -247,3 +247,23 @@ def test_this_meetings_terms_are_listed(packs):
         {"title": "t", "terms": "royal priesthood = 君尊的祭司體系\n# a comment"}), "utf-8")
     rows = [r for r in ContextStore(packs).list_entries() if r["origin"] == "this_meeting"]
     assert [(r["en"], r["zh_hant"]) for r in rows] == [(["royal priesthood"], "君尊的祭司體系")]
+
+
+# ---------------- speed with a big glossary (footnote terms add hundreds of entries)
+
+def test_hits_stay_fast_with_a_big_glossary(packs):
+    import time
+
+    import yaml
+    extra = [{"id": f"big-{i}", "en": [f"term number {i} phrase"], "zh_hant": "詞", "review": True}
+             for i in range(2000)]
+    (packs / "base" / "big.yaml").write_text(yaml.safe_dump(extra), "utf-8")
+    store = ContextStore(packs)
+    fragments = [f"and so brothers the economy of God is that term number {i} phrase "
+                 f"is wrought into us day by day in the church life" for i in range(200)]
+    store.hits(fragments[0])
+    t = time.perf_counter()
+    for f in fragments:
+        assert store.hits(f)
+    per_call = (time.perf_counter() - t) / len(fragments)
+    assert per_call < 0.001, f"{per_call * 1000:.2f} ms per fragment"

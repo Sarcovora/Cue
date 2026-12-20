@@ -6,7 +6,7 @@
 # native-speaking saint before relying on it).
 #
 # This is a first pass to be reviewed with the interpreters. Edit freely, or override
-# individual entries from the /context page (overrides are stored in packs/user/glossary.yaml).
+# individual entries in Settings > Glossary (changes are stored in packs/edits/glossary.yaml).
 
 # ---------------- the church ----------------
 - id: church

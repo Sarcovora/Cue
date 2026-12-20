@@ -1,6 +1,9 @@
 # Footnote terms: pre-fill the glossary from Recovery Version footnotes
 
-Status: approach chosen by Evan (B), 2026-12-19. Not yet planned or built.
+Status: built 2026-12-19. Changed after the real run (Evan): output is a suggestions file,
+packs/suggestions/footnote_terms.yaml, NOT a live base file: spot checks found about a third of
+the 1,417 pairs wrong or junk overall (about 1 in 10 in the best group). Shorter phrases are kept
+too (Evan: more versatile).
 
 ## Why
 

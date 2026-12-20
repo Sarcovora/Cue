@@ -5,6 +5,7 @@
   python -m cue.tools bench-asr FILE.wav measure ASR speed on this machine
   python -m cue.tools bench-translate [--model M] [--prompt chat|hymt]   translation latency
   python -m cue.tools transcribe FILE.wav [--translate]   run the whole pipeline on a recording
+  python -m cue.tools footnote-terms --notes VAULT   glossary terms from the footnotes (resumable)
 """
 from __future__ import annotations
 
@@ -163,6 +164,12 @@ def main() -> None:
     tr.add_argument("wav")
     tr.add_argument("--translate", action="store_true", help="use the configured translator")
     tr.add_argument("--profile")
+    ft = sub.add_parser("footnote-terms", help="pre-fill the glossary from the footnotes")
+    ft.add_argument("--notes", required=True, help="the Obsidian vault with the English notes")
+    ft.add_argument("--cache", default=str(ROOT / "packs" / "user" / "footnotes-cache"))
+    ft.add_argument("--min-notes", type=int, default=3)
+    ft.add_argument("--limit", type=int, default=1500)
+    ft.add_argument("--delay", type=float, default=1.0, help="seconds between requests to the site")
     a = ap.parse_args()
     if a.cmd == "get-model":
         get_model(Path(a.dest))
@@ -174,6 +181,12 @@ def main() -> None:
         asyncio.run(_bench_translate(a.n, a.model, a.prompt, a.extra))
     elif a.cmd == "transcribe":
         asyncio.run(_transcribe(a.wav, a.translate, a.profile))
+    elif a.cmd == "footnote-terms":
+        from .footnotes.build import run
+        from .footnotes.pairing import make_ask
+
+        run(Path(a.notes), ROOT / "packs", Path(a.cache), make_ask(load_config()),
+            delay=a.delay, min_notes=a.min_notes, limit=a.limit)
 
 
 if __name__ == "__main__":

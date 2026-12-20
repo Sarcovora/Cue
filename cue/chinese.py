@@ -21,6 +21,12 @@ def tw2sp(text: str) -> str:
 
 
 @lru_cache(maxsize=4096)
+def s2tw(text: str) -> str:
+    """Simplified (or mixed) -> Taiwan Traditional characters, keeping the words as written."""
+    return _S2TW.convert(text) if (_S2TW and text) else text
+
+
+@lru_cache(maxsize=4096)
 def t2s(text: str) -> str:
     return _T2S.convert(text) if (_T2S and text) else text
 
