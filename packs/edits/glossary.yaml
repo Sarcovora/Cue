@@ -1,0 +1,20 @@
+# Glossary changes made in the Cue app. Entries here override the shipped
+# glossary (packs/base) with the same id; disabled: true turns one off.
+- id: judicial-redemption
+  en:
+  - judicial redemption
+  zh_hant: 法理的救贖
+  category: term
+  updated: '2026-12-19'
+- id: judicial-redemption-and-organic-salvation
+  en:
+  - judicial redemption and organic salvation
+  zh_hant: 法理的救贖和生機的救恩
+  category: term
+  updated: '2026-12-19'
+- id: organic-salvation
+  en:
+  - organic salvation
+  zh_hant: 生機的救恩
+  category: term
+  updated: '2026-12-19'
