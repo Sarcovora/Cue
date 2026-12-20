@@ -29,4 +29,22 @@ so treat them as relative.
 
 ## B. Custom Ollama Modelfile
 
-(pending: measured once Gemma is free)
+Built `cue-gemma` (FROM gemma4:e4b, SYSTEM = Cue's standing prompt, 3,464 characters,
+temperature 0) and compared it with today's setup on 12 sermon phrases, streaming, reasoning
+off, same user messages, two rounds each, first two phrases of a round left out as warm-up.
+
+| setup | first token p50 | max |
+|---|---|---|
+| today: gemma4:e4b + Cue's system message | 375 / 390 ms | 577 / 616 ms |
+| cue-gemma, no system message sent | 407 / 403 ms | 640 / 618 ms |
+
+- **System prompt override:** a system message in the request REPLACES the Modelfile's SYSTEM
+  (checked with a probe model: BANANA in the Modelfile, APPLE in the request -> APPLE). So the
+  Modelfile prompt only applies if Cue stops sending its own.
+- **Prefix caching:** Ollama already reuses the cached prefix when Cue's system prompt is the same
+  each time, so baking it in saves nothing (no measurable difference, within noise).
+- **Quality:** 12/12 outputs identical (same weights, same text).
+- **Costs:** the standing prompt changes when the glossary's always-on terms or the style change
+  in the app, which would mean rebuilding the model; a second model name can make Ollama keep
+  two copies in memory; the planned llama.cpp backend (plan 3) has no Modelfiles.
+- **Recommendation: no.** Keep the cached standing prompt and the per-phrase glossary hits.
