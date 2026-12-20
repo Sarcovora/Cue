@@ -42,7 +42,7 @@ def snippets(c: Candidate, zh: Notes, limit: int = 4, width: int = 300) -> list[
     return out
 
 
-def make_ask(cfg: Config) -> Callable[[str], str]:
+def make_ask(cfg: Config, max_tokens: int = 40) -> Callable[[str], str]:
     import httpx
 
     client = httpx.Client(base_url=cfg.openai_base_url.rstrip("/"),
@@ -52,7 +52,7 @@ def make_ask(cfg: Config) -> Callable[[str], str]:
     def ask(prompt: str) -> str:
         r = client.post("/chat/completions", json={
             "model": cfg.openai_model, "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0, "max_tokens": 40, **cfg.openai_extra})
+            "temperature": 0, "max_tokens": max_tokens, **cfg.openai_extra})
         r.raise_for_status()
         return r.json()["choices"][0]["message"].get("content") or ""
 
