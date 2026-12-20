@@ -224,3 +224,36 @@ export function buttonsFor(origin) {
   return { built_in: ["save", "turn_off"], changed: ["save", "restore"], turned_off: ["turn_on"],
            added: ["save", "delete"], this_meeting: [] }[origin] || ["save"];
 }
+
+// ---------------------------------------------------------------- review (Settings > Review)
+
+const REVIEW_KEYS = { g: "good", b: "bad", e: "edit", s: "skip", u: "undo", w: "where",
+  arrowleft: "prev", arrowright: "next" };
+
+/** What a key press does on the Review page. Nothing while the interpreter is typing a fix,
+ * except Escape (cancel the edit); Cmd/Ctrl+Z is undo; other Cmd/Ctrl shortcuts are left alone. */
+export function reviewAction(key, { editing = false, meta = false } = {}) {
+  const k = (key || "").toLowerCase();
+  if (editing) return k === "escape" ? "cancel" : null;
+  if (meta) return k === "z" ? "undo" : null;
+  return REVIEW_KEYS[k] || null;
+}
+
+const GROUPS = { likely: "Likely right", possible: "Possible", doubtful: "Doubtful" };
+
+/** How sure the footnote tool was about a pair. */
+export function groupLabel(group) {
+  return GROUPS[group] || "";
+}
+
+/** The evidence for a footnote pair: in how many chapters the Chinese was found. */
+export function foundText(found) {
+  return Array.isArray(found) && found.length === 2 ? `Found in ${found[0]} of ${found[1]} chapters` : "";
+}
+
+/** The engine call that takes back a decision: remove the term that Good or Edit added, or forget
+ * a rejection. */
+export function undoCall(last) {
+  if (last.kind === "bad") return { method: "POST", path: "/api/review/unreject", body: { en: last.en, zh: last.zh } };
+  return { method: "DELETE", path: `/api/context/glossary/${encodeURIComponent(last.id)}`, body: undefined };
+}
