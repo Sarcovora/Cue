@@ -73,3 +73,37 @@ def test_defined_and_italic_rank_higher():
     assert found["organic salvation"].score > found["judicial redemption"].score
     ranked = [c.en for c in candidates(notes, lambda en: False)]
     assert ranked.index("organic salvation") < ranked.index("judicial redemption")
+
+
+# ---------------- Chinese notes
+
+from cue.footnotes.chinese_notes import ZhNote, fetch_chapters  # noqa: E402
+
+ZH_ROW = {"chapter_code": 45, "section_code": 8, "segment_code": 2, "note_num": 1, "note_loc": 0,
+          "note_content": "生命之靈的律"}
+
+
+def test_fetch_caches_and_never_refetches(tmp_path):
+    urls = []
+
+    def get(url):
+        urls.append(url)
+        return json.dumps([ZH_ROW]).encode()
+
+    first = fetch_chapters([(45, 8)], tmp_path, get=get, delay=0, log=lambda *a: None)
+    again = fetch_chapters([(45, 8)], tmp_path, get=get, delay=0, log=lambda *a: None)
+    assert first == again == {(45, 8): [ZhNote(45, 8, 2, "生命之靈的律")]}
+    assert len(urls) == 1
+    assert urls[0].endswith("chapter_code=45&section_code=8")
+
+
+def test_failed_chapter_is_retried_next_run(tmp_path):
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        raise OSError("offline")
+
+    assert fetch_chapters([(45, 8)], tmp_path, get=get, delay=0, log=lambda *a: None) == {}
+    assert len(calls) == 2
+    assert not list(tmp_path.rglob("*.json"))
