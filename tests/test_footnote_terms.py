@@ -247,3 +247,12 @@ def test_ids_do_not_clash(tmp_path):
     assert write_terms(results, store, set(), path) == 2
     ids = [e["id"] for e in yaml.safe_load(path.read_text("utf-8"))]
     assert ids == ["lamp-stand-union", "lamp-stand-union-2"]
+
+
+def test_candidates_drop_text_notes_and_dangling_possessives():
+    notes = [note(v, "Some mss read lampstand oil. According to God's word. The Greek word "
+                     "signifies Christ's life.") for v in (1, 2, 3)]
+    found = {c.en for c in candidates(notes, lambda en: False)}
+    assert "lampstand oil" in found
+    assert not any(p.endswith("'s") for p in found)
+    assert not any(w in p.split() for p in found for w in ("mss", "greek", "signifies"))

@@ -19,7 +19,10 @@ ours you your yours i me my mine one ones also just even still again further onc
 while until since though although whether either neither like unless now thus therefore however
 hence i.e e.g etc further let lets s
 """.split())
-NOTE_WORDS = {"note", "notes", "verse", "verses", "chapter", "chapters", "cf", "see", "v", "vv", "ch"}
+# note apparatus and text-critical wording: never part of a term
+NOTE_WORDS = {"note", "notes", "verse", "verses", "chapter", "chapters", "cf", "see", "v", "vv", "ch",
+              "mss", "ms", "lit", "greek", "hebrew", "aramaic", "signifies", "signify", "refers",
+              "indicates", "denotes", "means", "read", "reads"}
 
 _LINE = re.compile(r"^\*\*(\d+):(\d+) note \S+\*\* — (.*)$")
 _ITALIC_RUN = re.compile(r"\*[^*\s]+\*(?:\s+\*[^*\s]+\*)*")
@@ -97,7 +100,8 @@ def _grams(words: list[str]) -> Iterator[str]:
         for n in range(2, 7):
             if i + n > len(words):
                 break
-            if words[i + n - 1] not in STOPWORDS:
+            last = words[i + n - 1]
+            if last not in STOPWORDS and not last.endswith("'s"):
                 yield " ".join(words[i: i + n])
 
 
