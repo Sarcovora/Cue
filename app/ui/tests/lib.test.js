@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient, sideFraction, originLabel, matchesSearch, sortRows, formToEntry, entryToForm, findDuplicate, importSummary, buttonsFor } from "../lib.js";
+import { barHeight, smooth, pillLabel, dbToLevel, lineKey, applySnapshot, pillState, sortInputs, meterPos, ratingText, fmtDb, fmtDbfs, isQuiet, replayList, meterZone, meterGradient, sideFraction, originLabel, matchesSearch, sortRows, formToEntry, entryToForm, findDuplicate, importSummary, buttonsFor, reviewAction, groupLabel, foundText, undoCalls, rejectsOriginal } from "../lib.js";
 
 test("pill bar heights follow Handy's formula and clamp", () => {
   assert.equal(barHeight(0), 3);
@@ -255,4 +255,50 @@ test("this meeting's terms are tagged, read-only, findable and listed first", ()
   assert.ok(matchesSearch(row, "this meeting"));
   const other = { en: ["a church"], zh_hant: "召會", origin: "built_in", updated: "2026-12-19" };
   assert.deepEqual(sortRows([other, row]).map((r) => r.origin), ["this_meeting", "built_in"]);
+});
+
+test("review keys: one letter per action, nothing while typing", () => {
+  const k = (key, o = {}) => reviewAction(key, { editing: false, meta: false, ...o });
+  assert.deepEqual(["g", "B", "e", "s", "u", "w", "ArrowLeft", "ArrowRight"].map((x) => k(x)),
+    ["good", "bad", "edit", "skip", "undo", "where", "prev", "next"]);
+  assert.equal(k("z", { meta: true }), "undo");
+  assert.equal(k("x"), null);
+  assert.equal(k("g", { meta: true }), null);          // Cmd+G is not "good"
+  assert.equal(k("g", { editing: true }), null);
+  assert.equal(k("z", { editing: true, meta: true }), null);
+  assert.equal(k("Escape", { editing: true }), "cancel");
+});
+
+test("review card labels", () => {
+  assert.equal(groupLabel("likely"), "Likely right");
+  assert.equal(groupLabel("possible"), "Possible");
+  assert.equal(groupLabel("doubtful"), "Doubtful");
+  assert.equal(groupLabel(""), "");
+  assert.equal(foundText([9, 10]), "Found in 9 of 10 chapters");
+  assert.equal(foundText(null), "");
+});
+
+test("undo takes back exactly the last decision", () => {
+  assert.deepEqual(undoCalls({ kind: "good", id: "lamp-oil" }),
+    [{ method: "DELETE", path: "/api/context/glossary/lamp-oil", body: undefined }]);
+  assert.deepEqual(undoCalls({ kind: "edit", id: "a b/c" }),
+    [{ method: "DELETE", path: "/api/context/glossary/a%20b%2Fc", body: undefined }]);
+  assert.deepEqual(undoCalls({ kind: "bad", en: "x y", zh: "甲" }),
+    [{ method: "POST", path: "/api/review/unreject", body: { en: "x y", zh: "甲" } }]);
+  // an edit that changed the English also turned the original down: undo takes back both
+  assert.deepEqual(undoCalls({ kind: "edit", id: "n", rejected: { en: "old", zh: "甲" } }),
+    [{ method: "DELETE", path: "/api/context/glossary/n", body: undefined },
+     { method: "POST", path: "/api/review/unreject", body: { en: "old", zh: "甲" } }]);
+});
+
+test("an edit that changes the English turns the original pair down", () => {
+  const item = { en: "Lamp-stand oil", zh: "甲" };
+  assert.equal(rejectsOriginal(item, "lampstand oil"), true);
+  assert.equal(rejectsOriginal(item, "lamp stand  OIL"), false);   // same English, spacing aside
+});
+
+test("keys do nothing while a Chinese input method is composing", () => {
+  assert.equal(reviewAction("Enter", { editing: true, composing: true }), null);
+  assert.equal(reviewAction("Escape", { editing: true, composing: true }), null);
+  assert.equal(reviewAction("g", { composing: true }), null);
 });

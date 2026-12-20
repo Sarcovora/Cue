@@ -334,6 +334,33 @@ def create_app(cfg: Config) -> FastAPI:
         except KeyError:
             raise HTTPException(404, "no such entry")
 
+    # ---------------- review: suggested terms waiting for an interpreter
+    def _review():
+        from .context.review import Review
+        return Review(state.ctx, state.ctx.base_dir.parent)
+
+    @app.get("/api/review/sources", dependencies=[Depends(admin)])
+    async def review_sources():
+        return {"sources": await asyncio.to_thread(lambda: _review().sources())}
+
+    @app.get("/api/review/queue", dependencies=[Depends(admin)])
+    async def review_queue(source: str = ""):
+        try:
+            return {"items": await asyncio.to_thread(_review().queue, source)}
+        except KeyError:
+            raise HTTPException(404, "no such list of suggestions")
+
+    @app.post("/api/review/reject", dependencies=[Depends(admin)])
+    async def review_reject(body: dict = Body(...)):
+        await asyncio.to_thread(_review().reject, str(body.get("en", "")), str(body.get("zh", "")),
+                                str(body.get("source", "")))
+        return {"ok": True}
+
+    @app.post("/api/review/unreject", dependencies=[Depends(admin)])
+    async def review_unreject(body: dict = Body(...)):
+        await asyncio.to_thread(_review().unreject, str(body.get("en", "")), str(body.get("zh", "")))
+        return {"ok": True}
+
     @app.get("/api/context/session")
     async def get_session():
         from dataclasses import asdict
