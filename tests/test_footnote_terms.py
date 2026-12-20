@@ -158,3 +158,92 @@ def test_snippets_prefer_same_verse():
     s = snippets(cand(), ZH)
     assert s[0].startswith("這裏的生命之靈的律")
     assert len(s) == 3
+
+
+# ---------------- the run
+
+import shutil  # noqa: E402
+
+import yaml  # noqa: E402
+
+from cue.context.store import ContextStore  # noqa: E402
+from cue.footnotes.build import OUT_NAME, run, write_terms  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+TERM_LINES = [f"**8:{v} note 1** — The organic lampstand union grows, and God's economy "
+              f"is there, case {w}. ^fn-rom-8-{v}-1"
+              for v, w in ((1, "one"), (2, "two"), (3, "three"))]
+TERM_ZH = [{"chapter_code": 45, "section_code": 8, "segment_code": 1, "note_num": 1,
+            "note_loc": 0, "note_content": "這是生機燈臺聯結的長大。"}]
+
+
+def run_setup(tmp_path):
+    vault = make_vault(tmp_path / "vault", TERM_LINES)
+    packs = tmp_path / "packs"
+    shutil.copytree(REPO / "packs" / "base", packs / "base")
+    (packs / "user").mkdir()
+    return vault, packs, tmp_path / "cache"
+
+
+def answer(prompt):
+    return "生機燈臺聯結" if '"organic lampstand union' in prompt else "NONE"
+
+
+def go(vault, packs, cache, ask=answer):
+    return run(vault, packs, cache, ask, get=lambda url: json.dumps(TERM_ZH).encode(), delay=0,
+               log=lambda *a: None)
+
+
+def test_run_writes_terms_and_review_list(tmp_path):
+    vault, packs, cache = run_setup(tmp_path)
+    go(vault, packs, cache)
+    entries = yaml.safe_load((packs / "base" / OUT_NAME).read_text("utf-8"))
+    mine = [e for e in entries if e["zh_hant"] == "生機燈臺聯結"]
+    assert len(mine) == 1
+    e = mine[0]
+    assert e["en"] == [e["en"][0]] and "organic lampstand union" in e["en"][0]
+    assert e["review"] is True and e["category"] == "term"
+    assert "note" not in e and "always" not in e
+    rows = (cache / "review.tsv").read_text("utf-8").splitlines()
+    assert rows[0].split("\t")[:3] == ["score", "en", "zh"]
+    assert any("生機燈臺聯結" in r for r in rows[1:])
+    assert ContextStore(packs).find_english(e["en"][0]).zh_hant == "生機燈臺聯結"
+
+
+def test_run_resumes(tmp_path):
+    vault, packs, cache = run_setup(tmp_path)
+    first = go(vault, packs, cache)
+
+    def boom(prompt):
+        raise AssertionError("asked again")
+
+    assert go(vault, packs, cache, ask=boom) == first
+
+
+def test_rerun_keeps_its_own_terms(tmp_path):
+    vault, packs, cache = run_setup(tmp_path)
+    go(vault, packs, cache)
+    (cache / "results.jsonl").unlink()
+    go(vault, packs, cache)
+    entries = yaml.safe_load((packs / "base" / OUT_NAME).read_text("utf-8"))
+    assert any(e["zh_hant"] == "生機燈臺聯結" for e in entries)
+
+
+def test_existing_glossary_wins(tmp_path):
+    vault, packs, cache = run_setup(tmp_path)
+    prompts = []
+    go(vault, packs, cache, ask=lambda p: prompts.append(p) or answer(p))
+    assert prompts and not any("\"god's economy" in p for p in prompts)
+
+
+def test_ids_do_not_clash(tmp_path):
+    packs = tmp_path / "packs"
+    shutil.copytree(REPO / "packs" / "base", packs / "base")
+    store = ContextStore(packs)
+    results = [{"en": "lamp stand union", "zh": "甲乙", "score": 2.0},
+               {"en": "lamp: stand union", "zh": "丙丁", "score": 1.0},
+               {"en": "the church", "zh": "召會", "score": 5.0}]
+    path = packs / "base" / OUT_NAME
+    assert write_terms(results, store, set(), path) == 2
+    ids = [e["id"] for e in yaml.safe_load(path.read_text("utf-8"))]
+    assert ids == ["lamp-stand-union", "lamp-stand-union-2"]
