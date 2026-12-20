@@ -131,8 +131,9 @@ def candidates(notes: list[Note], known: Callable[[str], bool], min_notes: int =
         for run in n.italic:
             italic.update(set(_grams(run.split())) & frequent)
 
-    kept = {p for p in frequent if p in plain and not known(p)}
+    kept = {p for p in frequent if p in plain}
     # keep only the longest form: drop a phrase a longer kept phrase contains with the same count
+    # (before dropping known terms, so the parts of a glossary term go with it)
     shadowed = set()
     for q in kept:
         words = q.split()
@@ -143,6 +144,8 @@ def candidates(notes: list[Note], known: Callable[[str], bool], min_notes: int =
                     shadowed.add(p)
     out = []
     for p in kept - shadowed:
+        if known(p):
+            continue
         idx = where[p]
         defined_rx = re.compile(r"\b" + re.escape(p) + r"\s+(?:is|refers to|means|denotes)\b", re.I)
         defined = any(defined_rx.search(notes[i].text) for i in idx)

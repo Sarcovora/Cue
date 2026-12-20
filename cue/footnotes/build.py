@@ -34,7 +34,14 @@ def _own_ids(path: Path) -> set[str]:
 
 
 def _known(store: ContextStore, own_ids: set[str]) -> Callable[[str], bool]:
+    """English the glossary already has, other than this file's own terms. Terms turned off in
+    Settings > Glossary count too, so the run never brings back what an interpreter removed."""
+    keys = {norm_key(v) for layer in (store.base_entries, store.user_entries)
+            for e in layer.values() if e.id not in own_ids for v in e.en}
+
     def known(en: str) -> bool:
+        if norm_key(en) in keys:
+            return True
         e = store.find_english(en)
         return e is not None and e.id not in own_ids
     return known
@@ -97,7 +104,11 @@ def run(vault: Path, packs: Path, cache: Path, ask: Callable[[str], str], *, get
         zh = fetch_chapters({ch for c in todo for ch in c.chapters}, cache, get=get, delay=delay,
                             log=log)
         with results_path.open("a", encoding="utf-8") as f:
+            missing = 0
             for i, c in enumerate(todo, 1):
+                if any(ch not in zh for ch in c.chapters):
+                    missing += 1       # a chapter failed to download: try this one next run
+                    continue
                 r = pair(c, zh, ask)
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
                 f.flush()
@@ -105,7 +116,10 @@ def run(vault: Path, packs: Path, cache: Path, ask: Callable[[str], str], *, get
                 if i % 25 == 0:
                     log(f"[footnotes] paired {i}/{len(todo)}")
 
-    results = [done[c.en] for c in cands]
+            if missing:
+                log(f"[footnotes] {missing} candidates wait for chapters that failed; run again")
+
+    results = [done[c.en] for c in cands if c.en in done]
     _write_review(results, cache / "review.tsv")
     n = write_terms(results, store, own_ids, out_path)
     log(f"[footnotes] {sum(1 for r in results if r['zh'])} confirmed, {n} written to {out_path}")

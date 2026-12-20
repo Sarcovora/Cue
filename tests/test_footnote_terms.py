@@ -256,3 +256,24 @@ def test_candidates_drop_text_notes_and_dangling_possessives():
     assert "lampstand oil" in found
     assert not any(p.endswith("'s") for p in found)
     assert not any(w in p.split() for p in found for w in ("mss", "greek", "signifies"))
+
+
+def test_failed_chapter_is_fetched_again_on_the_next_run(tmp_path):
+    vault, packs, cache = run_setup(tmp_path)
+
+    def offline(url):
+        raise OSError("offline")
+
+    run(vault, packs, cache, answer, get=offline, delay=0, log=lambda *a: None)
+    results = go(vault, packs, cache)
+    assert any(r["zh"] == "生機燈臺聯結" for r in results)
+
+
+def test_a_turned_off_term_is_not_added_back(tmp_path):
+    vault, packs, cache = run_setup(tmp_path)
+    (packs / "edits").mkdir()
+    (packs / "edits" / "glossary.yaml").write_text(
+        "- id: mine\n  en: [organic lampstand union grows]\n  zh_hant: 甲乙\n  disabled: true\n", "utf-8")
+    prompts = []
+    go(vault, packs, cache, ask=lambda p: prompts.append(p) or answer(p))
+    assert not any('"organic lampstand union' in p for p in prompts)
