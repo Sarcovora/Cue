@@ -83,14 +83,14 @@
   - 63
   refs:
   - - 1
-    - 1
-    - 8
-  - - 1
     - 28
     - 12
   - - 1
     - 49
-    - 9
+    - 27
+  - - 2
+    - 2
+    - 21
 # confirmed in 53 of 53 chapters
 - id: god-s-judgment
   en:
@@ -194,8 +194,8 @@
     - 25
     - 37
   - - 2
-    - 29
-    - 32
+    - 34
+    - 14
 # confirmed in 34 of 34 chapters
 - id: great-tribulation
   en:
@@ -275,11 +275,11 @@
     - 17
     - 16
   - - 2
-    - 12
-    - 12
-  - - 2
     - 15
     - 22
+  - - 2
+    - 15
+    - 25
 # confirmed in 38 of 38 chapters
 - id: god-the-father
   en:
@@ -379,12 +379,12 @@
   - - 2
     - 29
     - 34
-  - - 16
-    - 8
-    - 1
   - - 19
     - 110
     - 5
+  - - 23
+    - 53
+    - 6
 # confirmed in 19 of 22 chapters
 - id: resurrection-life
   en:
@@ -404,8 +404,8 @@
     - 15
     - 26
   - - 2
-    - 15
-    - 27
+    - 25
+    - 31
 # confirmed in 27 of 27 chapters
 - id: holy-of-holies
   en:
@@ -464,11 +464,11 @@
     - 1
     - 26
   - - 1
-    - 6
-    - 8
-  - - 1
     - 29
     - 25
+  - - 2
+    - 15
+    - 27
 # confirmed in 27 of 27 chapters
 - id: new-creation
   en:
@@ -568,12 +568,12 @@
   - - 1
     - 28
     - 12
-  - - 10
-    - 7
-    - 14
   - - 23
     - 2
     - 3
+  - - 26
+    - 1
+    - 26
 # confirmed in 31 of 33 chapters
 - id: offered-to-god
   en:
@@ -610,12 +610,12 @@
   - - 5
     - 33
     - 1
-  - - 22
+  - - 46
     - 8
-    - 11
-  - - 44
-    - 20
-    - 28
+    - 1
+  - - 53
+    - 3
+    - 5
 # confirmed in 26 of 29 chapters
 - id: nation-of-israel
   en:
@@ -761,8 +761,8 @@
     - 41
     - 56
   - - 2
-    - 1
-    - 22
+    - 14
+    - 25
 # confirmed in 8 of 9 chapters
 - id: kingdom-people
   en:
@@ -780,10 +780,10 @@
     - 15
   - - 40
     - 5
-    - 19
+    - 39
   - - 40
     - 5
-    - 39
+    - 46
 # confirmed in 16 of 19 chapters
 - id: coming-kingdom
   en:
@@ -823,9 +823,9 @@
   - - 4
     - 17
     - 10
-  - - 20
-    - 20
-    - 27
+  - - 22
+    - 2
+    - 14
 # confirmed in 15 of 18 chapters
 - id: grace-of-god
   en:
@@ -840,13 +840,13 @@
   refs:
   - - 3
     - 25
-    - 21
-  - - 3
-    - 25
     - 23
   - - 3
     - 25
     - 39
+  - - 3
+    - 25
+    - 47
 # confirmed in 19 of 19 chapters
 - id: holy-city
   en:
@@ -985,15 +985,15 @@
   - 13
   - 14
   refs:
-  - - 19
-    - 16
-    - 7
   - - 23
     - 41
     - 1
   - - 23
     - 41
     - 2
+  - - 23
+    - 41
+    - 8
 # confirmed in 29 of 29 chapters
 - id: apostle-paul
   en:
@@ -1030,12 +1030,12 @@
   - - 1
     - 49
     - 16
-  - - 2
-    - 12
-    - 9
-  - - 2
-    - 26
-    - 37
+  - - 3
+    - 1
+    - 1
+  - - 3
+    - 18
+    - 1
 # confirmed in 25 of 25 chapters
 - id: heaven-and-new
   en:
@@ -1138,9 +1138,9 @@
   - - 5
     - 8
     - 7
-  - - 10
-    - 6
-    - 10
+  - - 16
+    - 1
+    - 2
 # confirmed in 20 of 20 chapters
 - id: holy-land
   en:
@@ -1244,8 +1244,8 @@
     - 20
     - 23
   - - 2
-    - 21
-    - 2
+    - 28
+    - 1
 # confirmed in 9 of 11 chapters
 - id: christ-as-the-servant-of-jehovah
   en:
@@ -1263,10 +1263,10 @@
     - 1
   - - 23
     - 41
-    - 2
+    - 8
   - - 23
     - 41
-    - 8
+    - 21
 # confirmed in 9 of 9 chapters
 - id: incense-altar
   en:
@@ -1433,8 +1433,8 @@
     - 26
     - 15
   - - 3
-    - 16
-    - 1
+    - 23
+    - 44
 # confirmed in 9 of 9 chapters
 - id: catholic-church
   en:
@@ -1555,12 +1555,12 @@
   - - 2
     - 29
     - 13
-  - - 3
+  - - 42
     - 1
-    - 9
-  - - 40
-    - 28
-    - 1
+    - 2
+  - - 43
+    - 3
+    - 20
 # confirmed in 9 of 11 chapters
 - id: christ-in-his-resurrection
   en:
@@ -1579,9 +1579,9 @@
   - - 2
     - 29
     - 26
-  - - 3
-    - 2
-    - 1
+  - - 11
+    - 6
+    - 36
 # confirmed in 13 of 15 chapters
 - id: come-out
   en:
@@ -1598,11 +1598,11 @@
     - 11
     - 31
   - - 1
-    - 12
-    - 1
-  - - 1
     - 19
     - 1
+  - - 3
+    - 9
+    - 23
 # confirmed in 11 of 13 chapters
 - id: lord-s-coming-back
   en:
@@ -1661,11 +1661,11 @@
     - 17
     - 11
   - - 2
-    - 29
-    - 27
-  - - 2
     - 30
     - 9
+  - - 2
+    - 30
+    - 13
 # confirmed in 17 of 20 chapters
 - id: embodiment-of-god
   en:
@@ -1745,11 +1745,11 @@
     - 18
     - 1
   - - 3
-    - 1
-    - 1
-  - - 3
     - 10
     - 1
+  - - 3
+    - 23
+    - 44
 # confirmed in 12 of 13 chapters
 - id: church-age
   en:
@@ -1871,11 +1871,11 @@
     - 20
     - 1
   - - 43
-    - 6
-    - 63
-  - - 43
     - 14
     - 6
+  - - 43
+    - 14
+    - 17
 # confirmed in 13 of 14 chapters
 - id: new-testament-age
   en:
@@ -2059,12 +2059,12 @@
   - - 12
     - 2
     - 21
-  - - 41
-    - 5
-    - 25
   - - 43
     - 2
     - 6
+  - - 43
+    - 2
+    - 11
 # confirmed in 10 of 10 chapters
 - id: great-human-image
   en:
@@ -2210,8 +2210,8 @@
     - 25
     - 35
   - - 4
+    - 4
     - 3
-    - 17
 # confirmed in 14 of 16 chapters
 - id: building-up-of-the-church
   en:
@@ -2231,8 +2231,8 @@
     - 25
     - 31
   - - 2
-    - 28
-    - 30
+    - 31
+    - 5
 # confirmed in 15 of 18 chapters
 - id: experience-christ
   en:
@@ -2248,12 +2248,12 @@
   - - 1
     - 28
     - 12
-  - - 1
-    - 49
-    - 21
   - - 2
     - 24
     - 5
+  - - 2
+    - 26
+    - 37
 # confirmed in 15 of 15 chapters
 - id: john-the-baptist
   en:
@@ -2287,15 +2287,15 @@
   - 12
   - 15
   refs:
-  - - 1
-    - 8
-    - 7
   - - 2
     - 9
     - 8
   - - 2
     - 12
     - 12
+  - - 2
+    - 26
+    - 37
 # confirmed in 16 of 16 chapters
 - id: up-of-the-church
   en:
@@ -2334,10 +2334,10 @@
     - 1
   - - 23
     - 41
-    - 2
+    - 8
   - - 23
     - 41
-    - 8
+    - 21
 # confirmed in 17 of 17 chapters
 - id: consummate-in-the-new-jerusalem
   en:
@@ -2460,10 +2460,10 @@
     - 42
   - - 45
     - 8
+    - 34
+  - - 46
     - 1
-  - - 45
-    - 8
-    - 11
+    - 2
 # confirmed in 15 of 15 chapters
 - id: comes-back
   en:
@@ -2649,10 +2649,10 @@
     - 13
   - - 2
     - 27
-    - 4
-  - - 2
-    - 27
-    - 6
+    - 16
+  - - 3
+    - 5
+    - 13
 # confirmed in 10 of 10 chapters
 - id: righteousness-of-god
   en:
@@ -2839,9 +2839,9 @@
   - - 1
     - 9
     - 1
-  - - 5
-    - 33
-    - 7
+  - - 19
+    - 137
+    - 1
 # confirmed in 14 of 14 chapters
 - id: christ-became
   en:
@@ -3256,12 +3256,12 @@
   - - 4
     - 3
     - 17
-  - - 57
+  - - 62
     - 1
-    - 16
-  - - 59
     - 1
-    - 26
+  - - 62
+    - 2
+    - 29
 # confirmed in 11 of 12 chapters
 - id: jewish-believers
   en:
@@ -3281,8 +3281,8 @@
     - 1
     - 5
   - - 44
-    - 2
-    - 4
+    - 11
+    - 19
 # confirmed in 12 of 13 chapters
 - id: life-and-nature
   en:
@@ -3324,7 +3324,7 @@
     - 6
   - - 2
     - 12
-    - 7
+    - 9
 # confirmed in 9 of 10 chapters
 - id: prophecy-concerning
   en:
@@ -3406,9 +3406,9 @@
   - - 2
     - 26
     - 15
-  - - 4
-    - 17
-    - 10
+  - - 19
+    - 118
+    - 22
 # confirmed in 6 of 7 chapters
 - id: god-s-governmental-dealing
   en:
@@ -3421,15 +3421,15 @@
   - 6
   - 7
   refs:
-  - - 11
-    - 1
-    - 1
   - - 25
     - 1
     - 1
   - - 58
     - 6
     - 8
+  - - 58
+    - 6
+    - 9
 # confirmed in 6 of 7 chapters
 - id: out-of-faith
   en:
@@ -3470,8 +3470,8 @@
     - 15
     - 13
   - - 42
-    - 15
-    - 15
+    - 16
+    - 9
 # confirmed in 5 of 5 chapters
 - id: seventy-weeks
   en:
@@ -3575,8 +3575,8 @@
     - 24
     - 4
   - - 44
-    - 3
-    - 20
+    - 18
+    - 5
 # confirmed in 9 of 11 chapters
 - id: living-god
   en:
@@ -3589,15 +3589,15 @@
   - 9
   - 11
   refs:
-  - - 2
-    - 19
-    - 8
   - - 40
     - 16
     - 13
   - - 40
     - 16
     - 14
+  - - 45
+    - 5
+    - 19
 # confirmed in 12 of 12 chapters
 - id: love-god
   en:
@@ -3702,7 +3702,7 @@
     - 9
   - - 41
     - 1
-    - 12
+    - 21
 # confirmed in 10 of 12 chapters
 - id: temple-of-god
   en:
@@ -3868,9 +3868,9 @@
   - - 2
     - 40
     - 38
-  - - 3
-    - 9
-    - 23
+  - - 24
+    - 18
+    - 2
 # confirmed in 7 of 8 chapters
 - id: made-sin
   en:
@@ -3907,12 +3907,12 @@
   - - 1
     - 12
     - 1
-  - - 3
-    - 13
-    - 58
-  - - 3
-    - 14
-    - 9
+  - - 19
+    - 118
+    - 26
+  - - 23
+    - 61
+    - 1
 # confirmed in 9 of 9 chapters
 - id: thousand-years
   en:
@@ -3992,11 +3992,11 @@
     - 11
     - 1
   - - 45
-    - 5
-    - 10
-  - - 45
-    - 8
-    - 26
+    - 14
+    - 3
+  - - 48
+    - 4
+    - 6
 # confirmed in 5 of 5 chapters
 - id: alexander-the-great
   en:
@@ -4051,15 +4051,15 @@
   - 9
   - 11
   refs:
-  - - 5
-    - 13
-    - 2
   - - 23
     - 41
     - 1
   - - 23
     - 43
     - 7
+  - - 23
+    - 53
+    - 10
 # confirmed in 9 of 11 chapters
 - id: entire-universe
   en:
@@ -4075,11 +4075,11 @@
   - - 3
     - 23
     - 8
-  - - 11
-    - 8
-    - 59
   - - 19
     - 80
+    - 17
+  - - 23
+    - 54
     - 17
 # confirmed in 10 of 10 chapters
 - id: exodus-from-egypt
@@ -4097,11 +4097,11 @@
     - 13
     - 17
   - - 2
-    - 13
-    - 19
-  - - 2
     - 15
     - 13
+  - - 2
+    - 32
+    - 2
 # confirmed in 9 of 10 chapters
 - id: first-day
   en:
@@ -4667,8 +4667,8 @@
     - 16
     - 13
   - - 45
-    - 1
-    - 1
+    - 7
+    - 25
 # confirmed in 7 of 7 chapters
 - id: signifying-that-christ
   en:
@@ -4813,9 +4813,9 @@
   - - 1
     - 18
     - 2
-  - - 40
-    - 12
-    - 43
+  - - 41
+    - 14
+    - 36
 # confirmed in 8 of 9 chapters
 - id: lord-said
   en:
@@ -4834,9 +4834,9 @@
   - - 41
     - 16
     - 17
-  - - 42
-    - 22
-    - 31
+  - - 43
+    - 3
+    - 12
 # confirmed in 6 of 6 chapters
 - id: new-king
   en:
@@ -4873,12 +4873,12 @@
   - - 2
     - 29
     - 21
-  - - 2
-    - 29
-    - 32
   - - 3
     - 7
     - 29
+  - - 3
+    - 8
+    - 33
 # confirmed in 9 of 9 chapters
 - id: precious-blood
   en:
@@ -4920,7 +4920,7 @@
     - 2
   - - 2
     - 28
-    - 4
+    - 36
 # confirmed in 9 of 9 chapters
 - id: spiritual-fornication
   en:
@@ -5105,11 +5105,11 @@
     - 6
     - 25
   - - 3
-    - 8
-    - 14
-  - - 3
     - 10
     - 17
+  - - 3
+    - 10
+    - 19
 # confirmed in 5 of 5 chapters
 - id: deity-of-christ
   en:
@@ -5248,15 +5248,15 @@
   - 7
   - 8
   refs:
-  - - 2
-    - 30
-    - 4
-  - - 2
-    - 30
-    - 14
   - - 4
     - 14
     - 11
+  - - 9
+    - 4
+    - 11
+  - - 11
+    - 8
+    - 48
 # confirmed in 9 of 9 chapters
 - id: jerusalem-in-the-new
   en:
@@ -5316,10 +5316,10 @@
     - 27
   - - 40
     - 21
-    - 38
-  - - 40
-    - 21
     - 42
+  - - 41
+    - 10
+    - 1
 # confirmed in 9 of 9 chapters
 - id: living-person
   en:
@@ -5443,9 +5443,9 @@
   - - 28
     - 1
     - 2
-  - - 28
-    - 8
-    - 14
+  - - 29
+    - 1
+    - 4
 # confirmed in 9 of 9 chapters
 - id: new-jerusalem-in-the-new
   en:
@@ -5568,10 +5568,10 @@
     - 1
   - - 2
     - 12
-    - 8
-  - - 2
-    - 12
     - 11
+  - - 2
+    - 20
+    - 6
 # confirmed in 9 of 9 chapters
 - id: praise-of-a-saint
   en:
@@ -5798,11 +5798,11 @@
     - 8
     - 16
   - - 40
-    - 9
-    - 12
-  - - 40
     - 12
     - 45
+  - - 40
+    - 17
+    - 1
 # confirmed in 5 of 5 chapters
 - id: eternal-judgment
   en:
@@ -5819,11 +5819,11 @@
     - 2
     - 2
   - - 45
-    - 2
-    - 7
-  - - 45
     - 3
     - 8
+  - - 58
+    - 6
+    - 1
 # confirmed in 6 of 6 chapters
 - id: eternal-spirit
   en:
@@ -5884,9 +5884,9 @@
   - - 40
     - 8
     - 32
-  - - 40
-    - 12
-    - 43
+  - - 41
+    - 1
+    - 23
 # confirmed in 6 of 6 chapters
 - id: meaning-jehovah
   en:
@@ -5944,12 +5944,12 @@
   - - 23
     - 52
     - 7
-  - - 41
-    - 1
-    - 15
-  - - 45
-    - 1
-    - 16
+  - - 53
+    - 2
+    - 14
+  - - 60
+    - 2
+    - 2
 # confirmed in 7 of 7 chapters
 - id: according-to-the-septuagint
   en:
@@ -6283,9 +6283,9 @@
   - - 9
     - 1
     - 1
-  - - 9
-    - 29
-    - 4
+  - - 22
+    - 3
+    - 11
 # confirmed in 8 of 8 chapters
 - id: god-judged
   en:
@@ -6577,9 +6577,9 @@
   - - 23
     - 14
     - 13
-  - - 23
-    - 14
-    - 15
+  - - 26
+    - 28
+    - 17
 # confirmed in 6 of 7 chapters
 - id: vision-concerning
   en:
@@ -6614,14 +6614,14 @@
   - 5
   refs:
   - - 2
-    - 26
-    - 15
-  - - 2
     - 27
     - 1
   - - 3
     - 5
     - 11
+  - - 3
+    - 14
+    - 5
 # confirmed in 5 of 5 chapters
 - id: whatever-christ
   en:
@@ -6698,13 +6698,13 @@
   - 7
   refs:
   - - 43
-    - 1
-    - 13
-  - - 43
     - 8
     - 16
   - - 45
     - 1
+    - 3
+  - - 45
+    - 8
     - 3
 # confirmed in 6 of 6 chapters
 - id: become-the-life-giving
@@ -6932,11 +6932,11 @@
     - 28
     - 17
   - - 41
-    - 10
-    - 1
-  - - 41
     - 14
     - 36
+  - - 41
+    - 16
+    - 19
 # confirmed in 7 of 7 chapters
 - id: expresses-god
   en:
@@ -6998,8 +6998,8 @@
     - 1
     - 1
   - - 23
-    - 9
-    - 8
+    - 60
+    - 3
 # confirmed in 6 of 6 chapters
 - id: go-to-jerusalem
   en:
@@ -7054,15 +7054,15 @@
   - 6
   - 7
   refs:
-  - - 2
-    - 40
-    - 34
   - - 6
     - 2
     - 24
   - - 14
     - 11
     - 22
+  - - 19
+    - 9
+    - 3
 # confirmed in 5 of 5 chapters
 - id: god-s-recovery
   en:
@@ -7145,8 +7145,8 @@
     - 3
     - 26
   - - 9
-    - 7
-    - 3
+    - 8
+    - 22
 # confirmed in 5 of 6 chapters
 - id: grace-of-christ
   en:
@@ -7159,15 +7159,15 @@
   - 5
   - 6
   refs:
-  - - 3
-    - 23
-    - 22
   - - 4
     - 6
     - 25
   - - 19
     - 23
     - 6
+  - - 22
+    - 8
+    - 11
 # confirmed in 6 of 7 chapters
 - id: grew-up
   en:
@@ -7438,9 +7438,9 @@
   - - 7
     - 9
     - 12
-  - - 19
+  - - 28
     - 4
-    - 7
+    - 11
 # confirmed in 6 of 6 chapters
 - id: number-twelve
   en:
@@ -7579,12 +7579,12 @@
   - 5
   - 6
   refs:
-  - - 2
-    - 25
-    - 33
   - - 4
     - 36
     - 13
+  - - 2
+    - 25
+    - 33
   - - 18
     - 31
     - 40
@@ -7663,15 +7663,15 @@
   - 5
   - 6
   refs:
-  - - 5
-    - 8
-    - 7
   - - 23
     - 49
     - 1
   - - 26
     - 37
     - 4
+  - - 40
+    - 26
+    - 68
 # confirmed in 6 of 6 chapters
 - id: three-friends
   en:
@@ -7837,9 +7837,9 @@
   - - 41
     - 4
     - 24
-  - - 43
+  - - 44
+    - 19
     - 9
-    - 7
 # confirmed in 5 of 5 chapters
 - id: apostle-used
   en:
@@ -7898,11 +7898,11 @@
     - 2
     - 12
   - - 49
-    - 4
-    - 7
-  - - 49
-    - 4
-    - 30
+    - 5
+    - 2
+  - - 50
+    - 2
+    - 5
 # confirmed in 6 of 6 chapters
 - id: blood-shed
   en:
@@ -8086,12 +8086,12 @@
   - - 1
     - 12
     - 9
-  - - 5
-    - 1
-    - 7
   - - 23
     - 21
     - 1
+  - - 24
+    - 17
+    - 26
 # confirmed in 6 of 6 chapters
 - id: different-from-the-word
   en:
@@ -8152,9 +8152,9 @@
   - - 19
     - 8
     - 1
-  - - 19
-    - 8
-    - 4
+  - - 26
+    - 1
+    - 1
 # confirmed in 6 of 6 chapters
 - id: dry-southern
   en:
@@ -8212,12 +8212,12 @@
   - - 1
     - 12
     - 9
-  - - 5
-    - 1
-    - 7
   - - 23
     - 21
     - 1
+  - - 24
+    - 17
+    - 26
 # confirmed in 6 of 6 chapters
 - id: enjoyment-of-the-riches
   en:
@@ -8342,8 +8342,8 @@
     - 4
     - 11
   - - 22
-    - 2
-    - 9
+    - 6
+    - 10
 # confirmed in 5 of 5 chapters
 - id: forty-years
   en:
@@ -9136,12 +9136,12 @@
   - - 1
     - 12
     - 9
-  - - 5
-    - 1
-    - 7
   - - 23
     - 21
     - 1
+  - - 24
+    - 17
+    - 26
 # confirmed in 6 of 6 chapters
 - id: speaking-for-god
   en:
@@ -9179,11 +9179,11 @@
     - 23
     - 21
   - - 40
-    - 1
-    - 22
-  - - 40
     - 10
     - 41
+  - - 40
+    - 17
+    - 8
 # confirmed in 6 of 6 chapters
 - id: spirit-of-reality
   en:
@@ -9241,12 +9241,12 @@
   - - 45
     - 6
     - 5
-  - - 45
-    - 11
-    - 17
   - - 48
     - 3
     - 5
+  - - 50
+    - 2
+    - 13
 # confirmed in 5 of 5 chapters
 - id: trust-in-god
   en:
@@ -9453,12 +9453,12 @@
   - - 1
     - 3
     - 15
-  - - 1
-    - 22
-    - 2
   - - 2
-    - 20
+    - 27
     - 1
+  - - 3
+    - 17
+    - 15
 # confirmed in 35 of 46 chapters
 - id: son-of-god
   en:
@@ -9478,8 +9478,8 @@
     - 7
     - 14
   - - 19
-    - 15
-    - 2
+    - 22
+    - 1
 # confirmed in 31 of 40 chapters
 - id: natural-life
   en:
@@ -9521,7 +9521,7 @@
     - 1
   - - 1
     - 18
-    - 2
+    - 6
 # confirmed in 47 of 63 chapters
 - id: believers-in-christ
   en:
@@ -9558,12 +9558,12 @@
   - - 1
     - 8
     - 18
-  - - 1
-    - 9
-    - 1
-  - - 1
+  - - 2
     - 15
-    - 10
+    - 26
+  - - 2
+    - 25
+    - 32
 # confirmed in 27 of 38 chapters
 - id: house-of-god
   en:
@@ -9603,9 +9603,9 @@
   - - 3
     - 11
     - 32
-  - - 4
-    - 17
-    - 10
+  - - 8
+    - 4
+    - 18
 # confirmed in 12 of 23 chapters
 - id: meal-offering
   en:
@@ -9618,15 +9618,15 @@
   - 12
   - 23
   refs:
-  - - 2
-    - 29
-    - 38
   - - 3
     - 1
     - 2
   - - 3
-    - 2
-    - 1
+    - 14
+    - 10
+  - - 4
+    - 7
+    - 10
 # confirmed in 25 of 38 chapters
 - id: human-life
   en:
@@ -9642,12 +9642,12 @@
   - - 1
     - 4
     - 2
-  - - 2
-    - 21
-    - 1
-  - - 2
+  - - 3
     - 25
-    - 11
+    - 10
+  - - 18
+    - 6
+    - 1
 # confirmed in 21 of 33 chapters
 - id: god-s-salvation
   en:
@@ -9667,8 +9667,8 @@
     - 12
     - 4
   - - 2
-    - 12
-    - 16
+    - 20
+    - 26
 # confirmed in 20 of 31 chapters
 - id: christian-life
   en:
@@ -9685,11 +9685,11 @@
     - 29
     - 36
   - - 3
-    - 2
-    - 5
-  - - 3
     - 13
     - 30
+  - - 3
+    - 13
+    - 37
 # confirmed in 22 of 30 chapters
 - id: god-s-house
   en:
@@ -9726,12 +9726,12 @@
   - - 1
     - 9
     - 6
-  - - 3
-    - 25
-    - 10
-  - - 4
-    - 11
-    - 29
+  - - 11
+    - 17
+    - 16
+  - - 19
+    - 1
+    - 2
 # confirmed in 19 of 26 chapters
 - id: christ-s-redemption
   en:
@@ -9744,15 +9744,15 @@
   - 19
   - 26
   refs:
-  - - 1
-    - 2
-    - 12
   - - 2
     - 3
     - 2
   - - 2
     - 12
     - 14
+  - - 2
+    - 23
+    - 18
 # confirmed in 23 of 40 chapters
 - id: god-and-man
   en:
@@ -9772,8 +9772,8 @@
     - 18
     - 6
   - - 2
-    - 22
-    - 29
+    - 25
+    - 11
 # confirmed in 19 of 24 chapters
 - id: holy-place
   en:
@@ -9832,11 +9832,11 @@
     - 6
     - 16
   - - 1
-    - 22
-    - 2
-  - - 1
     - 41
-    - 14
+    - 42
+  - - 1
+    - 49
+    - 15
 # confirmed in 15 of 19 chapters
 - id: god-s-grace
   en:
@@ -9854,10 +9854,10 @@
     - 1
   - - 1
     - 17
-    - 14
-  - - 1
-    - 17
     - 16
+  - - 1
+    - 25
+    - 5
 # confirmed in 25 of 36 chapters
 - id: divine-revelation
   en:
@@ -9892,14 +9892,14 @@
   - 19
   refs:
   - - 2
-    - 3
-    - 2
-  - - 2
     - 25
     - 18
   - - 2
     - 25
     - 19
+  - - 2
+    - 25
+    - 20
 # confirmed in 19 of 25 chapters
 - id: god-s-word
   en:
@@ -9936,12 +9936,12 @@
   - - 1
     - 3
     - 7
-  - - 3
+  - - 41
     - 14
-    - 4
-  - - 3
-    - 19
-    - 19
+    - 22
+  - - 42
+    - 3
+    - 38
 # confirmed in 12 of 19 chapters
 - id: corinthian-believers
   en:
@@ -9959,10 +9959,10 @@
     - 4
   - - 46
     - 1
-    - 5
-  - - 46
-    - 1
     - 10
+  - - 46
+    - 3
+    - 2
 # confirmed in 13 of 17 chapters
 - id: law-of-god
   en:
@@ -9979,11 +9979,11 @@
     - 20
     - 1
   - - 2
-    - 20
-    - 22
-  - - 2
     - 24
     - 4
+  - - 2
+    - 25
+    - 1
 # confirmed in 14 of 26 chapters
 - id: god-s-elect
   en:
@@ -9999,12 +9999,12 @@
   - - 6
     - 1
     - 1
-  - - 6
-    - 1
-    - 12
   - - 7
     - 9
     - 5
+  - - 8
+    - 2
+    - 2
 # confirmed in 22 of 30 chapters
 - id: death-and-resurrection
   en:
@@ -10038,15 +10038,15 @@
   - 15
   - 19
   refs:
-  - - 1
-    - 46
-    - 1
   - - 2
     - 20
     - 23
   - - 2
     - 20
     - 24
+  - - 2
+    - 20
+    - 25
 # confirmed in 13 of 19 chapters
 - id: god-in-christ
   en:
@@ -10063,11 +10063,11 @@
     - 2
     - 18
   - - 2
-    - 2
-    - 21
-  - - 2
     - 24
     - 5
+  - - 2
+    - 25
+    - 37
 # confirmed in 14 of 19 chapters
 - id: unto-god
   en:
@@ -10083,12 +10083,12 @@
   - - 2
     - 21
     - 1
-  - - 2
-    - 29
-    - 38
   - - 3
     - 21
     - 6
+  - - 4
+    - 6
+    - 2
 # confirmed in 17 of 23 chapters
 - id: experience-of-christ
   en:
@@ -10150,8 +10150,8 @@
     - 12
     - 12
   - - 2
-    - 17
-    - 6
+    - 30
+    - 25
 # confirmed in 8 of 13 chapters
 - id: tent-of-meeting
   en:
@@ -10188,12 +10188,12 @@
   - - 1
     - 17
     - 16
-  - - 2
-    - 30
-    - 25
   - - 3
     - 12
     - 3
+  - - 6
+    - 4
+    - 13
 # confirmed in 15 of 22 chapters
 - id: raised-up
   en:
@@ -10209,12 +10209,12 @@
   - - 5
     - 18
     - 18
-  - - 6
-    - 4
-    - 3
   - - 9
     - 4
     - 11
+  - - 9
+    - 8
+    - 22
 # confirmed in 8 of 13 chapters
 - id: heavenly-kingdom
   en:
@@ -10231,11 +10231,11 @@
     - 3
     - 9
   - - 40
-    - 4
-    - 15
-  - - 40
-    - 8
-    - 21
+    - 16
+    - 13
+  - - 41
+    - 1
+    - 1
 # confirmed in 7 of 13 chapters
 - id: overcoming-believers
   en:
@@ -10251,12 +10251,12 @@
   - - 1
     - 3
     - 15
-  - - 19
-    - 45
-    - 9
   - - 22
     - 3
     - 11
+  - - 41
+    - 9
+    - 43
 # confirmed in 14 of 22 chapters
 - id: build-up
   en:
@@ -10319,7 +10319,7 @@
     - 25
   - - 2
     - 27
-    - 1
+    - 9
 # confirmed in 12 of 18 chapters
 - id: riches-of-christ
   en:
@@ -10338,9 +10338,9 @@
   - - 1
     - 24
     - 53
-  - - 1
-    - 49
-    - 27
+  - - 2
+    - 29
+    - 1
 # confirmed in 11 of 15 chapters
 - id: entire-bible
   en:
@@ -10422,9 +10422,9 @@
   - - 2
     - 26
     - 15
-  - - 4
-    - 17
-    - 10
+  - - 19
+    - 118
+    - 22
 # confirmed in 7 of 12 chapters
 - id: governmental-dealing
   en:
@@ -10440,12 +10440,12 @@
   - - 5
     - 28
     - 15
-  - - 10
-    - 12
-    - 25
-  - - 11
+  - - 25
     - 1
     - 1
+  - - 60
+    - 1
+    - 5
 # confirmed in 7 of 10 chapters
 - id: law-of-life
   en:
@@ -10461,12 +10461,12 @@
   - - 3
     - 6
     - 9
-  - - 4
-    - 17
-    - 10
   - - 22
     - 6
     - 4
+  - - 24
+    - 23
+    - 6
 # confirmed in 4 of 6 chapters
 - id: fullness-of-god
   en:
@@ -10482,12 +10482,12 @@
   - - 44
     - 1
     - 11
-  - - 45
+  - - 46
     - 1
-    - 6
-  - - 45
-    - 8
-    - 29
+    - 17
+  - - 49
+    - 3
+    - 16
 # confirmed in 15 of 19 chapters
 - id: express-god
   en:
@@ -10507,8 +10507,8 @@
     - 2
     - 4
   - - 1
-    - 2
-    - 15
+    - 9
+    - 1
 # confirmed in 12 of 16 chapters
 - id: god-s-administration
   en:
@@ -10549,8 +10549,8 @@
     - 26
     - 11
   - - 2
-    - 26
-    - 37
+    - 27
+    - 5
 # confirmed in 10 of 15 chapters
 - id: human-virtues
   en:
@@ -10588,11 +10588,11 @@
     - 6
     - 14
   - - 2
-    - 15
-    - 25
-  - - 2
     - 26
     - 37
+  - - 2
+    - 29
+    - 1
 # confirmed in 7 of 12 chapters
 - id: priestly-service
   en:
@@ -10630,11 +10630,11 @@
     - 12
     - 1
   - - 2
-    - 25
-    - 3
-  - - 2
-    - 27
-    - 21
+    - 29
+    - 38
+  - - 3
+    - 7
+    - 37
 # confirmed in 14 of 18 chapters
 - id: eternal-perdition
   en:
@@ -10692,12 +10692,12 @@
   - - 1
     - 1
     - 24
-  - - 2
-    - 18
-    - 1
-  - - 2
-    - 19
-    - 3
+  - - 42
+    - 14
+    - 16
+  - - 44
+    - 2
+    - 40
 # confirmed in 10 of 18 chapters
 - id: god-s-heart
   en:
@@ -10710,15 +10710,15 @@
   - 10
   - 18
   refs:
-  - - 1
-    - 3
-    - 5
   - - 2
     - 32
     - 30
   - - 2
-    - 33
-    - 11
+    - 36
+    - 8
+  - - 9
+    - 2
+    - 35
 # confirmed in 9 of 16 chapters
 - id: three-times
   en:
@@ -10731,15 +10731,15 @@
   - 9
   - 16
   refs:
-  - - 2
-    - 26
-    - 3
   - - 3
     - 11
     - 31
   - - 11
     - 8
     - 48
+  - - 11
+    - 12
+    - 27
 # confirmed in 8 of 11 chapters
 - id: all-inclusive-life-giving-spirit
   en:
@@ -10755,12 +10755,12 @@
   - - 1
     - 12
     - 7
-  - - 2
-    - 16
-    - 15
   - - 3
     - 25
     - 10
+  - - 5
+    - 8
+    - 7
 # confirmed in 6 of 9 chapters
 - id: power-of-god
   en:
@@ -10776,12 +10776,12 @@
   - - 23
     - 53
     - 3
-  - - 40
-    - 22
-    - 29
-  - - 41
+  - - 46
+    - 2
+    - 5
+  - - 49
     - 1
-    - 15
+    - 19
 # confirmed in 6 of 9 chapters
 - id: put-to-death
   en:
@@ -10842,9 +10842,9 @@
   - - 1
     - 1
     - 26
-  - - 1
-    - 2
-    - 4
+  - - 3
+    - 25
+    - 10
 # confirmed in 10 of 16 chapters
 - id: god-s-presence
   en:
@@ -10858,14 +10858,14 @@
   - 16
   refs:
   - - 1
-    - 9
-    - 21
-  - - 1
     - 20
     - 2
   - - 2
     - 19
     - 6
+  - - 2
+    - 25
+    - 30
 # confirmed in 4 of 8 chapters
 - id: gospel-service
   en:
@@ -10920,15 +10920,15 @@
   - 8
   - 11
   refs:
-  - - 23
-    - 12
-    - 3
   - - 35
     - 1
     - 1
   - - 35
     - 2
     - 4
+  - - 40
+    - 10
+    - 22
 # confirmed in 6 of 9 chapters
 - id: fallen-mankind
   en:
@@ -10948,8 +10948,8 @@
     - 29
     - 13
   - - 42
-    - 1
-    - 3
+    - 2
+    - 7
 # confirmed in 5 of 10 chapters
 - id: god-s-speaking
   en:
@@ -10963,14 +10963,14 @@
   - 10
   refs:
   - - 1
-    - 12
-    - 1
-  - - 1
     - 18
     - 33
   - - 1
     - 49
     - 1
+  - - 9
+    - 3
+    - 20
 # confirmed in 5 of 10 chapters
 - id: nature-of-god
   en:
@@ -10986,12 +10986,12 @@
   - - 22
     - 1
     - 11
+  - - 66
+    - 21
+    - 15
   - - 42
     - 1
     - 35
-  - - 44
-    - 26
-    - 18
 # confirmed in 5 of 8 chapters
 - id: spiritual-warfare
   en:
@@ -11011,8 +11011,8 @@
     - 8
     - 7
   - - 6
-    - 4
-    - 13
+    - 6
+    - 6
 # confirmed in 10 of 14 chapters
 - id: bring-forth
   en:
@@ -11046,15 +11046,15 @@
   - 8
   - 13
   refs:
-  - - 1
-    - 2
-    - 24
   - - 2
     - 26
     - 26
   - - 2
     - 28
-    - 4
+    - 6
+  - - 2
+    - 30
+    - 25
 # confirmed in 8 of 13 chapters
 - id: holy-nature
   en:
@@ -11088,15 +11088,15 @@
   - 3
   - 5
   refs:
-  - - 19
-    - 68
-    - 20
   - - 22
     - 1
     - 8
-  - - 28
-    - 6
-    - 3
+  - - 38
+    - 14
+    - 2
+  - - 43
+    - 15
+    - 16
 # confirmed in 6 of 10 chapters
 - id: according-to-the-spirit
   en:
@@ -11130,15 +11130,15 @@
   - 8
   - 15
   refs:
-  - - 1
-    - 28
-    - 13
   - - 2
     - 20
     - 1
   - - 2
     - 25
     - 23
+  - - 2
+    - 26
+    - 15
 # confirmed in 11 of 14 chapters
 - id: god-the-spirit
   en:
@@ -11175,12 +11175,12 @@
   - - 40
     - 28
     - 2
-  - - 40
-    - 28
-    - 8
-  - - 40
-    - 28
-    - 15
+  - - 43
+    - 20
+    - 1
+  - - 43
+    - 20
+    - 24
 # confirmed in 8 of 12 chapters
 - id: physical-body
   en:
@@ -11196,12 +11196,12 @@
   - - 2
     - 16
     - 15
-  - - 19
-    - 16
+  - - 43
+    - 6
+    - 63
+  - - 51
+    - 2
     - 9
-  - - 19
-    - 16
-    - 10
 # confirmed in 7 of 12 chapters
 - id: taken-away
   en:
@@ -11217,12 +11217,12 @@
   - - 3
     - 14
     - 4
-  - - 18
-    - 1
-    - 6
-  - - 18
-    - 19
-    - 9
+  - - 27
+    - 7
+    - 4
+  - - 45
+    - 3
+    - 25
 # confirmed in 11 of 15 chapters
 - id: two-aspects
   en:
@@ -11241,9 +11241,9 @@
   - - 3
     - 2
     - 1
-  - - 3
-    - 5
-    - 6
+  - - 5
+    - 12
+    - 17
 # confirmed in 3 of 3 chapters
 - id: roman-church
   en:
@@ -11322,12 +11322,12 @@
   - - 1
     - 15
     - 9
-  - - 1
-    - 18
-    - 6
   - - 2
     - 27
     - 5
+  - - 3
+    - 2
+    - 2
 # confirmed in 7 of 13 chapters
 - id: christ-s-incarnation
   en:
@@ -11346,9 +11346,9 @@
   - - 2
     - 26
     - 32
-  - - 2
-    - 28
-    - 6
+  - - 4
+    - 36
+    - 8
 # confirmed in 6 of 11 chapters
 - id: divine-attributes
   en:
@@ -11389,8 +11389,8 @@
     - 19
     - 3
   - - 3
-    - 4
-    - 12
+    - 6
+    - 30
 # confirmed in 7 of 12 chapters
 - id: members-of-the-body
   en:
@@ -11406,12 +11406,12 @@
   - - 1
     - 49
     - 15
-  - - 1
-    - 49
-    - 19
   - - 22
     - 1
     - 8
+  - - 24
+    - 31
+    - 33
 # confirmed in 7 of 14 chapters
 - id: negative-side
   en:
@@ -11425,14 +11425,14 @@
   - 14
   refs:
   - - 2
-    - 19
-    - 8
-  - - 2
     - 21
     - 1
   - - 4
     - 6
     - 2
+  - - 48
+    - 5
+    - 16
 # confirmed in 8 of 12 chapters
 - id: northern-kingdom-of-israel
   en:
@@ -11472,9 +11472,9 @@
   - - 40
     - 25
     - 24
-  - - 41
-    - 4
-    - 13
+  - - 43
+    - 8
+    - 55
 # confirmed in 7 of 12 chapters
 - id: overcoming-saints
   en:
@@ -11514,8 +11514,8 @@
   - - 2
     - 28
     - 12
-  - - 3
-    - 12
+  - - 4
+    - 17
     - 4
 # confirmed in 7 of 14 chapters
 - id: spiritual-experience
@@ -11533,11 +11533,11 @@
     - 9
     - 21
   - - 1
-    - 31
-    - 52
-  - - 1
     - 37
     - 2
+  - - 1
+    - 49
+    - 1
 # confirmed in 5 of 8 chapters
 - id: gives-life
   en:
@@ -11554,11 +11554,11 @@
     - 4
     - 50
   - - 43
-    - 5
-    - 6
-  - - 43
     - 6
     - 63
+  - - 43
+    - 5
+    - 6
 # confirmed in 6 of 9 chapters
 - id: god-s-revelation
   en:
@@ -11596,11 +11596,11 @@
     - 28
     - 38
   - - 3
-    - 10
-    - 1
-  - - 3
     - 16
     - 20
+  - - 3
+    - 19
+    - 6
 # confirmed in 4 of 8 chapters
 - id: jehovah-as-christ
   en:
@@ -11617,10 +11617,10 @@
     - 18
     - 2
   - - 19
-    - 22
-    - 28
-  - - 19
     - 95
+    - 3
+  - - 19
+    - 96
     - 3
 # confirmed in 4 of 4 chapters
 - id: love-one-another
@@ -11661,9 +11661,9 @@
   - - 10
     - 7
     - 14
-  - - 19
-    - 72
-    - 1
+  - - 40
+    - 15
+    - 22
 # confirmed in 3 of 5 chapters
 - id: stumbling-block
   en:
@@ -11679,12 +11679,12 @@
   - - 1
     - 49
     - 17
-  - - 40
-    - 16
-    - 23
-  - - 40
-    - 18
+  - - 46
     - 1
+    - 23
+  - - 46
+    - 10
+    - 32
 # confirmed in 7 of 10 chapters
 - id: christ-s-divinity
   en:
@@ -11722,11 +11722,11 @@
     - 34
     - 25
   - - 18
-    - 1
-    - 9
-  - - 18
-    - 1
-    - 12
+    - 42
+    - 7
+  - - 22
+    - 6
+    - 4
 # confirmed in 6 of 8 chapters
 - id: genealogy-of-christ
   en:
@@ -11745,9 +11745,9 @@
   - - 8
     - 1
     - 1
-  - - 9
-    - 8
-    - 22
+  - - 12
+    - 25
+    - 21
 # confirmed in 9 of 13 chapters
 - id: god-s-authority
   en:
@@ -11763,12 +11763,12 @@
   - - 1
     - 2
     - 15
-  - - 1
-    - 11
-    - 4
   - - 2
-    - 17
-    - 16
+    - 40
+    - 38
+  - - 3
+    - 21
+    - 5
 # confirmed in 8 of 13 chapters
 - id: man-and-god
   en:
@@ -11781,14 +11781,14 @@
   - 8
   - 13
   refs:
-  - - 4
-    - 15
-    - 30
   - - 23
     - 66
     - 1
   - - 38
     - 5
+    - 3
+  - - 43
+    - 14
     - 3
 # confirmed in 6 of 10 chapters
 - id: new-beginning
@@ -11804,13 +11804,13 @@
   refs:
   - - 2
     - 13
-    - 9
-  - - 2
-    - 13
     - 17
   - - 2
     - 13
     - 19
+  - - 2
+    - 29
+    - 21
 # confirmed in 7 of 13 chapters
 - id: positive-side
   en:
@@ -11824,14 +11824,14 @@
   - 13
   refs:
   - - 2
-    - 19
-    - 8
-  - - 2
     - 21
     - 1
   - - 4
     - 6
     - 2
+  - - 48
+    - 5
+    - 16
 # confirmed in 8 of 12 chapters
 - id: redemptive-work
   en:
@@ -11850,9 +11850,9 @@
   - - 2
     - 26
     - 26
-  - - 2
-    - 27
-    - 4
+  - - 26
+    - 44
+    - 15
 # confirmed in 8 of 13 chapters
 - id: word-concerning
   en:
@@ -11868,12 +11868,12 @@
   - - 1
     - 9
     - 26
-  - - 2
-    - 34
-    - 21
-  - - 2
-    - 35
+  - - 24
     - 2
+    - 32
+  - - 46
+    - 3
+    - 18
 # confirmed in 7 of 11 chapters
 - id: age-of-restoration
   en:
@@ -11910,12 +11910,12 @@
   - - 1
     - 12
     - 7
-  - - 2
-    - 16
-    - 15
   - - 3
     - 25
     - 10
+  - - 5
+    - 8
+    - 7
 # confirmed in 5 of 9 chapters
 - id: body-life
   en:
@@ -11931,12 +11931,12 @@
   - - 1
     - 49
     - 19
-  - - 3
-    - 25
-    - 29
-  - - 40
-    - 28
-    - 19
+  - - 44
+    - 21
+    - 4
+  - - 44
+    - 21
+    - 11
 # confirmed in 7 of 11 chapters
 - id: building-of-the-church
   en:
@@ -11973,12 +11973,12 @@
   - - 26
     - 1
     - 11
-  - - 41
-    - 3
-    - 5
   - - 42
     - 1
     - 35
+  - - 55
+    - 2
+    - 18
 # confirmed in 4 of 4 chapters
 - id: fellowship-of-the-divine
   en:
@@ -12033,14 +12033,14 @@
   - 6
   - 12
   refs:
-  - - 1
-    - 41
-    - 56
   - - 7
     - 14
     - 15
   - - 8
     - 4
+    - 5
+  - - 14
+    - 32
     - 5
 # confirmed in 6 of 12 chapters
 - id: following-some-ancient-versions
@@ -12054,14 +12054,14 @@
   - 6
   - 12
   refs:
-  - - 1
-    - 41
-    - 56
   - - 7
     - 14
     - 15
   - - 8
     - 4
+    - 5
+  - - 14
+    - 32
     - 5
 # confirmed in 6 of 8 chapters
 - id: fulfillment-of-god-s-purpose
@@ -12100,11 +12100,11 @@
     - 25
     - 5
   - - 2
-    - 17
-    - 8
-  - - 2
     - 26
     - 32
+  - - 3
+    - 25
+    - 10
 # confirmed in 7 of 11 chapters
 - id: members-of-the-body-of-christ
   en:
@@ -12146,7 +12146,7 @@
     - 27
   - - 44
     - 15
-    - 39
+    - 40
 # confirmed in 7 of 12 chapters
 - id: others-translate
   en:
@@ -12162,12 +12162,12 @@
   - - 7
     - 5
     - 7
-  - - 8
-    - 1
-    - 21
   - - 10
     - 2
     - 29
+  - - 18
+    - 9
+    - 23
 # confirmed in 6 of 12 chapters
 - id: spiritual-life
   en:
@@ -12186,9 +12186,9 @@
   - - 2
     - 17
     - 1
-  - - 3
-    - 10
-    - 6
+  - - 45
+    - 8
+    - 2
 # confirmed in 6 of 8 chapters
 - id: divine-element
   en:
@@ -12202,14 +12202,14 @@
   - 8
   refs:
   - - 2
-    - 20
-    - 6
-  - - 2
     - 25
     - 31
-  - - 3
-    - 2
-    - 1
+  - - 10
+    - 7
+    - 14
+  - - 43
+    - 14
+    - 13
 # confirmed in 4 of 4 chapters
 - id: governmental-judgment
   en:
@@ -12225,12 +12225,12 @@
   - - 60
     - 4
     - 5
-  - - 60
-    - 4
-    - 6
   - - 61
     - 2
     - 1
+  - - 61
+    - 3
+    - 7
 # confirmed in 3 of 6 chapters
 - id: heavenly-jerusalem
   en:
@@ -12249,9 +12249,9 @@
   - - 22
     - 8
     - 2
-  - - 26
-    - 48
-    - 31
+  - - 48
+    - 4
+    - 27
 # confirmed in 3 of 5 chapters
 - id: promised-blessing
   en:
@@ -12267,12 +12267,12 @@
   - - 1
     - 12
     - 3
-  - - 1
-    - 22
-    - 18
   - - 48
     - 3
     - 29
+  - - 48
+    - 4
+    - 19
 # confirmed in 3 of 6 chapters
 - id: spirit-of-power
   en:
@@ -12288,12 +12288,12 @@
   - - 8
     - 4
     - 18
-  - - 12
-    - 2
-    - 1
   - - 42
     - 24
     - 49
+  - - 44
+    - 2
+    - 3
 # confirmed in 4 of 8 chapters
 - id: word-used
   en:
@@ -12313,7 +12313,7 @@
     - 8
     - 4
   - - 42
-    - 9
+    - 18
     - 25
 # confirmed in 3 of 3 chapters
 - id: year-of-jubilee
@@ -12436,11 +12436,11 @@
     - 46
     - 1
   - - 2
-    - 13
-    - 13
-  - - 2
+    - 27
+    - 4
+  - - 3
     - 23
-    - 19
+    - 36
 # confirmed in 6 of 8 chapters
 - id: god-s-food
   en:
@@ -12480,9 +12480,9 @@
   - - 5
     - 1
     - 1
-  - - 5
-    - 16
-    - 18
+  - - 60
+    - 2
+    - 23
 # confirmed in 6 of 8 chapters
 - id: judgment-seat
   en:
@@ -12502,8 +12502,8 @@
     - 5
     - 25
   - - 40
-    - 7
-    - 22
+    - 10
+    - 28
 # confirmed in 7 of 11 chapters
 - id: land-of-israel
   en:
@@ -12519,12 +12519,12 @@
   - - 1
     - 49
     - 21
-  - - 4
-    - 18
-    - 20
-  - - 4
-    - 32
-    - 5
+  - - 5
+    - 11
+    - 24
+  - - 8
+    - 1
+    - 16
 # confirmed in 5 of 9 chapters
 - id: man-s-flesh
   en:
@@ -12563,10 +12563,10 @@
     - 22
   - - 40
     - 5
-    - 26
+    - 29
   - - 40
     - 5
-    - 29
+    - 32
 # confirmed in 6 of 11 chapters
 - id: rise-up
   en:
@@ -12579,15 +12579,15 @@
   - 6
   - 11
   refs:
-  - - 1
-    - 47
-    - 30
   - - 3
     - 26
     - 22
   - - 6
     - 1
     - 12
+  - - 22
+    - 2
+    - 14
 # confirmed in 8 of 11 chapters
 - id: service-to-god
   en:
@@ -12621,15 +12621,15 @@
   - 5
   - 7
   refs:
-  - - 1
-    - 41
-    - 1
   - - 2
     - 29
     - 21
-  - - 2
+  - - 3
+    - 7
     - 29
-    - 32
+  - - 3
+    - 8
+    - 33
 # confirmed in 3 of 5 chapters
 - id: blood-of-jesus
   en:
@@ -12645,12 +12645,12 @@
   - - 3
     - 7
     - 26
+  - - 62
+    - 1
+    - 7
   - - 3
     - 17
     - 15
-  - - 23
-    - 1
-    - 18
 # confirmed in 5 of 7 chapters
 - id: god-s-wisdom
   en:
@@ -12711,9 +12711,9 @@
   - - 2
     - 30
     - 6
-  - - 3
-    - 1
-    - 2
+  - - 4
+    - 28
+    - 5
 # confirmed in 4 of 7 chapters
 - id: subjective-faith
   en:
@@ -12753,9 +12753,9 @@
   - - 30
     - 7
     - 2
-  - - 44
-    - 10
-    - 37
+  - - 46
+    - 15
+    - 27
 # confirmed in 3 of 6 chapters
 - id: unleavened-bread
   en:
@@ -12771,12 +12771,12 @@
   - - 2
     - 12
     - 15
-  - - 3
-    - 23
-    - 7
-  - - 3
-    - 23
-    - 44
+  - - 46
+    - 1
+    - 9
+  - - 46
+    - 5
+    - 8
 # confirmed in 4 of 5 chapters
 - id: word-of-life
   en:
@@ -12813,12 +12813,12 @@
   - - 8
     - 1
     - 1
-  - - 8
-    - 1
-    - 16
-  - - 16
-    - 5
-    - 14
+  - - 19
+    - 9
+    - 3
+  - - 24
+    - 31
+    - 33
 # confirmed in 7 of 10 chapters
 - id: expression-of-christ
   en:
@@ -12858,9 +12858,9 @@
   - - 1
     - 24
     - 53
-  - - 4
-    - 2
-    - 2
+  - - 19
+    - 45
+    - 10
 # confirmed in 7 of 10 chapters
 - id: fulfillment-of-his-eternal
   en:
@@ -12879,9 +12879,9 @@
   - - 1
     - 25
     - 21
-  - - 1
-    - 26
-    - 24
+  - - 4
+    - 1
+    - 1
 # confirmed in 4 of 8 chapters
 - id: given-up
   en:
@@ -12898,11 +12898,11 @@
     - 17
     - 13
   - - 9
-    - 13
-    - 9
-  - - 9
     - 31
     - 6
+  - - 45
+    - 1
+    - 18
 # confirmed in 6 of 10 chapters
 - id: god-s-expression
   en:
@@ -12915,15 +12915,15 @@
   - 6
   - 10
   refs:
-  - - 1
-    - 37
-    - 1
   - - 2
     - 20
     - 1
   - - 2
     - 25
     - 1
+  - - 2
+    - 27
+    - 10
 # confirmed in 5 of 10 chapters
 - id: god-s-goal
   en:
@@ -12936,15 +12936,15 @@
   - 5
   - 10
   refs:
-  - - 1
-    - 12
-    - 5
-  - - 1
-    - 21
+  - - 2
+    - 25
     - 2
-  - - 1
-    - 33
-    - 4
+  - - 24
+    - 26
+    - 24
+  - - 46
+    - 11
+    - 29
 # confirmed in 6 of 9 chapters
 - id: head-of-the-body
   en:
@@ -12981,12 +12981,12 @@
   - - 2
     - 21
     - 1
-  - - 2
-    - 22
+  - - 45
     - 8
-  - - 3
-    - 8
-    - 14
+    - 1
+  - - 60
+    - 1
+    - 5
 # confirmed in 5 of 9 chapters
 - id: lived-out
   en:
@@ -13002,12 +13002,12 @@
   - - 1
     - 41
     - 42
-  - - 2
-    - 27
-    - 9
-  - - 2
-    - 27
-    - 21
+  - - 3
+    - 23
+    - 40
+  - - 19
+    - 45
+    - 14
 # confirmed in 4 of 8 chapters
 - id: lord-s-move
   en:
@@ -13026,9 +13026,9 @@
   - - 26
     - 1
     - 15
-  - - 40
-    - 12
-    - 10
+  - - 44
+    - 11
+    - 22
 # confirmed in 5 of 9 chapters
 - id: matter-of-life
   en:
@@ -13041,15 +13041,15 @@
   - 5
   - 9
   refs:
-  - - 3
-    - 11
-    - 31
   - - 44
     - 13
     - 52
   - - 46
     - 3
     - 2
+  - - 46
+    - 3
+    - 6
 # confirmed in 6 of 10 chapters
 - id: members-of-christ
   en:
@@ -13083,15 +13083,15 @@
   - 4
   - 8
   refs:
-  - - 5
-    - 12
-    - 5
   - - 11
     - 2
     - 1
-  - - 11
-    - 7
-    - 14
+  - - 14
+    - 11
+    - 22
+  - - 14
+    - 16
+    - 12
 # confirmed in 5 of 9 chapters
 - id: accomplish-redemption
   en:
@@ -13107,12 +13107,12 @@
   - - 2
     - 27
     - 4
-  - - 3
-    - 16
-    - 1
   - - 23
     - 52
     - 7
+  - - 24
+    - 23
+    - 6
 # confirmed in 5 of 7 chapters
 - id: christ-becomes
   en:
@@ -13128,12 +13128,12 @@
   - - 2
     - 16
     - 32
-  - - 2
-    - 24
-    - 5
   - - 9
     - 1
     - 1
+  - - 22
+    - 3
+    - 6
 # confirmed in 4 of 4 chapters
 - id: christian-perfection
   en:
@@ -13154,7 +13154,7 @@
     - 19
   - - 59
     - 1
-    - 25
+    - 27
 # confirmed in 5 of 8 chapters
 - id: cutting-off
   en:
@@ -13173,9 +13173,9 @@
   - - 3
     - 12
     - 3
-  - - 3
-    - 26
-    - 26
+  - - 4
+    - 8
+    - 7
 # confirmed in 5 of 8 chapters
 - id: divine-government
   en:
@@ -13191,11 +13191,11 @@
   - - 2
     - 28
     - 17
-  - - 5
-    - 16
-    - 18
   - - 9
     - 7
+    - 3
+  - - 46
+    - 11
     - 3
 # confirmed in 3 of 5 chapters
 - id: evil-spirit
@@ -13212,12 +13212,12 @@
   - - 9
     - 15
     - 23
-  - - 9
-    - 16
-    - 13
   - - 27
     - 10
     - 11
+  - - 42
+    - 13
+    - 14
 # confirmed in 7 of 9 chapters
 - id: fallen-human
   en:
@@ -13236,9 +13236,9 @@
   - - 3
     - 25
     - 10
-  - - 40
-    - 6
-    - 1
+  - - 44
+    - 2
+    - 17
 # confirmed in 7 of 9 chapters
 - id: fulfillment-of-his-eternal-purpose
   en:
@@ -13257,9 +13257,9 @@
   - - 1
     - 25
     - 21
-  - - 1
-    - 26
-    - 24
+  - - 4
+    - 1
+    - 1
 # confirmed in 5 of 9 chapters
 - id: go-together
   en:
@@ -13296,12 +13296,12 @@
   - - 1
     - 1
     - 26
-  - - 43
-    - 17
-    - 24
-  - - 44
+  - - 45
+    - 1
     - 2
-    - 39
+  - - 58
+    - 1
+    - 5
 # confirmed in 7 of 9 chapters
 - id: god-wanted
   en:
@@ -13401,12 +13401,12 @@
   - - 1
     - 3
     - 7
-  - - 3
-    - 15
-    - 2
   - - 21
     - 12
     - 2
+  - - 45
+    - 7
+    - 18
 # confirmed in 4 of 4 chapters
 - id: new-law-of-the-kingdom
   en:
@@ -13444,11 +13444,11 @@
     - 27
     - 4
   - - 3
-    - 1
-    - 3
-  - - 3
-    - 1
+    - 14
     - 5
+  - - 19
+    - 40
+    - 6
 # confirmed in 5 of 7 chapters
 - id: perfect-man
   en:
@@ -13490,7 +13490,7 @@
     - 19
   - - 59
     - 1
-    - 25
+    - 27
 # confirmed in 4 of 8 chapters
 - id: refer-to-christ
   en:
@@ -13506,12 +13506,12 @@
   - - 4
     - 6
     - 19
-  - - 5
-    - 8
-    - 3
   - - 19
     - 91
     - 9
+  - - 19
+    - 91
+    - 14
 # confirmed in 7 of 9 chapters
 - id: referring-to-christ
   en:
@@ -13551,9 +13551,9 @@
   - - 44
     - 2
     - 25
-  - - 44
+  - - 61
+    - 1
     - 3
-    - 20
 # confirmed in 7 of 9 chapters
 - id: satan-in-his-rebellion
   en:
@@ -13572,9 +13572,9 @@
   - - 1
     - 6
     - 2
-  - - 23
-    - 14
-    - 15
+  - - 26
+    - 28
+    - 18
 # confirmed in 6 of 8 chapters
 - id: sin-and-death
   en:
@@ -13594,8 +13594,8 @@
     - 8
     - 3
   - - 45
-    - 7
-    - 23
+    - 16
+    - 27
 # confirmed in 7 of 9 chapters
 - id: tribes-of-israel
   en:
@@ -13695,12 +13695,12 @@
   - - 19
     - 2
     - 10
-  - - 44
-    - 2
-    - 19
   - - 46
     - 5
     - 5
+  - - 61
+    - 3
+    - 10
 # confirmed in 3 of 3 chapters
 - id: fallen-body
   en:
@@ -13717,11 +13717,11 @@
     - 7
     - 24
   - - 45
-    - 7
-    - 25
+    - 8
+    - 6
   - - 45
     - 8
-    - 2
+    - 10
 # confirmed in 4 of 5 chapters
 - id: feast-of-unleavened-bread
   en:
@@ -13737,12 +13737,12 @@
   - - 2
     - 12
     - 15
-  - - 3
-    - 23
-    - 7
-  - - 3
-    - 23
-    - 44
+  - - 26
+    - 45
+    - 18
+  - - 40
+    - 26
+    - 26
 # confirmed in 4 of 6 chapters
 - id: given-to-us-by-god
   en:
@@ -13758,12 +13758,12 @@
   - - 2
     - 26
     - 29
-  - - 4
-    - 28
-    - 5
   - - 11
     - 1
     - 1
+  - - 45
+    - 5
+    - 16
 # confirmed in 4 of 4 chapters
 - id: god-s-governmental-judgment
   en:
@@ -13779,12 +13779,12 @@
   - - 60
     - 4
     - 5
-  - - 60
-    - 4
-    - 6
   - - 61
     - 2
     - 1
+  - - 61
+    - 3
+    - 7
 # confirmed in 4 of 5 chapters
 - id: gospel-of-christ
   en:
@@ -13800,12 +13800,12 @@
   - - 40
     - 25
     - 46
-  - - 44
-    - 4
-    - 5
   - - 47
     - 4
-    - 3
+    - 6
+  - - 48
+    - 1
+    - 7
 # confirmed in 3 of 3 chapters
 - id: kingly-savior
   en:
@@ -13819,14 +13819,14 @@
   - 3
   refs:
   - - 40
-    - 1
-    - 3
-  - - 40
     - 8
     - 9
   - - 40
     - 8
     - 14
+  - - 40
+    - 9
+    - 15
 # confirmed in 3 of 5 chapters
 - id: made-alive
   en:
@@ -13844,10 +13844,10 @@
     - 24
   - - 46
     - 15
-    - 36
+    - 45
   - - 46
     - 15
-    - 45
+    - 36
 # confirmed in 4 of 6 chapters
 - id: power-of-christ-s-resurrection
   en:
@@ -13866,9 +13866,9 @@
   - - 9
     - 19
     - 2
-  - - 19
-    - 45
-    - 8
+  - - 22
+    - 2
+    - 14
 # confirmed in 3 of 6 chapters
 - id: presence-of-christ
   en:
@@ -13881,15 +13881,15 @@
   - 3
   - 6
   refs:
-  - - 9
-    - 4
-    - 11
   - - 22
     - 2
     - 9
   - - 22
     - 6
     - 10
+  - - 40
+    - 9
+    - 14
 # confirmed in 4 of 4 chapters
 - id: putting-off
   en:
@@ -13971,9 +13971,9 @@
   - - 19
     - 16
     - 10
-  - - 32
-    - 1
-    - 17
+  - - 40
+    - 16
+    - 4
 # confirmed in 4 of 5 chapters
 - id: urim-and-the-thummim
   en:
@@ -14015,7 +14015,7 @@
     - 8
   - - 58
     - 6
-    - 4
+    - 5
 # confirmed in 3 of 3 chapters
 - id: holy-priesthood
   en:
@@ -14053,11 +14053,11 @@
     - 33
     - 11
   - - 9
-    - 16
-    - 19
-  - - 9
     - 18
     - 8
+  - - 9
+    - 26
+    - 19
 # confirmed in 3 of 3 chapters
 - id: adam-and-eve
   en:
@@ -14112,15 +14112,15 @@
   - 5
   - 8
   refs:
-  - - 3
-    - 10
-    - 1
-  - - 5
-    - 33
-    - 18
   - - 6
     - 5
     - 2
+  - - 24
+    - 23
+    - 28
+  - - 32
+    - 1
+    - 17
 # confirmed in 6 of 8 chapters
 - id: chosen-and-redeemed
   en:
@@ -14140,8 +14140,8 @@
     - 26
     - 3
   - - 4
-    - 25
-    - 9
+    - 32
+    - 1
 # confirmed in 3 of 6 chapters
 - id: christ-s-human
   en:
@@ -14160,9 +14160,9 @@
   - - 2
     - 25
     - 11
-  - - 2
-    - 25
-    - 13
+  - - 22
+    - 3
+    - 11
 # confirmed in 5 of 7 chapters
 - id: concluding-word
   en:
@@ -14199,12 +14199,12 @@
   - - 2
     - 26
     - 26
-  - - 40
-    - 15
-    - 26
-  - - 41
-    - 14
-    - 62
+  - - 43
+    - 17
+    - 3
+  - - 56
+    - 3
+    - 5
 # confirmed in 4 of 5 chapters
 - id: divine-spirit
   en:
@@ -14220,12 +14220,12 @@
   - - 5
     - 12
     - 5
-  - - 11
-    - 4
-    - 30
   - - 37
     - 1
     - 14
+  - - 43
+    - 3
+    - 6
 # confirmed in 5 of 8 chapters
 - id: earthly-things
   en:
@@ -14244,9 +14244,9 @@
   - - 42
     - 14
     - 34
-  - - 42
-    - 17
-    - 33
+  - - 58
+    - 3
+    - 1
 # confirmed in 6 of 8 chapters
 - id: embodied-in-christ
   en:
@@ -14328,9 +14328,9 @@
   - - 41
     - 14
     - 36
-  - - 42
-    - 1
-    - 70
+  - - 61
+    - 3
+    - 16
 # confirmed in 4 of 4 chapters
 - id: four-living
   en:
@@ -14392,8 +14392,8 @@
     - 8
     - 3
   - - 26
-    - 40
-    - 1
+    - 43
+    - 17
 # confirmed in 5 of 7 chapters
 - id: justified-by-god
   en:
@@ -14452,11 +14452,11 @@
     - 25
     - 11
   - - 2
-    - 25
-    - 13
-  - - 2
     - 26
     - 15
+  - - 2
+    - 26
+    - 32
 # confirmed in 3 of 6 chapters
 - id: physical-death
   en:
@@ -14475,9 +14475,9 @@
   - - 6
     - 3
     - 16
-  - - 42
-    - 12
-    - 50
+  - - 62
+    - 5
+    - 18
 # confirmed in 6 of 8 chapters
 - id: physical-life
   en:
@@ -14497,8 +14497,8 @@
     - 1
     - 13
   - - 43
-    - 7
-    - 37
+    - 19
+    - 36
 # confirmed in 5 of 8 chapters
 - id: power-of-darkness
   en:
@@ -14514,12 +14514,12 @@
   - - 1
     - 7
     - 17
-  - - 2
-    - 12
-    - 12
-  - - 6
+  - - 22
+    - 4
+    - 8
+  - - 45
+    - 6
     - 3
-    - 16
 # confirmed in 5 of 8 chapters
 - id: preach-the-gospel
   en:
@@ -14538,9 +14538,9 @@
   - - 40
     - 10
     - 23
-  - - 40
-    - 11
-    - 17
+  - - 42
+    - 10
+    - 6
 # confirmed in 5 of 7 chapters
 - id: put-away
   en:
@@ -14556,12 +14556,12 @@
   - - 21
     - 11
     - 9
-  - - 40
-    - 5
-    - 29
-  - - 49
-    - 2
-    - 15
+  - - 58
+    - 9
+    - 28
+  - - 58
+    - 10
+    - 11
 # confirmed in 4 of 6 chapters
 - id: regenerated-human
   en:
@@ -14581,8 +14581,8 @@
     - 16
     - 18
   - - 45
-    - 1
-    - 9
+    - 7
+    - 6
 # confirmed in 4 of 4 chapters
 - id: second-man
   en:
@@ -14623,8 +14623,8 @@
     - 12
     - 7
   - - 1
-    - 15
-    - 18
+    - 22
+    - 2
 # confirmed in 5 of 7 chapters
 - id: spiritual-death
   en:
@@ -14644,8 +14644,8 @@
     - 31
     - 14
   - - 3
-    - 5
-    - 2
+    - 15
+    - 31
 # confirmed in 3 of 6 chapters
 - id: two-kinds
   en:
@@ -14664,9 +14664,9 @@
   - - 2
     - 29
     - 13
-  - - 3
-    - 4
-    - 10
+  - - 43
+    - 17
+    - 6
 # confirmed in 4 of 4 chapters
 - id: vain-manner
   en:
@@ -14724,12 +14724,12 @@
   - - 1
     - 3
     - 22
-  - - 3
-    - 16
-    - 1
-  - - 23
-    - 54
-    - 10
+  - - 45
+    - 6
+    - 11
+  - - 48
+    - 5
+    - 24
 # confirmed in 3 of 4 chapters
 - id: building-of-god
   en:
@@ -14742,15 +14742,15 @@
   - 3
   - 4
   refs:
-  - - 10
-    - 7
-    - 14
   - - 22
     - 6
     - 4
   - - 26
     - 1
     - 1
+  - - 26
+    - 40
+    - 5
 # confirmed in 4 of 5 chapters
 - id: dealing-with-his-people
   en:
@@ -14763,15 +14763,15 @@
   - 4
   - 5
   refs:
-  - - 5
-    - 28
-    - 15
   - - 18
     - 1
     - 1
   - - 18
     - 2
     - 13
+  - - 18
+    - 42
+    - 7
 # confirmed in 3 of 5 chapters
 - id: entire-book
   en:
@@ -14790,9 +14790,9 @@
   - - 18
     - 6
     - 1
-  - - 19
-    - 1
-    - 2
+  - - 38
+    - 9
+    - 9
 # confirmed in 4 of 5 chapters
 - id: experience-of-the-divine-life
   en:
@@ -14808,11 +14808,11 @@
   - - 18
     - 6
     - 1
-  - - 22
-    - 8
-    - 2
   - - 26
     - 33
+    - 1
+  - - 62
+    - 1
     - 1
 # confirmed in 4 of 5 chapters
 - id: first-place
@@ -14851,11 +14851,11 @@
     - 6
     - 14
   - - 45
-    - 1
-    - 18
-  - - 45
     - 11
     - 28
+  - - 45
+    - 11
+    - 33
 # confirmed in 4 of 4 chapters
 - id: house-of-jehovah
   en:
@@ -14873,9 +14873,9 @@
     - 18
   - - 19
     - 23
-    - 1
-  - - 19
-    - 23
+    - 6
+  - - 37
+    - 2
     - 6
 # confirmed in 3 of 4 chapters
 - id: identified-with-christ
@@ -14892,12 +14892,12 @@
   - - 2
     - 12
     - 22
-  - - 6
-    - 4
-    - 13
   - - 19
     - 91
     - 9
+  - - 48
+    - 3
+    - 27
 # confirmed in 4 of 4 chapters
 - id: indicating-that-god
   en:
@@ -14937,9 +14937,9 @@
   - - 2
     - 31
     - 13
-  - - 3
-    - 25
-    - 21
+  - - 23
+    - 56
+    - 2
 # confirmed in 3 of 5 chapters
 - id: kingdom-life
   en:
@@ -14956,11 +14956,11 @@
     - 49
     - 15
   - - 40
-    - 15
-    - 11
-  - - 40
     - 21
     - 32
+  - - 44
+    - 28
+    - 15
 # confirmed in 3 of 5 chapters
 - id: man-s-heart
   en:
@@ -14976,12 +14976,12 @@
   - - 21
     - 3
     - 11
-  - - 27
-    - 7
-    - 4
-  - - 40
-    - 19
-    - 7
+  - - 42
+    - 2
+    - 35
+  - - 44
+    - 15
+    - 9
 # confirmed in 4 of 5 chapters
 - id: many-things
   en:
@@ -14997,12 +14997,12 @@
   - - 5
     - 32
     - 43
-  - - 9
-    - 12
-    - 3
   - - 23
     - 57
     - 20
+  - - 23
+    - 58
+    - 3
 # confirmed in 3 of 3 chapters
 - id: mortal-body
   en:
@@ -15083,10 +15083,10 @@
     - 23
   - - 45
     - 1
-    - 3
-  - - 45
-    - 1
     - 4
+  - - 46
+    - 15
+    - 12
 # confirmed in 4 of 4 chapters
 - id: sabbath-rest
   en:
@@ -15148,8 +15148,8 @@
     - 23
     - 4
   - - 22
-    - 3
     - 6
+    - 10
 # confirmed in 3 of 3 chapters
 - id: true-god
   en:
@@ -15189,9 +15189,9 @@
   - - 1
     - 24
     - 2
-  - - 2
-    - 16
-    - 15
+  - - 49
+    - 1
+    - 1
 # confirmed in 3 of 6 chapters
 - id: anointing-spirit
   en:
@@ -15207,12 +15207,12 @@
   - - 2
     - 29
     - 21
+  - - 62
+    - 4
+    - 4
   - - 2
     - 29
     - 38
-  - - 3
-    - 23
-    - 13
 # confirmed in 4 of 6 chapters
 - id: apart-from-christ
   en:
@@ -15296,7 +15296,7 @@
     - 1
   - - 1
     - 12
-    - 2
+    - 7
 # confirmed in 4 of 7 chapters
 - id: bringing-forth
   en:
@@ -15312,12 +15312,12 @@
   - - 1
     - 21
     - 2
-  - - 1
-    - 31
-    - 52
   - - 40
     - 24
     - 8
+  - - 42
+    - 1
+    - 35
 # confirmed in 4 of 7 chapters
 - id: christ-as-our-life
   en:
@@ -15375,12 +15375,12 @@
   - - 1
     - 15
     - 8
-  - - 1
-    - 17
-    - 16
   - - 48
     - 4
     - 21
+  - - 1
+    - 17
+    - 16
 # confirmed in 4 of 7 chapters
 - id: eighth-day
   en:
@@ -15399,9 +15399,9 @@
   - - 1
     - 17
     - 12
-  - - 2
-    - 26
-    - 25
+  - - 4
+    - 6
+    - 10
 # confirmed in 4 of 7 chapters
 - id: enjoyment-of-the-good-land
   en:
@@ -15414,15 +15414,15 @@
   - 4
   - 7
   refs:
-  - - 7
-    - 8
-    - 16
   - - 9
     - 1
     - 1
   - - 9
     - 4
     - 18
+  - - 9
+    - 31
+    - 6
 # confirmed in 4 of 7 chapters
 - id: eventually-becomes
   en:
@@ -15438,11 +15438,11 @@
   - - 1
     - 49
     - 15
-  - - 3
-    - 5
-    - 6
-  - - 19
-    - 84
+  - - 22
+    - 2
+    - 9
+  - - 26
+    - 41
     - 6
 # confirmed in 4 of 7 chapters
 - id: exercise-our-spirit
@@ -15462,9 +15462,9 @@
   - - 5
     - 12
     - 5
-  - - 46
-    - 14
-    - 26
+  - - 54
+    - 4
+    - 7
 # confirmed in 5 of 7 chapters
 - id: fallen-people
   en:
@@ -15525,9 +15525,9 @@
   - - 7
     - 6
     - 27
-  - - 22
-    - 4
-    - 12
+  - - 29
+    - 2
+    - 28
 # confirmed in 5 of 7 chapters
 - id: give-up
   en:
@@ -15567,9 +15567,9 @@
   - - 19
     - 128
     - 5
-  - - 23
-    - 55
-    - 1
+  - - 47
+    - 2
+    - 14
 # confirmed in 4 of 5 chapters
 - id: god-appeared
   en:
@@ -15606,12 +15606,12 @@
   - - 2
     - 34
     - 18
-  - - 3
-    - 26
-    - 14
   - - 5
     - 27
     - 5
+  - - 24
+    - 2
+    - 32
 # confirmed in 3 of 6 chapters
 - id: heavenly-christ
   en:
@@ -15624,15 +15624,15 @@
   - 3
   - 6
   refs:
-  - - 3
-    - 21
-    - 18
   - - 4
     - 11
     - 6
   - - 4
     - 34
     - 12
+  - - 58
+    - 4
+    - 9
 # confirmed in 4 of 7 chapters
 - id: james-and-john
   en:
@@ -15771,15 +15771,15 @@
   - 3
   - 6
   refs:
-  - - 10
-    - 7
-    - 14
   - - 19
     - 15
     - 2
-  - - 23
-    - 53
-    - 11
+  - - 45
+    - 8
+    - 29
+  - - 10
+    - 7
+    - 14
 # confirmed in 3 of 4 chapters
 - id: nazarite-vow
   en:
@@ -15813,15 +15813,15 @@
   - 5
   - 7
   refs:
+  - - 22
+    - 3
+    - 7
+  - - 46
+    - 14
+    - 39
   - - 3
     - 15
     - 31
-  - - 12
-    - 25
-    - 21
-  - - 14
-    - 30
-    - 1
 # confirmed in 4 of 6 chapters
 - id: organic-body-of-christ
   en:
@@ -15842,7 +15842,7 @@
     - 1
   - - 22
     - 1
-    - 8
+    - 11
 # confirmed in 3 of 3 chapters
 - id: sacrificed-to-idols
   en:
@@ -15862,8 +15862,8 @@
     - 8
     - 8
   - - 46
-    - 8
-    - 10
+    - 9
+    - 27
 # confirmed in 5 of 7 chapters
 - id: separated-unto
   en:
@@ -15882,9 +15882,9 @@
   - - 16
     - 13
     - 30
-  - - 45
-    - 12
-    - 1
+  - - 49
+    - 5
+    - 3
 # confirmed in 4 of 4 chapters
 - id: seven-churches
   en:
@@ -15918,15 +15918,15 @@
   - 4
   - 7
   refs:
-  - - 2
-    - 15
-    - 27
   - - 3
     - 4
     - 5
   - - 3
     - 14
     - 7
+  - - 3
+    - 16
+    - 19
 # confirmed in 3 of 3 chapters
 - id: side-chambers
   en:
@@ -15963,12 +15963,12 @@
   - - 1
     - 17
     - 14
-  - - 2
-    - 29
-    - 1
   - - 23
     - 9
     - 6
+  - - 45
+    - 8
+    - 11
 # confirmed in 5 of 7 chapters
 - id: three-different
   en:
@@ -15984,12 +15984,12 @@
   - - 26
     - 25
     - 1
-  - - 38
-    - 1
-    - 8
   - - 44
     - 2
     - 38
+  - - 45
+    - 7
+    - 23
 # confirmed in 4 of 7 chapters
 - id: took-care
   en:
@@ -16005,12 +16005,12 @@
   - - 1
     - 12
     - 20
+  - - 17
+    - 1
+    - 1
   - - 1
     - 49
     - 19
-  - - 7
-    - 7
-    - 5
 # confirmed in 3 of 6 chapters
 - id: two-groups
   en:
@@ -16047,12 +16047,12 @@
   - - 5
     - 3
     - 8
-  - - 7
-    - 6
-    - 27
   - - 11
-    - 2
-    - 1
+    - 12
+    - 31
+  - - 23
+    - 7
+    - 15
 # confirmed in 4 of 5 chapters
 - id: whole-church
   en:
@@ -16131,12 +16131,12 @@
   - - 1
     - 3
     - 21
-  - - 2
-    - 27
-    - 1
-  - - 38
-    - 13
-    - 1
+  - - 43
+    - 19
+    - 30
+  - - 54
+    - 2
+    - 6
 # confirmed in 4 of 6 chapters
 - id: according-to-god-s-new
   en:
@@ -16215,12 +16215,12 @@
   - - 1
     - 10
     - 8
-  - - 25
+  - - 63
     - 1
     - 1
-  - - 40
+  - - 64
     - 1
-    - 17
+    - 9
 # confirmed in 4 of 5 chapters
 - id: according-to-righteousness
   en:
@@ -16257,12 +16257,12 @@
   - - 12
     - 6
     - 23
-  - - 19
-    - 107
-    - 4
   - - 23
     - 52
     - 15
+  - - 58
+    - 10
+    - 26
 # confirmed in 3 of 6 chapters
 - id: actual-situation
   en:
@@ -16281,9 +16281,9 @@
   - - 40
     - 13
     - 33
-  - - 44
-    - 16
-    - 10
+  - - 66
+    - 2
+    - 1
 # confirmed in 4 of 6 chapters
 - id: age-of-the-kingdom
   en:
@@ -16303,8 +16303,8 @@
     - 3
     - 9
   - - 40
-    - 1
-    - 17
+    - 5
+    - 45
 # confirmed in 3 of 4 chapters
 - id: apostle-said
   en:
@@ -16318,14 +16318,14 @@
   - 4
   refs:
   - - 46
-    - 3
-    - 10
-  - - 46
-    - 7
-    - 12
-  - - 46
     - 7
     - 25
+  - - 46
+    - 10
+    - 4
+  - - 47
+    - 2
+    - 5
 # confirmed in 4 of 6 chapters
 - id: became-fallen
   en:
@@ -16383,12 +16383,12 @@
   - - 2
     - 27
     - 4
-  - - 2
-    - 29
-    - 13
-  - - 3
-    - 1
-    - 3
+  - - 19
+    - 40
+    - 6
+  - - 58
+    - 9
+    - 14
 # confirmed in 4 of 6 chapters
 - id: christ-on-the-cross
   en:
@@ -16425,12 +16425,12 @@
   - - 2
     - 12
     - 12
-  - - 23
-    - 56
-    - 1
   - - 26
     - 43
     - 13
+  - - 45
+    - 5
+    - 19
 # confirmed in 3 of 4 chapters
 - id: constitute-the-church
   en:
@@ -16451,7 +16451,7 @@
     - 10
   - - 40
     - 24
-    - 8
+    - 20
 # confirmed in 4 of 6 chapters
 - id: day-of-resurrection
   en:
@@ -16470,9 +16470,9 @@
   - - 3
     - 23
     - 17
-  - - 4
-    - 6
-    - 10
+  - - 26
+    - 43
+    - 18
 # confirmed in 4 of 6 chapters
 - id: divine-concept
   en:
@@ -16491,9 +16491,9 @@
   - - 19
     - 1
     - 2
-  - - 19
-    - 24
-    - 7
+  - - 49
+    - 5
+    - 26
 # confirmed in 4 of 6 chapters
 - id: entrance-of-the-tent
   en:
@@ -16509,12 +16509,12 @@
   - - 2
     - 29
     - 32
-  - - 2
-    - 30
-    - 18
-  - - 2
-    - 36
-    - 37
+  - - 3
+    - 1
+    - 3
+  - - 3
+    - 8
+    - 3
 # confirmed in 4 of 6 chapters
 - id: eyes-of-the-lord
   en:
@@ -16551,12 +16551,12 @@
   - - 28
     - 6
     - 11
-  - - 40
-    - 6
+  - - 45
+    - 8
     - 10
-  - - 43
-    - 6
-    - 51
+  - - 61
+    - 3
+    - 11
 # confirmed in 4 of 4 chapters
 - id: false-teachers
   en:
@@ -16593,12 +16593,12 @@
   - - 2
     - 12
     - 15
-  - - 3
-    - 23
-    - 7
-  - - 3
-    - 23
-    - 44
+  - - 26
+    - 45
+    - 18
+  - - 40
+    - 26
+    - 26
 # confirmed in 4 of 6 chapters
 - id: filled-with-the-spirit
   en:
@@ -16724,7 +16724,7 @@
     - 22
   - - 1
     - 15
-    - 8
+    - 10
 # confirmed in 4 of 5 chapters
 - id: fulfill-god-s-eternal-purpose
   en:
@@ -16745,7 +16745,7 @@
     - 22
   - - 1
     - 15
-    - 8
+    - 10
 # confirmed in 4 of 4 chapters
 - id: fulfillment-of-isa
   en:
@@ -16761,12 +16761,12 @@
   - - 40
     - 3
     - 16
+  - - 42
+    - 23
+    - 9
   - - 40
     - 27
     - 38
-  - - 40
-    - 27
-    - 60
 # confirmed in 3 of 6 chapters
 - id: go-back
   en:
@@ -16785,9 +16785,9 @@
   - - 15
     - 1
     - 1
-  - - 24
-    - 41
-    - 17
+  - - 38
+    - 5
+    - 11
 # confirmed in 3 of 3 chapters
 - id: god-as-priests
   en:
@@ -16848,9 +16848,9 @@
   - - 1
     - 41
     - 42
-  - - 40
-    - 15
-    - 3
+  - - 45
+    - 4
+    - 17
 # confirmed in 3 of 5 chapters
 - id: god-s-enjoyment
   en:
@@ -16866,12 +16866,12 @@
   - - 2
     - 29
     - 13
-  - - 2
-    - 29
-    - 34
-  - - 2
+  - - 3
+    - 6
     - 30
-    - 37
+  - - 49
+    - 1
+    - 11
 # confirmed in 4 of 5 chapters
 - id: god-s-image
   en:
@@ -16908,12 +16908,12 @@
   - - 1
     - 2
     - 12
-  - - 3
-    - 23
-    - 44
   - - 11
     - 17
     - 16
+  - - 18
+    - 2
+    - 13
 # confirmed in 3 of 4 chapters
 - id: god-s-promised-blessing
   en:
@@ -16930,11 +16930,11 @@
     - 22
     - 18
   - - 48
-    - 3
-    - 29
-  - - 48
     - 4
     - 19
+  - - 48
+    - 6
+    - 18
 # confirmed in 4 of 4 chapters
 - id: god-s-promises
   en:
@@ -16974,9 +16974,9 @@
   - - 40
     - 16
     - 18
-  - - 40
+  - - 54
+    - 3
     - 16
-    - 21
 # confirmed in 4 of 6 chapters
 - id: group-of-people
   en:
@@ -17037,9 +17037,9 @@
   - - 19
     - 68
     - 1
-  - - 26
-    - 25
+  - - 54
     - 3
+    - 16
 # confirmed in 3 of 3 chapters
 - id: inner-court
   en:
@@ -17073,15 +17073,15 @@
   - 4
   - 5
   refs:
-  - - 12
-    - 8
-    - 21
-  - - 12
-    - 13
-    - 10
   - - 23
     - 36
     - 1
+  - - 26
+    - 1
+    - 2
+  - - 26
+    - 17
+    - 4
 # confirmed in 4 of 5 chapters
 - id: last-time
   en:
@@ -17118,12 +17118,12 @@
   - - 2
     - 25
     - 31
-  - - 2
-    - 25
-    - 32
   - - 19
     - 36
     - 8
+  - - 40
+    - 4
+    - 16
 # confirmed in 4 of 5 chapters
 - id: live-in-the-flesh
   en:
@@ -17160,12 +17160,12 @@
   - - 3
     - 14
     - 7
-  - - 40
-    - 12
-    - 31
   - - 46
     - 10
     - 16
+  - - 40
+    - 12
+    - 31
 # confirmed in 4 of 6 chapters
 - id: many-aspects
   en:
@@ -17184,9 +17184,9 @@
   - - 23
     - 55
     - 1
-  - - 40
-    - 1
-    - 1
+  - - 55
+    - 4
+    - 2
 # confirmed in 3 of 6 chapters
 - id: mingling-of-divinity
   en:
@@ -17227,8 +17227,8 @@
     - 4
     - 1
   - - 47
-    - 4
     - 7
+    - 13
 # confirmed in 3 of 4 chapters
 - id: new-testament-jubilee
   en:
@@ -17244,12 +17244,12 @@
   - - 3
     - 25
     - 10
-  - - 3
-    - 25
-    - 24
-  - - 42
-    - 4
-    - 19
+  - - 44
+    - 2
+    - 21
+  - - 44
+    - 26
+    - 18
 # confirmed in 4 of 6 chapters
 - id: new-testament-revelation
   en:
@@ -17287,11 +17287,11 @@
     - 15
     - 10
   - - 2
-    - 19
-    - 8
-  - - 2
     - 21
     - 2
+  - - 2
+    - 19
+    - 8
 # confirmed in 3 of 6 chapters
 - id: paul-s-word
   en:
@@ -17310,9 +17310,9 @@
   - - 10
     - 7
     - 14
-  - - 18
-    - 32
-    - 10
+  - - 55
+    - 4
+    - 18
 # confirmed in 3 of 3 chapters
 - id: precious-materials
   en:
@@ -17350,11 +17350,11 @@
     - 26
     - 3
   - - 19
-    - 23
-    - 6
-  - - 19
-    - 68
-    - 12
+    - 133
+    - 1
+  - - 29
+    - 1
+    - 4
 # confirmed in 3 of 6 chapters
 - id: psalm-concerns
   en:
@@ -17371,10 +17371,10 @@
     - 74
     - 1
   - - 19
-    - 75
+    - 76
     - 1
   - - 19
-    - 76
+    - 102
     - 1
 # confirmed in 3 of 6 chapters
 - id: reality-of-the-kingdom
@@ -17454,12 +17454,12 @@
   - - 16
     - 13
     - 30
-  - - 45
-    - 12
-    - 1
   - - 49
     - 5
     - 3
+  - - 51
+    - 3
+    - 12
 # confirmed in 3 of 3 chapters
 - id: serve-god-as-priests
   en:
@@ -17517,12 +17517,12 @@
   - - 1
     - 37
     - 28
-  - - 9
-    - 19
-    - 2
   - - 11
     - 1
     - 1
+  - - 40
+    - 1
+    - 25
 # confirmed in 3 of 6 chapters
 - id: spiritual-condition
   en:
@@ -17541,9 +17541,9 @@
   - - 19
     - 3
     - 7
-  - - 22
-    - 2
-    - 9
+  - - 26
+    - 1
+    - 4
 # confirmed in 3 of 4 chapters
 - id: strong-ground
   en:
@@ -17625,9 +17625,9 @@
   - - 9
     - 1
     - 1
-  - - 11
-    - 1
-    - 1
+  - - 40
+    - 28
+    - 19
 # confirmed in 3 of 6 chapters
 - id: two-different
   en:
@@ -17643,12 +17643,12 @@
   - - 45
     - 8
     - 6
-  - - 47
-    - 2
-    - 16
-  - - 47
+  - - 60
+    - 5
+    - 13
+  - - 65
+    - 1
     - 12
-    - 3
 # confirmed in 4 of 4 chapters
 - id: two-witnesses
   en:
@@ -17685,12 +17685,12 @@
   - - 1
     - 49
     - 21
+  - - 26
+    - 47
+    - 18
   - - 2
     - 29
     - 26
-  - - 4
-    - 8
-    - 11
 # confirmed in 3 of 6 chapters
 - id: typifies-the-resurrected-christ
   en:
@@ -17706,12 +17706,12 @@
   - - 1
     - 49
     - 21
+  - - 26
+    - 47
+    - 18
   - - 2
     - 29
     - 26
-  - - 4
-    - 8
-    - 11
 # confirmed in 4 of 6 chapters
 - id: ultimate-consummation
   en:
@@ -17730,9 +17730,9 @@
   - - 22
     - 8
     - 8
-  - - 40
-    - 24
-    - 8
+  - - 45
+    - 16
+    - 1
 # confirmed in 4 of 5 chapters
 - id: vegetable-life
   en:
@@ -17751,9 +17751,9 @@
   - - 2
     - 29
     - 2
-  - - 40
-    - 14
-    - 17
+  - - 43
+    - 6
+    - 9
 # confirmed in 4 of 6 chapters
 - id: worship-to-god
   en:
@@ -17766,15 +17766,15 @@
   - 4
   - 6
   refs:
-  - - 16
-    - 1
-    - 1
   - - 42
     - 10
     - 32
   - - 43
     - 4
     - 24
+  - - 59
+    - 1
+    - 26
 # confirmed in 3 of 3 chapters
 - id: young-children
   en:
@@ -17896,11 +17896,11 @@
     - 20
     - 24
   - - 3
+    - 3
+    - 5
+  - - 3
     - 1
     - 9
-  - - 3
-    - 2
-    - 2
 # confirmed in 3 of 4 chapters
 - id: concerning-christ-and-the-church
   en:
@@ -17919,9 +17919,9 @@
   - - 44
     - 2
     - 42
-  - - 49
-    - 3
-    - 5
+  - - 51
+    - 1
+    - 26
 # confirmed in 3 of 3 chapters
 - id: concerning-god-s-new-testament-economy
   en:
@@ -17937,12 +17937,12 @@
   - - 44
     - 18
     - 18
-  - - 44
-    - 21
-    - 26
   - - 59
     - 1
     - 11
+  - - 59
+    - 1
+    - 26
 # confirmed in 3 of 3 chapters
 - id: consecration-for-the-priesthood
   en:
@@ -17955,15 +17955,15 @@
   - 3
   - 3
   refs:
-  - - 2
-    - 29
-    - 26
   - - 3
     - 7
     - 37
   - - 3
     - 8
     - 3
+  - - 2
+    - 29
+    - 26
 # confirmed in 3 of 3 chapters
 - id: constant-word
   en:
@@ -18000,12 +18000,12 @@
   - - 22
     - 1
     - 11
-  - - 61
-    - 1
-    - 4
   - - 66
     - 21
     - 15
+  - - 61
+    - 1
+    - 4
 # confirmed in 4 of 4 chapters
 - id: eternal-covenant
   en:
@@ -18126,14 +18126,14 @@
   - 140
   refs:
   - - 1
-    - 1
-    - 20
-  - - 1
     - 3
     - 15
-  - - 1
-    - 19
-    - 1
+  - - 2
+    - 12
+    - 6
+  - - 2
+    - 31
+    - 6
 # confirmed in 24 of 62 chapters
 - id: kingdom-of-god
   en:
@@ -18149,12 +18149,12 @@
   - - 1
     - 9
     - 6
-  - - 1
-    - 12
-    - 7
-  - - 1
-    - 17
-    - 4
+  - - 2
+    - 13
+    - 19
+  - - 2
+    - 18
+    - 1
 # confirmed in 26 of 56 chapters
 - id: testament-economy
   en:
@@ -18170,12 +18170,12 @@
   - - 1
     - 9
     - 6
-  - - 4
-    - 7
-    - 3
-  - - 4
-    - 11
-    - 29
+  - - 11
+    - 17
+    - 16
+  - - 19
+    - 1
+    - 2
 # confirmed in 19 of 39 chapters
 - id: divine-nature
   en:
@@ -18216,8 +18216,8 @@
     - 12
     - 1
   - - 1
-    - 26
-    - 24
+    - 41
+    - 56
 # confirmed in 6 of 47 chapters
 - id: spirit-of-god
   en:
@@ -18233,12 +18233,12 @@
   - - 1
     - 24
     - 22
-  - - 2
-    - 28
-    - 30
-  - - 2
-    - 30
-    - 25
+  - - 23
+    - 48
+    - 16
+  - - 48
+    - 4
+    - 6
 # confirmed in 3 of 70 chapters
 - id: building-up
   en:
@@ -18272,15 +18272,15 @@
   - 7
   - 40
   refs:
-  - - 3
-    - 6
-    - 30
   - - 4
     - 36
     - 8
   - - 6
     - 1
     - 1
+  - - 19
+    - 91
+    - 14
 # confirmed in 3 of 46 chapters
 - id: god-s-kingdom
   en:
@@ -18294,13 +18294,13 @@
   - 46
   refs:
   - - 1
-    - 42
-    - 9
-  - - 1
     - 49
     - 10
-  - - 4
-    - 2
+  - - 9
+    - 13
+    - 9
+  - - 1
+    - 42
     - 9
 # confirmed in 15 of 59 chapters
 - id: chosen-people
@@ -18317,12 +18317,12 @@
   - - 1
     - 22
     - 13
-  - - 2
+  - - 5
+    - 33
+    - 1
+  - - 10
     - 7
-    - 15
-  - - 2
-    - 15
-    - 27
+    - 14
 # confirmed in 3 of 40 chapters
 - id: eternal-purpose
   en:
@@ -18338,12 +18338,12 @@
   - - 1
     - 1
     - 1
+  - - 46
+    - 15
+    - 12
   - - 1
     - 1
     - 26
-  - - 1
-    - 5
-    - 3
 # confirmed in 2 of 40 chapters
 - id: christ-himself
   en:
@@ -18359,12 +18359,12 @@
   - - 2
     - 27
     - 1
+  - - 40
+    - 28
+    - 19
   - - 2
     - 27
     - 4
-  - - 2
-    - 30
-    - 36
 # confirmed in 3 of 35 chapters
 - id: testament-believers
   en:
@@ -18401,12 +18401,12 @@
   - - 1
     - 24
     - 6
-  - - 1
-    - 24
-    - 12
   - - 2
     - 15
     - 27
+  - - 2
+    - 28
+    - 17
 # confirmed in 4 of 36 chapters
 - id: second-coming
   en:
@@ -18422,12 +18422,12 @@
   - - 1
     - 49
     - 10
-  - - 3
-    - 9
-    - 23
-  - - 3
-    - 23
-    - 44
+  - - 23
+    - 61
+    - 1
+  - - 28
+    - 6
+    - 3
 # confirmed in 11 of 50 chapters
 - id: god-s-purpose
   en:
@@ -18444,11 +18444,11 @@
     - 2
     - 15
   - - 1
-    - 3
-    - 7
+    - 15
+    - 4
   - - 1
-    - 5
-    - 3
+    - 17
+    - 14
 # confirmed in 13 of 36 chapters
 - id: eternal-economy
   en:
@@ -18485,12 +18485,12 @@
   - - 1
     - 28
     - 12
+  - - 19
+    - 51
+    - 18
   - - 1
     - 49
     - 27
-  - - 2
-    - 3
-    - 2
 # confirmed in 16 of 49 chapters
 - id: god-s-chosen
   en:
@@ -18504,14 +18504,14 @@
   - 49
   refs:
   - - 1
-    - 2
-    - 12
-  - - 1
     - 22
     - 13
-  - - 2
-    - 16
-    - 15
+  - - 5
+    - 33
+    - 1
+  - - 10
+    - 7
+    - 14
 # confirmed in 1 of 30 chapters
 - id: god-s-building
   en:
@@ -18572,9 +18572,9 @@
   - - 22
     - 5
     - 3
-  - - 40
-    - 11
-    - 18
+  - - 49
+    - 4
+    - 22
 # confirmed in 2 of 22 chapters
 - id: lord-s-coming
   en:
@@ -18590,12 +18590,12 @@
   - - 2
     - 29
     - 34
+  - - 44
+    - 24
+    - 15
   - - 3
     - 25
     - 10
-  - - 23
-    - 53
-    - 6
 # confirmed in 1 of 27 chapters
 - id: death-of-christ
   en:
@@ -18632,12 +18632,12 @@
   - - 1
     - 22
     - 13
-  - - 2
-    - 16
-    - 15
-  - - 2
-    - 17
+  - - 5
+    - 33
     - 1
+  - - 10
+    - 7
+    - 14
 # confirmed in 10 of 25 chapters
 - id: built-up
   en:
@@ -18653,12 +18653,12 @@
   - - 1
     - 16
     - 2
-  - - 2
-    - 3
-    - 2
-  - - 2
-    - 18
-    - 1
+  - - 4
+    - 36
+    - 13
+  - - 5
+    - 8
+    - 7
 # confirmed in 5 of 21 chapters
 - id: coming-age
   en:
@@ -18698,9 +18698,9 @@
   - - 1
     - 3
     - 7
-  - - 1
-    - 3
-    - 9
+  - - 42
+    - 16
+    - 12
 # confirmed in 1 of 37 chapters
 - id: carried-out
   en:
@@ -18800,12 +18800,12 @@
   - - 40
     - 10
     - 24
-  - - 41
-    - 9
-    - 43
-  - - 43
+  - - 47
     - 3
-    - 21
+    - 17
+  - - 63
+    - 1
+    - 8
 # confirmed in 1 of 23 chapters
 - id: good-and-evil
   en:
@@ -18818,12 +18818,12 @@
   - 1
   - 23
   refs:
-  - - 1
-    - 3
-    - 5
   - - 2
     - 18
     - 1
+  - - 1
+    - 3
+    - 5
   - - 3
     - 11
     - 31
@@ -18842,12 +18842,12 @@
   - - 2
     - 27
     - 21
-  - - 3
-    - 25
-    - 10
-  - - 19
-    - 23
-    - 6
+  - - 45
+    - 13
+    - 12
+  - - 55
+    - 3
+    - 1
 # confirmed in 1 of 24 chapters
 - id: used-by-god
   en:
@@ -18923,12 +18923,12 @@
   - 1
   - 25
   refs:
-  - - 1
-    - 2
-    - 12
   - - 2
     - 3
     - 2
+  - - 1
+    - 2
+    - 12
   - - 2
     - 12
     - 8
@@ -18947,12 +18947,12 @@
   - - 1
     - 2
     - 10
-  - - 1
-    - 21
-    - 28
-  - - 1
-    - 21
-    - 32
+  - - 2
+    - 17
+    - 1
+  - - 2
+    - 17
+    - 6
 # confirmed in 7 of 17 chapters
 - id: blood-of-christ
   en:
@@ -18970,10 +18970,10 @@
     - 14
   - - 2
     - 29
-    - 16
-  - - 2
-    - 29
     - 21
+  - - 44
+    - 10
+    - 15
 # confirmed in 1 of 25 chapters
 - id: enjoyment-of-god
   en:
@@ -19013,9 +19013,9 @@
   - - 2
     - 3
     - 2
-  - - 2
-    - 12
-    - 8
+  - - 10
+    - 7
+    - 13
 # confirmed in 6 of 13 chapters
 - id: outer-court
   en:
@@ -19052,12 +19052,12 @@
   - - 1
     - 3
     - 15
+  - - 4
+    - 6
+    - 2
   - - 1
     - 19
     - 32
-  - - 2
-    - 2
-    - 14
 # confirmed in 2 of 17 chapters
 - id: poured-out
   en:
@@ -19071,14 +19071,14 @@
   - 17
   refs:
   - - 2
-    - 4
-    - 3
-  - - 2
     - 29
     - 38
-  - - 3
+  - - 4
+    - 18
+    - 12
+  - - 2
     - 4
-    - 5
+    - 3
 # confirmed in 5 of 27 chapters
 - id: god-according
   en:
@@ -19094,12 +19094,12 @@
   - - 1
     - 4
     - 4
+  - - 5
+    - 14
+    - 1
   - - 1
     - 6
     - 16
-  - - 1
-    - 18
-    - 25
 # confirmed in 3 of 24 chapters
 - id: material-things
   en:
@@ -19115,12 +19115,12 @@
   - - 1
     - 15
     - 1
-  - - 3
-    - 5
-    - 16
-  - - 4
-    - 18
-    - 31
+  - - 47
+    - 7
+    - 1
+  - - 64
+    - 1
+    - 2
 # confirmed in 8 of 21 chapters
 - id: preaching-of-the-gospel
   en:
@@ -19137,11 +19137,11 @@
     - 12
     - 2
   - - 1
-    - 12
-    - 3
-  - - 1
     - 49
-    - 13
+    - 15
+  - - 35
+    - 2
+    - 4
 # confirmed in 3 of 14 chapters
 - id: daily-life
   en:
@@ -19157,12 +19157,12 @@
   - - 3
     - 1
     - 9
+  - - 45
+    - 7
+    - 6
   - - 3
     - 11
     - 25
-  - - 3
-    - 11
-    - 33
 # confirmed in 3 of 16 chapters
 - id: glory-of-god
   en:
@@ -19179,11 +19179,11 @@
     - 25
     - 37
   - - 2
-    - 26
-    - 1
-  - - 2
-    - 26
-    - 29
+    - 40
+    - 38
+  - - 47
+    - 3
+    - 8
 # confirmed in 4 of 25 chapters
 - id: created-by-god
   en:
@@ -19241,12 +19241,12 @@
   - - 1
     - 22
     - 2
-  - - 2
-    - 29
-    - 22
-  - - 12
+  - - 43
+    - 21
+    - 23
+  - - 50
     - 2
-    - 15
+    - 8
 # confirmed in 3 of 21 chapters
 - id: god-s-eternal-purpose
   en:
@@ -19262,12 +19262,12 @@
   - - 1
     - 1
     - 1
+  - - 46
+    - 15
+    - 12
   - - 1
     - 5
     - 3
-  - - 1
-    - 8
-    - 22
 # confirmed in 1 of 18 chapters
 - id: human-living
   en:
@@ -19325,12 +19325,12 @@
   - - 3
     - 6
     - 9
+  - - 58
+    - 8
+    - 10
   - - 45
     - 7
     - 23
-  - - 45
-    - 8
-    - 2
 # confirmed in 10 of 24 chapters
 - id: cut-off
   en:
@@ -19347,11 +19347,11 @@
     - 17
     - 14
   - - 1
-    - 25
-    - 5
-  - - 1
     - 49
     - 16
+  - - 2
+    - 23
+    - 29
 # confirmed in 2 of 17 chapters
 - id: god-s-testimony
   en:
@@ -19370,9 +19370,9 @@
   - - 1
     - 42
     - 9
-  - - 2
-    - 19
-    - 8
+  - - 16
+    - 13
+    - 30
 # confirmed in 1 of 15 chapters
 - id: god-s-life
   en:
@@ -19409,12 +19409,12 @@
   - - 1
     - 17
     - 15
-  - - 1
-    - 49
-    - 14
   - - 2
+    - 12
+    - 43
+  - - 3
     - 5
-    - 2
+    - 3
 # confirmed in 4 of 18 chapters
 - id: full-salvation
   en:
@@ -19433,9 +19433,9 @@
   - - 2
     - 19
     - 3
-  - - 19
-    - 68
-    - 13
+  - - 23
+    - 1
+    - 18
 # confirmed in 1 of 15 chapters
 - id: god-s-governmental
   en:
@@ -19472,12 +19472,12 @@
   - - 1
     - 6
     - 2
+  - - 65
+    - 1
+    - 7
   - - 10
     - 7
     - 14
-  - - 18
-    - 38
-    - 7
 # confirmed in 5 of 12 chapters
 - id: daily-walk
   en:
@@ -19493,11 +19493,11 @@
   - - 1
     - 49
     - 11
-  - - 1
-    - 49
-    - 20
   - - 3
-    - 1
+    - 14
+    - 9
+  - - 49
+    - 5
     - 9
 # confirmed in 7 of 15 chapters
 - id: growth-in-life
@@ -19514,12 +19514,12 @@
   - - 1
     - 1
     - 18
-  - - 3
-    - 21
-    - 18
-  - - 22
-    - 4
-    - 12
+  - - 26
+    - 37
+    - 10
+  - - 60
+    - 1
+    - 5
 # confirmed in 1 of 15 chapters
 - id: holy-people
   en:
@@ -19553,12 +19553,12 @@
   - 1
   - 12
   refs:
-  - - 1
-    - 21
-    - 32
   - - 3
     - 10
     - 1
+  - - 1
+    - 21
+    - 32
   - - 3
     - 14
     - 14
@@ -19578,11 +19578,11 @@
     - 2
     - 15
   - - 2
-    - 17
-    - 14
-  - - 2
     - 18
     - 1
+  - - 4
+    - 2
+    - 9
 # confirmed in 1 of 19 chapters
 - id: redemption-of-christ
   en:
@@ -19745,12 +19745,12 @@
   - - 1
     - 12
     - 7
-  - - 2
-    - 30
-    - 25
-  - - 3
-    - 26
-    - 3
+  - - 4
+    - 21
+    - 16
+  - - 44
+    - 2
+    - 38
 # confirmed in 7 of 17 chapters
 - id: processed-triune-god
   en:
@@ -19766,12 +19766,12 @@
   - - 1
     - 12
     - 7
-  - - 2
-    - 30
-    - 25
-  - - 3
-    - 26
-    - 3
+  - - 4
+    - 21
+    - 16
+  - - 44
+    - 2
+    - 38
 # confirmed in 5 of 18 chapters
 - id: proper-church
   en:
@@ -19790,9 +19790,9 @@
   - - 1
     - 17
     - 4
-  - - 2
-    - 28
-    - 33
+  - - 9
+    - 4
+    - 11
 # confirmed in 1 of 10 chapters
 - id: cast-out
   en:
@@ -19913,12 +19913,12 @@
   - - 1
     - 13
     - 7
-  - - 1
-    - 43
-    - 14
-  - - 4
-    - 10
-    - 31
+  - - 9
+    - 16
+    - 19
+  - - 40
+    - 1
+    - 25
 # confirmed in 7 of 19 chapters
 - id: land-of-canaan
   en:
@@ -19934,12 +19934,12 @@
   - - 1
     - 11
     - 28
-  - - 1
-    - 12
-    - 5
-  - - 1
-    - 19
-    - 1
+  - - 3
+    - 25
+    - 10
+  - - 5
+    - 8
+    - 7
 # confirmed in 4 of 19 chapters
 - id: ordained-by-god
   en:
@@ -19958,8 +19958,8 @@
   - - 2
     - 32
     - 4
-  - - 4
-    - 6
+  - - 30
+    - 7
     - 2
 # confirmed in 5 of 17 chapters
 - id: proper-church-life
@@ -19979,9 +19979,9 @@
   - - 1
     - 17
     - 4
-  - - 2
-    - 28
-    - 33
+  - - 9
+    - 4
+    - 11
 # confirmed in 5 of 17 chapters
 - id: god-sent
   en:
@@ -19997,12 +19997,12 @@
   - - 1
     - 45
     - 7
-  - - 2
-    - 5
-    - 2
-  - - 7
+  - - 23
     - 7
-    - 5
+    - 15
+  - - 29
+    - 1
+    - 4
 # confirmed in 7 of 17 chapters
 - id: god-s-desire
   en:
@@ -20078,15 +20078,15 @@
   - 3
   - 15
   refs:
-  - - 1
-    - 41
-    - 42
   - - 2
     - 20
     - 1
   - - 2
     - 25
-    - 14
+    - 33
+  - - 19
+    - 32
+    - 11
 # confirmed in 3 of 15 chapters
 - id: many-sons
   en:
@@ -20102,12 +20102,12 @@
   - - 7
     - 9
     - 5
-  - - 10
-    - 7
-    - 14
-  - - 19
-    - 15
-    - 2
+  - - 23
+    - 53
+    - 10
+  - - 23
+    - 53
+    - 11
 # confirmed in 6 of 13 chapters
 - id: seven-days
   en:
@@ -20123,12 +20123,12 @@
   - - 2
     - 12
     - 15
-  - - 2
-    - 29
-    - 36
   - - 3
+    - 23
     - 8
-    - 33
+  - - 3
+    - 23
+    - 34
 # confirmed in 2 of 12 chapters
 - id: brought-forth
   en:
@@ -20166,11 +20166,11 @@
     - 29
     - 13
   - - 3
+    - 6
+    - 30
+  - - 3
     - 3
     - 5
-  - - 3
-    - 4
-    - 3
 # confirmed in 4 of 9 chapters
 - id: christ-s-life
   en:
@@ -20186,12 +20186,12 @@
   - - 1
     - 49
     - 11
-  - - 3
-    - 2
-    - 5
-  - - 3
-    - 10
+  - - 40
+    - 14
     - 17
+  - - 43
+    - 6
+    - 9
 # confirmed in 3 of 11 chapters
 - id: church-as-the-body-of-christ
   en:
@@ -20208,11 +20208,11 @@
     - 18
     - 1
   - - 3
-    - 23
-    - 17
-  - - 3
     - 26
     - 3
+  - - 19
+    - 36
+    - 8
 # confirmed in 5 of 11 chapters
 - id: corporate-christ
   en:
@@ -20232,8 +20232,8 @@
     - 22
     - 18
   - - 2
-    - 26
-    - 15
+    - 30
+    - 10
 # confirmed in 2 of 12 chapters
 - id: lord-s-second-coming
   en:
@@ -20316,8 +20316,8 @@
     - 4
     - 5
   - - 4
-    - 7
-    - 3
+    - 9
+    - 1
 # confirmed in 6 of 15 chapters
 - id: god-s-satisfaction
   en:
@@ -20333,12 +20333,12 @@
   - - 1
     - 6
     - 14
-  - - 1
-    - 22
-    - 13
-  - - 2
-    - 20
-    - 24
+  - - 3
+    - 9
+    - 2
+  - - 3
+    - 16
+    - 19
 # confirmed in 3 of 17 chapters
 - id: shortened-form
   en:
@@ -20357,9 +20357,9 @@
   - - 2
     - 17
     - 16
-  - - 19
-    - 77
-    - 11
+  - - 23
+    - 12
+    - 2
 # confirmed in 1 of 4 chapters
 - id: begotten-of-god
   en:
@@ -20417,12 +20417,12 @@
   - - 3
     - 6
     - 9
+  - - 58
+    - 8
+    - 10
   - - 45
     - 7
     - 23
-  - - 45
-    - 8
-    - 2
 # confirmed in 4 of 10 chapters
 - id: out-of-death
   en:
@@ -20438,12 +20438,12 @@
   - - 1
     - 8
     - 4
-  - - 19
-    - 69
-    - 1
   - - 41
     - 5
     - 25
+  - - 43
+    - 11
+    - 14
 # confirmed in 2 of 15 chapters
 - id: god-came
   en:
@@ -20484,7 +20484,7 @@
     - 4
     - 3
   - - 2
-    - 4
+    - 6
     - 14
 # confirmed in 1 of 13 chapters
 - id: god-s-dealing
@@ -20522,12 +20522,12 @@
   - - 5
     - 1
     - 6
+  - - 42
+    - 11
+    - 20
   - - 19
     - 15
     - 2
-  - - 19
-    - 80
-    - 17
 # confirmed in 5 of 14 chapters
 - id: lamb-of-god
   en:
@@ -20543,12 +20543,12 @@
   - - 1
     - 3
     - 21
-  - - 1
-    - 22
-    - 13
-  - - 3
+  - - 41
+    - 10
     - 1
-    - 2
+  - - 43
+    - 18
+    - 13
 # confirmed in 3 of 12 chapters
 - id: manifestation-of-the-kingdom
   en:
@@ -20564,12 +20564,12 @@
   - - 19
     - 22
     - 27
-  - - 26
-    - 48
-    - 31
   - - 40
     - 5
     - 46
+  - - 40
+    - 7
+    - 14
 # confirmed in 3 of 14 chapters
 - id: northern-kingdom
   en:
@@ -20585,12 +20585,12 @@
   - - 11
     - 11
     - 13
-  - - 12
-    - 17
-    - 6
-  - - 23
-    - 7
-    - 2
+  - - 38
+    - 11
+    - 14
+  - - 43
+    - 4
+    - 9
 # confirmed in 5 of 14 chapters
 - id: take-christ
   en:
@@ -20607,11 +20607,11 @@
     - 7
     - 2
   - - 3
-    - 7
-    - 29
-  - - 3
     - 8
     - 18
+  - - 3
+    - 9
+    - 2
 # confirmed in 1 of 13 chapters
 - id: according-to-the-law
   en:
@@ -20711,12 +20711,12 @@
   - - 1
     - 3
     - 22
-  - - 2
-    - 22
-    - 16
-  - - 2
-    - 29
-    - 1
+  - - 3
+    - 6
+    - 30
+  - - 4
+    - 19
+    - 2
 # confirmed in 6 of 15 chapters
 - id: take-care
   en:
@@ -20735,9 +20735,9 @@
   - - 3
     - 25
     - 35
-  - - 4
-    - 3
-    - 31
+  - - 17
+    - 1
+    - 1
 # confirmed in 2 of 14 chapters
 - id: twelve-tribes
   en:
@@ -20753,12 +20753,12 @@
   - - 1
     - 49
     - 1
+  - - 4
+    - 3
+    - 17
   - - 2
     - 28
     - 21
-  - - 4
-    - 1
-    - 17
 # confirmed in 1 of 3 chapters
 - id: concerning-the-person-of-christ
   en:
@@ -20816,12 +20816,12 @@
   - - 1
     - 4
     - 4
-  - - 1
-    - 18
-    - 6
-  - - 1
-    - 46
+  - - 3
     - 1
+    - 2
+  - - 3
+    - 1
+    - 14
 # confirmed in 1 of 9 chapters
 - id: end-of-this-age
   en:
@@ -20858,12 +20858,12 @@
   - - 1
     - 49
     - 27
-  - - 2
-    - 20
-    - 12
   - - 3
     - 23
     - 44
+  - - 66
+    - 3
+    - 22
 # confirmed in 3 of 13 chapters
 - id: god-made
   en:
@@ -20942,12 +20942,12 @@
   - - 3
     - 23
     - 44
+  - - 38
+    - 5
+    - 1
   - - 27
     - 11
     - 2
-  - - 27
-    - 12
-    - 1
 # confirmed in 4 of 14 chapters
 - id: sent-by-god
   en:
@@ -20963,12 +20963,12 @@
   - - 2
     - 3
     - 1
-  - - 2
-    - 4
-    - 3
-  - - 23
-    - 40
-    - 5
+  - - 38
+    - 1
+    - 8
+  - - 40
+    - 10
+    - 41
 # confirmed in 1 of 14 chapters
 - id: set-forth
   en:
@@ -21007,10 +21007,10 @@
     - 18
   - - 26
     - 1
-    - 1
-  - - 26
-    - 1
     - 4
+  - - 41
+    - 8
+    - 24
 # confirmed in 1 of 12 chapters
 - id: take-away
   en:
@@ -21024,11 +21024,11 @@
   - 12
   refs:
   - - 1
-    - 3
-    - 22
-  - - 1
     - 35
     - 18
+  - - 1
+    - 3
+    - 22
   - - 3
     - 16
     - 1
@@ -21047,12 +21047,12 @@
   - - 2
     - 15
     - 14
-  - - 2
-    - 23
-    - 21
-  - - 4
-    - 36
-    - 13
+  - - 6
+    - 1
+    - 1
+  - - 11
+    - 1
+    - 1
 # confirmed in 1 of 5 chapters
 - id: give-life
   en:
@@ -21149,12 +21149,12 @@
   - 1
   - 8
   refs:
-  - - 2
-    - 25
-    - 2
   - - 26
     - 40
     - 7
+  - - 2
+    - 25
+    - 2
   - - 46
     - 3
     - 12
@@ -21215,12 +21215,12 @@
   - - 44
     - 1
     - 17
-  - - 49
-    - 2
-    - 10
   - - 59
     - 1
     - 26
+  - - 49
+    - 2
+    - 10
 # confirmed in 1 of 5 chapters
 - id: brotherly-love
   en:
@@ -21275,15 +21275,15 @@
   - 5
   - 12
   refs:
-  - - 11
-    - 1
-    - 1
   - - 12
     - 25
     - 21
-  - - 14
-    - 33
-    - 9
+  - - 23
+    - 52
+    - 11
+  - - 41
+    - 2
+    - 1
 # confirmed in 4 of 9 chapters
 - id: christ-s-victory
   en:
@@ -21302,9 +21302,9 @@
   - - 19
     - 68
     - 12
-  - - 19
-    - 68
-    - 19
+  - - 26
+    - 41
+    - 26
 # confirmed in 3 of 12 chapters
 - id: church-as-the-body
   en:
@@ -21321,11 +21321,11 @@
     - 18
     - 1
   - - 3
-    - 23
-    - 17
-  - - 3
     - 26
     - 3
+  - - 19
+    - 36
+    - 8
 # confirmed in 2 of 11 chapters
 - id: coming-of-christ
   en:
@@ -21341,12 +21341,12 @@
   - - 4
     - 10
     - 36
+  - - 40
+    - 24
+    - 27
   - - 5
     - 11
     - 24
-  - - 23
-    - 64
-    - 1
 # confirmed in 2 of 11 chapters
 - id: god-in-resurrection
   en:
@@ -21425,12 +21425,12 @@
   - - 14
     - 16
     - 12
-  - - 19
-    - 15
-    - 2
-  - - 40
-    - 12
-    - 45
+  - - 49
+    - 5
+    - 20
+  - - 58
+    - 11
+    - 40
 # confirmed in 1 of 12 chapters
 - id: keep-the-law
   en:
@@ -21444,11 +21444,11 @@
   - 12
   refs:
   - - 2
-    - 20
-    - 6
-  - - 2
     - 24
     - 4
+  - - 2
+    - 20
+    - 6
   - - 19
     - 7
     - 3
@@ -21465,11 +21465,11 @@
   - 12
   refs:
   - - 2
-    - 4
-    - 3
-  - - 2
     - 16
     - 31
+  - - 2
+    - 4
+    - 3
   - - 3
     - 5
     - 11
@@ -21509,12 +21509,12 @@
   - - 19
     - 44
     - 17
-  - - 19
-    - 46
-    - 10
-  - - 19
-    - 101
+  - - 61
+    - 3
+    - 15
+  - - 62
     - 1
+    - 5
 # confirmed in 4 of 12 chapters
 - id: work-together
   en:
@@ -21530,12 +21530,12 @@
   - - 1
     - 6
     - 14
-  - - 9
-    - 16
-    - 19
   - - 22
     - 7
     - 11
+  - - 45
+    - 8
+    - 16
 # confirmed in 1 of 12 chapters
 - id: accomplishing-of-his-economy
   en:
@@ -21548,12 +21548,12 @@
   - 1
   - 12
   refs:
-  - - 4
-    - 36
-    - 13
   - - 8
     - 1
     - 6
+  - - 4
+    - 36
+    - 13
   - - 9
     - 1
     - 5
@@ -21653,13 +21653,13 @@
   - 1
   - 9
   refs:
+  - - 22
+    - 1
+    - 2
   - - 2
     - 25
     - 2
   - - 6
-    - 1
-    - 2
-  - - 22
     - 1
     - 2
 # confirmed in 4 of 11 chapters
@@ -21674,14 +21674,14 @@
   - 4
   - 11
   refs:
-  - - 19
-    - 40
-    - 7
   - - 23
     - 61
     - 1
   - - 38
     - 9
+    - 1
+  - - 39
+    - 3
     - 1
 # confirmed in 5 of 11 chapters
 - id: firstborn-son-of-god
@@ -21698,12 +21698,12 @@
   - - 10
     - 7
     - 14
-  - - 19
-    - 15
-    - 2
-  - - 19
-    - 31
-    - 9
+  - - 43
+    - 16
+    - 21
+  - - 45
+    - 1
+    - 4
 # confirmed in 2 of 10 chapters
 - id: god-has-given
   en:
@@ -21719,12 +21719,12 @@
   - - 1
     - 22
     - 2
+  - - 62
+    - 4
+    - 13
   - - 2
     - 32
     - 2
-  - - 19
-    - 75
-    - 1
 # confirmed in 4 of 11 chapters
 - id: god-on-earth
   en:
@@ -21741,11 +21741,11 @@
     - 17
     - 4
   - - 9
-    - 2
-    - 35
-  - - 9
-    - 7
-    - 3
+    - 11
+    - 14
+  - - 31
+    - 1
+    - 17
 # confirmed in 4 of 12 chapters
 - id: god-s-full-salvation
   en:
@@ -21784,10 +21784,10 @@
     - 5
   - - 1
     - 4
-    - 7
+    - 9
   - - 1
     - 4
-    - 9
+    - 7
 # confirmed in 4 of 12 chapters
 - id: god-s-work
   en:
@@ -21803,12 +21803,12 @@
   - - 1
     - 1
     - 10
-  - - 1
-    - 21
-    - 2
-  - - 2
-    - 2
-    - 21
+  - - 44
+    - 20
+    - 28
+  - - 64
+    - 1
+    - 7
 # confirmed in 1 of 7 chapters
 - id: gospel-of-god
   en:
@@ -21887,12 +21887,12 @@
   - - 1
     - 49
     - 11
+  - - 58
+    - 12
+    - 29
   - - 3
     - 21
     - 18
-  - - 18
-    - 3
-    - 11
 # confirmed in 1 of 6 chapters
 - id: lord-s-work
   en:
@@ -21926,12 +21926,12 @@
   - 1
   - 11
   refs:
-  - - 1
-    - 3
-    - 9
   - - 9
     - 2
     - 35
+  - - 1
+    - 3
+    - 9
   - - 9
     - 8
     - 22
@@ -21971,12 +21971,12 @@
   - - 27
     - 9
     - 24
-  - - 46
-    - 15
-    - 52
   - - 66
-    - 8
-    - 12
+    - 10
+    - 7
+  - - 66
+    - 15
+    - 1
 # confirmed in 2 of 11 chapters
 - id: testament-time
   en:
@@ -21992,12 +21992,12 @@
   - - 3
     - 16
     - 1
+  - - 48
+    - 4
+    - 4
   - - 4
     - 35
     - 25
-  - - 6
-    - 4
-    - 13
 # confirmed in 2 of 6 chapters
 - id: christ-as-the-life-supply
   en:
@@ -22018,7 +22018,7 @@
     - 16
   - - 3
     - 6
-    - 18
+    - 20
 # confirmed in 3 of 7 chapters
 - id: church-meetings
   en:
@@ -22037,9 +22037,9 @@
   - - 2
     - 27
     - 21
-  - - 3
-    - 1
+  - - 46
     - 14
+    - 34
 # confirmed in 1 of 1 chapters
 - id: head-covering
   en:
@@ -22076,12 +22076,12 @@
   - - 54
     - 1
     - 1
-  - - 54
-    - 6
-    - 20
-  - - 55
-    - 1
-    - 13
+  - - 56
+    - 2
+    - 8
+  - - 56
+    - 2
+    - 15
 # confirmed in 2 of 5 chapters
 - id: heavens-and-the-earth
   en:
@@ -22097,12 +22097,12 @@
   - - 1
     - 1
     - 2
-  - - 1
-    - 2
-    - 4
-  - - 23
-    - 42
+  - - 61
+    - 3
     - 5
+  - - 61
+    - 3
+    - 10
 # confirmed in 3 of 8 chapters
 - id: throne-of-god
   en:
@@ -22115,15 +22115,15 @@
   - 3
   - 8
   refs:
-  - - 2
-    - 17
-    - 6
   - - 5
     - 10
     - 12
-  - - 52
+  - - 58
     - 4
-    - 17
+    - 16
+  - - 66
+    - 22
+    - 3
 # confirmed in 3 of 7 chapters
 - id: universal-church
   en:
@@ -22142,9 +22142,9 @@
   - - 19
     - 48
     - 3
-  - - 19
-    - 51
-    - 18
+  - - 45
+    - 16
+    - 27
 # confirmed in 1 of 4 chapters
 - id: bread-of-life
   en:
@@ -22178,15 +22178,15 @@
   - 2
   - 11
   refs:
-  - - 3
-    - 22
-    - 10
   - - 4
     - 27
     - 1
   - - 42
-    - 3
-    - 38
+    - 6
+    - 20
+  - - 3
+    - 22
+    - 10
 # confirmed in 1 of 11 chapters
 - id: chosen-by-god
   en:
@@ -22241,15 +22241,15 @@
   - 3
   - 11
   refs:
-  - - 19
-    - 118
-    - 26
-  - - 23
-    - 64
-    - 1
   - - 27
     - 6
     - 7
+  - - 66
+    - 18
+    - 1
+  - - 19
+    - 118
+    - 26
 # confirmed in 3 of 10 chapters
 - id: christ-s-crucifixion
   en:
@@ -22265,12 +22265,12 @@
   - - 1
     - 15
     - 10
-  - - 2
-    - 17
-    - 6
   - - 3
     - 12
     - 3
+  - - 23
+    - 53
+    - 12
 # confirmed in 1 of 5 chapters
 - id: christ-s-lover
   en:
@@ -22349,12 +22349,12 @@
   - - 1
     - 48
     - 5
-  - - 2
-    - 7
-    - 15
-  - - 2
-    - 26
-    - 7
+  - - 28
+    - 6
+    - 2
+  - - 58
+    - 4
+    - 9
 # confirmed in 4 of 9 chapters
 - id: four-corners
   en:
@@ -22374,8 +22374,8 @@
     - 25
     - 25
   - - 2
-    - 26
-    - 37
+    - 27
+    - 4
 # confirmed in 3 of 7 chapters
 - id: god-in-his-house
   en:
@@ -22395,8 +22395,8 @@
     - 25
     - 1
   - - 19
-    - 36
-    - 5
+    - 68
+    - 19
 # confirmed in 1 of 11 chapters
 - id: god-s-nature
   en:
@@ -22434,11 +22434,11 @@
     - 120
     - 1
   - - 19
-    - 121
+    - 134
     - 1
   - - 19
-    - 123
-    - 2
+    - 121
+    - 1
 # confirmed in 3 of 11 chapters
 - id: going-up-to-zion
   en:
@@ -22455,11 +22455,11 @@
     - 120
     - 1
   - - 19
-    - 121
+    - 134
     - 1
   - - 19
-    - 123
-    - 2
+    - 121
+    - 1
 # confirmed in 4 of 11 chapters
 - id: good-news
   en:
@@ -22493,12 +22493,12 @@
   - 1
   - 10
   refs:
-  - - 1
-    - 29
-    - 1
   - - 2
     - 17
     - 11
+  - - 1
+    - 29
+    - 1
   - - 2
     - 25
     - 2
@@ -22538,12 +22538,12 @@
   - - 1
     - 4
     - 8
-  - - 7
-    - 2
-    - 22
   - - 10
     - 3
     - 7
+  - - 10
+    - 19
+    - 11
 # confirmed in 2 of 9 chapters
 - id: offer-christ
   en:
@@ -22560,11 +22560,11 @@
     - 29
     - 36
   - - 3
-    - 1
-    - 2
+    - 23
+    - 8
   - - 3
     - 1
-    - 9
+    - 2
 # confirmed in 1 of 6 chapters
 - id: teaching-concerning
   en:
@@ -22604,9 +22604,9 @@
   - - 46
     - 4
     - 6
-  - - 46
-    - 9
-    - 15
+  - - 50
+    - 3
+    - 7
 # confirmed in 5 of 11 chapters
 - id: took-the-lead
   en:
@@ -22625,9 +22625,9 @@
   - - 2
     - 32
     - 4
-  - - 7
-    - 4
-    - 4
+  - - 11
+    - 11
+    - 7
 # confirmed in 1 of 5 chapters
 - id: truth-concerning
   en:
@@ -22665,11 +22665,11 @@
     - 120
     - 1
   - - 19
-    - 121
+    - 134
     - 1
   - - 19
-    - 123
-    - 2
+    - 121
+    - 1
 # confirmed in 2 of 2 chapters
 - id: apostate-roman-church
   en:
@@ -22690,7 +22690,7 @@
     - 1
   - - 66
     - 17
-    - 4
+    - 5
 # confirmed in 2 of 2 chapters
 - id: church-meeting
   en:
@@ -22766,15 +22766,15 @@
   - 3
   - 7
   refs:
-  - - 2
-    - 19
-    - 8
   - - 19
     - 119
     - 9
-  - - 43
-    - 9
-    - 6
+  - - 58
+    - 4
+    - 12
+  - - 58
+    - 10
+    - 22
 # confirmed in 1 of 5 chapters
 - id: out-of-heaven
   en:
@@ -22808,12 +22808,12 @@
   - 1
   - 7
   refs:
-  - - 2
-    - 28
-    - 17
   - - 18
     - 38
     - 4
+  - - 2
+    - 28
+    - 17
   - - 18
     - 42
     - 17
@@ -22850,15 +22850,15 @@
   - 2
   - 6
   refs:
-  - - 44
-    - 7
-    - 53
   - - 52
     - 3
     - 10
-  - - 54
-    - 5
-    - 4
+  - - 61
+    - 2
+    - 1
+  - - 44
+    - 7
+    - 53
 # confirmed in 1 of 10 chapters
 - id: accomplishing-of-god-s-eternal
   en:
@@ -22895,12 +22895,12 @@
   - - 1
     - 25
     - 1
-  - - 7
-    - 6
-    - 27
-  - - 23
-    - 46
-    - 11
+  - - 46
+    - 1
+    - 9
+  - - 60
+    - 2
+    - 10
 # confirmed in 1 of 10 chapters
 - id: comes-out
   en:
@@ -22958,12 +22958,12 @@
   - - 3
     - 11
     - 33
+  - - 43
+    - 2
+    - 6
   - - 3
     - 25
     - 10
-  - - 18
-    - 3
-    - 11
 # confirmed in 3 of 8 chapters
 - id: eternal-redemption
   en:
@@ -22979,12 +22979,12 @@
   - - 23
     - 12
     - 3
-  - - 23
-    - 53
-    - 4
   - - 41
     - 14
     - 24
+  - - 42
+    - 19
+    - 28
 # confirmed in 2 of 9 chapters
 - id: eternity-future
   en:
@@ -23022,11 +23022,11 @@
     - 2
     - 8
   - - 43
-    - 5
-    - 17
-  - - 43
     - 14
     - 26
+  - - 43
+    - 5
+    - 17
 # confirmed in 2 of 10 chapters
 - id: first-three
   en:
@@ -23066,9 +23066,9 @@
   - - 1
     - 21
     - 2
-  - - 1
-    - 24
-    - 2
+  - - 9
+    - 1
+    - 10
 # confirmed in 1 of 10 chapters
 - id: full-of-life
   en:
@@ -23168,12 +23168,12 @@
   - - 14
     - 16
     - 12
+  - - 47
+    - 4
+    - 6
   - - 15
     - 7
     - 1
-  - - 26
-    - 46
-    - 13
 # confirmed in 1 of 9 chapters
 - id: man-was-created
   en:
@@ -23270,15 +23270,15 @@
   - 3
   - 10
   refs:
-  - - 1
-    - 42
-    - 3
   - - 23
     - 10
     - 20
   - - 25
     - 3
     - 22
+  - - 30
+    - 9
+    - 8
 # confirmed in 2 of 9 chapters
 - id: southern-kingdom
   en:
@@ -23294,12 +23294,12 @@
   - - 11
     - 11
     - 13
+  - - 38
+    - 11
+    - 14
   - - 12
     - 17
     - 6
-  - - 23
-    - 9
-    - 8
 # confirmed in 1 of 8 chapters
 - id: time-of-the-great
   en:
@@ -23355,11 +23355,11 @@
   - 10
   refs:
   - - 23
-    - 3
-    - 7
-  - - 23
     - 39
     - 2
+  - - 23
+    - 3
+    - 7
   - - 27
     - 4
     - 32
@@ -23399,12 +23399,12 @@
   - - 2
     - 23
     - 18
-  - - 9
-    - 8
-    - 22
   - - 19
     - 74
     - 2
+  - - 9
+    - 8
+    - 22
 # confirmed in 2 of 9 chapters
 - id: union-with-christ
   en:
@@ -23420,12 +23420,12 @@
   - - 3
     - 14
     - 8
+  - - 45
+    - 5
+    - 10
   - - 22
     - 3
     - 6
-  - - 23
-    - 22
-    - 25
 # confirmed in 3 of 7 chapters
 - id: absolutely-for-god
   en:
@@ -23445,8 +23445,8 @@
     - 5
     - 7
   - - 3
-    - 5
-    - 11
+    - 23
+    - 18
 # confirmed in 1 of 8 chapters
 - id: accomplished-redemption
   en:
@@ -23487,8 +23487,8 @@
     - 20
     - 1
   - - 19
-    - 125
-    - 4
+    - 137
+    - 7
 # confirmed in 4 of 9 chapters
 - id: became-a-man
   en:
@@ -23507,9 +23507,9 @@
   - - 2
     - 28
     - 6
-  - - 9
-    - 29
-    - 4
+  - - 22
+    - 3
+    - 11
 # confirmed in 3 of 9 chapters
 - id: centrality-and-universality
   en:
@@ -23525,12 +23525,12 @@
   - - 1
     - 12
     - 7
+  - - 50
+    - 2
+    - 2
   - - 19
     - 1
     - 2
-  - - 23
-    - 1
-    - 1
 # confirmed in 1 of 7 chapters
 - id: christ-as-our-sin-offering
   en:
@@ -23567,12 +23567,12 @@
   - - 19
     - 22
     - 23
+  - - 23
+    - 60
+    - 3
   - - 19
     - 94
     - 15
-  - - 23
-    - 60
-    - 1
 # confirmed in 4 of 9 chapters
 - id: christ-will-come
   en:
@@ -23586,14 +23586,14 @@
   - 9
   refs:
   - - 19
-    - 2
-    - 10
-  - - 19
     - 96
     - 3
-  - - 23
-    - 42
-    - 4
+  - - 24
+    - 49
+    - 22
+  - - 33
+    - 5
+    - 6
 # confirmed in 2 of 8 chapters
 - id: christian-faith
   en:
@@ -23609,12 +23609,12 @@
   - - 48
     - 2
     - 12
+  - - 58
+    - 6
+    - 6
   - - 54
     - 1
     - 19
-  - - 54
-    - 3
-    - 13
 # confirmed in 2 of 9 chapters
 - id: different-kinds
   en:
@@ -23630,12 +23630,12 @@
   - - 3
     - 2
     - 4
+  - - 46
+    - 12
+    - 2
   - - 3
     - 3
     - 1
-  - - 3
-    - 5
-    - 2
 # confirmed in 2 of 9 chapters
 - id: fulfill-god-s-purpose
   en:
@@ -23649,14 +23649,14 @@
   - 9
   refs:
   - - 1
-    - 5
-    - 3
-  - - 1
     - 15
     - 4
-  - - 1
+  - - 40
     - 16
-    - 15
+    - 23
+  - - 1
+    - 5
+    - 3
 # confirmed in 2 of 9 chapters
 - id: god-s-law
   en:
@@ -23672,12 +23672,12 @@
   - - 2
     - 17
     - 6
-  - - 2
-    - 28
-    - 30
   - - 19
     - 84
     - 11
+  - - 2
+    - 28
+    - 30
 # confirmed in 2 of 6 chapters
 - id: god-s-righteous-judgment
   en:
@@ -23698,7 +23698,7 @@
     - 37
   - - 2
     - 27
-    - 2
+    - 5
 # confirmed in 3 of 9 chapters
 - id: god-s-throne
   en:
@@ -23714,11 +23714,11 @@
   - - 2
     - 17
     - 16
-  - - 4
-    - 12
-    - 5
   - - 9
-    - 11
+    - 15
+    - 23
+  - - 19
+    - 89
     - 14
 # confirmed in 1 of 9 chapters
 - id: idol-worship
@@ -23732,15 +23732,15 @@
   - 1
   - 9
   refs:
+  - - 12
+    - 3
+    - 3
   - - 9
     - 28
     - 7
   - - 11
     - 11
     - 43
-  - - 12
-    - 3
-    - 3
 # confirmed in 2 of 9 chapters
 - id: old-testament-time
   en:
@@ -23756,12 +23756,12 @@
   - - 3
     - 16
     - 1
+  - - 48
+    - 4
+    - 4
   - - 4
     - 35
     - 25
-  - - 6
-    - 4
-    - 13
 # confirmed in 3 of 8 chapters
 - id: outward-expression
   en:
@@ -23780,9 +23780,9 @@
   - - 2
     - 29
     - 5
-  - - 3
-    - 1
-    - 6
+  - - 50
+    - 2
+    - 7
 # confirmed in 1 of 9 chapters
 - id: people-according
   en:
@@ -23795,12 +23795,12 @@
   - 1
   - 9
   refs:
-  - - 4
-    - 14
-    - 20
   - - 5
     - 16
     - 18
+  - - 4
+    - 14
+    - 20
   - - 23
     - 32
     - 1
@@ -23858,15 +23858,15 @@
   - 3
   - 7
   refs:
-  - - 1
-    - 20
-    - 14
   - - 4
     - 3
     - 31
   - - 4
     - 18
     - 2
+  - - 5
+    - 18
+    - 1
 # confirmed in 4 of 9 chapters
 - id: testament-saints
   en:
@@ -23879,15 +23879,15 @@
   - 4
   - 9
   refs:
-  - - 1
-    - 9
-    - 27
   - - 4
     - 35
     - 25
   - - 44
     - 2
     - 34
+  - - 45
+    - 3
+    - 25
 # confirmed in 1 of 7 chapters
 - id: triune-god-in-resurrection
   en:
@@ -23924,12 +23924,12 @@
   - - 1
     - 1
     - 11
-  - - 1
-    - 24
-    - 53
   - - 5
     - 8
     - 7
+  - - 11
+    - 1
+    - 1
 # confirmed in 1 of 9 chapters
 - id: way-of-life
   en:
@@ -23942,12 +23942,12 @@
   - 1
   - 9
   refs:
-  - - 8
-    - 4
-    - 18
   - - 26
     - 37
     - 10
+  - - 8
+    - 4
+    - 18
   - - 43
     - 6
     - 57
@@ -24052,10 +24052,10 @@
     - 10
   - - 2
     - 27
-    - 16
+    - 19
   - - 2
     - 27
-    - 19
+    - 16
 # confirmed in 1 of 6 chapters
 - id: god-in-his-economy
   en:
@@ -24152,12 +24152,12 @@
   - 1
   - 6
   refs:
-  - - 2
-    - 28
-    - 6
   - - 19
     - 90
     - 10
+  - - 2
+    - 28
+    - 6
   - - 40
     - 9
     - 16
@@ -24197,12 +24197,12 @@
   - - 2
     - 20
     - 26
+  - - 66
+    - 17
+    - 3
   - - 2
     - 25
     - 3
-  - - 4
-    - 32
-    - 1
 # confirmed in 2 of 3 chapters
 - id: remembrance-of-the-lord
   en:
@@ -24260,12 +24260,12 @@
   - - 1
     - 7
     - 17
+  - - 60
+    - 3
+    - 21
   - - 40
     - 28
     - 19
-  - - 42
-    - 24
-    - 49
 # confirmed in 1 of 6 chapters
 - id: whatever-god
   en:
@@ -24278,12 +24278,12 @@
   - 1
   - 6
   refs:
-  - - 2
-    - 19
-    - 8
   - - 5
     - 10
     - 12
+  - - 2
+    - 19
+    - 8
   - - 19
     - 119
     - 9
@@ -24320,12 +24320,12 @@
   - 1
   - 2
   refs:
-  - - 29
-    - 2
-    - 28
   - - 54
     - 3
     - 16
+  - - 29
+    - 2
+    - 28
 # confirmed in 2 of 4 chapters
 - id: things-in-heaven
   en:
@@ -24338,15 +24338,15 @@
   - 2
   - 4
   refs:
-  - - 3
-    - 21
-    - 18
-  - - 43
-    - 3
-    - 12
   - - 58
     - 9
     - 23
+  - - 66
+    - 10
+    - 6
+  - - 3
+    - 21
+    - 18
 # confirmed in 1 of 7 chapters
 - id: according-to-god-s-ordination
   en:
@@ -24472,7 +24472,7 @@
     - 16
   - - 3
     - 6
-    - 18
+    - 20
 # confirmed in 2 of 6 chapters
 - id: coming-christ
   en:
@@ -24489,11 +24489,11 @@
     - 24
     - 1
   - - 19
+    - 72
+    - 6
+  - - 19
     - 24
     - 7
-  - - 19
-    - 45
-    - 3
 # confirmed in 3 of 8 chapters
 - id: crucified-and-resurrected
   en:
@@ -24614,12 +24614,12 @@
   - - 19
     - 2
     - 10
+  - - 62
+    - 1
+    - 6
   - - 26
     - 44
     - 3
-  - - 38
-    - 6
-    - 13
 # confirmed in 2 of 8 chapters
 - id: god-and-his-people
   en:
@@ -24635,11 +24635,11 @@
   - - 1
     - 42
     - 9
+  - - 8
+    - 1
+    - 22
   - - 2
     - 19
-    - 6
-  - - 2
-    - 20
     - 6
 # confirmed in 2 of 8 chapters
 - id: god-expressed
@@ -24698,12 +24698,12 @@
   - - 1
     - 3
     - 7
+  - - 45
+    - 3
+    - 23
   - - 23
     - 51
     - 11
-  - - 44
-    - 2
-    - 40
 # confirmed in 1 of 7 chapters
 - id: god-s-power
   en:
@@ -24740,12 +24740,12 @@
   - - 1
     - 1
     - 26
-  - - 1
-    - 2
-    - 18
-  - - 1
-    - 6
-    - 15
+  - - 43
+    - 14
+    - 7
+  - - 45
+    - 3
+    - 21
 # confirmed in 2 of 7 chapters
 - id: human-concept
   en:
@@ -24758,14 +24758,14 @@
   - 2
   - 7
   refs:
-  - - 1
-    - 4
-    - 3
   - - 19
     - 1
     - 2
   - - 19
-    - 1
+    - 36
+    - 5
+  - - 1
+    - 4
     - 3
 # confirmed in 1 of 7 chapters
 - id: life-unto
@@ -24801,11 +24801,11 @@
   - 8
   refs:
   - - 1
-    - 3
-    - 9
-  - - 1
     - 20
     - 2
+  - - 1
+    - 3
+    - 9
   - - 6
     - 7
     - 3
@@ -24847,10 +24847,10 @@
     - 6
   - - 46
     - 3
-    - 7
-  - - 46
-    - 3
     - 9
+  - - 47
+    - 3
+    - 18
 # confirmed in 2 of 6 chapters
 - id: old-religion
   en:
@@ -24887,12 +24887,12 @@
   - - 19
     - 22
     - 23
+  - - 46
+    - 14
+    - 26
   - - 19
     - 52
     - 5
-  - - 19
-    - 59
-    - 16
 # confirmed in 1 of 6 chapters
 - id: priests-and-the-levites
   en:
@@ -24950,12 +24950,12 @@
   - - 3
     - 23
     - 27
+  - - 24
+    - 25
+    - 1
   - - 3
     - 23
     - 44
-  - - 21
-    - 1
-    - 13
 # confirmed in 1 of 7 chapters
 - id: riches-of-the-divine
   en:
@@ -25013,12 +25013,12 @@
   - - 1
     - 24
     - 22
+  - - 49
+    - 4
+    - 3
   - - 41
     - 5
     - 7
-  - - 44
-    - 2
-    - 33
 # confirmed in 3 of 8 chapters
 - id: sprinkling-of-the-blood
   en:
@@ -25034,12 +25034,12 @@
   - - 1
     - 4
     - 4
-  - - 2
-    - 24
-    - 8
-  - - 2
-    - 29
-    - 21
+  - - 3
+    - 1
+    - 5
+  - - 3
+    - 14
+    - 7
 # confirmed in 2 of 5 chapters
 - id: swallowed-up
   en:
@@ -25080,8 +25080,8 @@
     - 102
     - 1
   - - 40
-    - 1
-    - 17
+    - 24
+    - 4
 # confirmed in 1 of 8 chapters
 - id: throughout-the-centuries
   en:
@@ -25115,15 +25115,15 @@
   - 2
   - 8
   refs:
-  - - 19
-    - 83
-    - 13
   - - 23
     - 63
     - 1
-  - - 24
-    - 31
-    - 36
+  - - 38
+    - 9
+    - 10
+  - - 19
+    - 83
+    - 13
 # confirmed in 2 of 8 chapters
 - id: unique-god
   en:
@@ -25139,12 +25139,12 @@
   - - 1
     - 2
     - 10
+  - - 27
+    - 1
+    - 2
   - - 1
     - 6
     - 15
-  - - 2
-    - 30
-    - 25
 # confirmed in 1 of 6 chapters
 - id: vicarious-death
   en:
@@ -25157,12 +25157,12 @@
   - 1
   - 6
   refs:
-  - - 19
-    - 22
-    - 15
   - - 23
     - 12
     - 3
+  - - 19
+    - 22
+    - 15
   - - 23
     - 53
     - 6
@@ -25241,15 +25241,15 @@
   - 2
   - 5
   refs:
-  - - 1
-    - 25
-    - 5
   - - 3
     - 1
     - 6
-  - - 9
+  - - 60
+    - 5
+    - 7
+  - - 1
     - 25
-    - 1
+    - 5
 # confirmed in 2 of 5 chapters
 - id: faith-in-the-lord
   en:
@@ -25265,12 +25265,12 @@
   - - 5
     - 20
     - 1
+  - - 62
+    - 3
+    - 14
   - - 43
     - 21
     - 23
-  - - 49
-    - 1
-    - 15
 # confirmed in 2 of 5 chapters
 - id: follow-the-lord
   en:
@@ -25286,12 +25286,12 @@
   - - 2
     - 14
     - 20
+  - - 66
+    - 1
+    - 20
   - - 19
     - 31
     - 9
-  - - 40
-    - 20
-    - 15
 # confirmed in 1 of 5 chapters
 - id: god-alone
   en:
@@ -25304,15 +25304,15 @@
   - 1
   - 5
   refs:
+  - - 19
+    - 83
+    - 13
   - - 2
     - 34
     - 4
   - - 4
     - 14
     - 11
-  - - 19
-    - 83
-    - 13
 # confirmed in 2 of 4 chapters
 - id: heavenly-ladder
   en:
@@ -25328,12 +25328,12 @@
   - - 1
     - 28
     - 12
-  - - 1
-    - 28
-    - 17
   - - 58
     - 1
     - 14
+  - - 1
+    - 28
+    - 17
 # confirmed in 1 of 5 chapters
 - id: high-mountain
   en:
@@ -25391,12 +25391,12 @@
   - - 4
     - 25
     - 9
+  - - 26
+    - 48
+    - 31
   - - 4
     - 36
     - 13
-  - - 6
-    - 1
-    - 1
 # confirmed in 2 of 3 chapters
 - id: holy-building
   en:
@@ -25431,14 +25431,14 @@
   - 5
   refs:
   - - 23
-    - 1
-    - 1
-  - - 23
     - 13
     - 17
+  - - 28
+    - 1
+    - 1
   - - 23
-    - 16
-    - 5
+    - 1
+    - 1
 # confirmed in 1 of 5 chapters
 - id: keeping-the-law
   en:
@@ -25537,13 +25537,13 @@
   refs:
   - - 40
     - 24
-    - 27
-  - - 40
-    - 24
     - 37
   - - 40
     - 24
     - 38
+  - - 61
+    - 3
+    - 12
 # confirmed in 2 of 4 chapters
 - id: name-of-the-lord-jesus
   en:
@@ -25619,12 +25619,12 @@
   - 1
   - 4
   refs:
-  - - 3
-    - 1
-    - 2
   - - 26
     - 40
     - 17
+  - - 3
+    - 1
+    - 2
   - - 43
     - 4
     - 24
@@ -25748,12 +25748,12 @@
   - - 1
     - 26
     - 24
+  - - 19
+    - 128
+    - 1
   - - 3
     - 1
     - 1
-  - - 5
-    - 12
-    - 17
 # confirmed in 1 of 4 chapters
 - id: useful-to-god
   en:
@@ -25787,12 +25787,12 @@
   - 1
   - 4
   refs:
-  - - 28
-    - 6
-    - 5
   - - 40
     - 25
     - 1
+  - - 28
+    - 6
+    - 5
   - - 40
     - 25
     - 12
@@ -25808,15 +25808,15 @@
   - 2
   - 5
   refs:
-  - - 19
-    - 45
-    - 14
   - - 43
     - 16
     - 13
-  - - 45
-    - 6
-    - 11
+  - - 47
+    - 1
+    - 22
+  - - 19
+    - 45
+    - 14
 # confirmed in 1 of 4 chapters
 - id: apostles-preaching
   en:
@@ -25916,12 +25916,12 @@
   - - 2
     - 30
     - 4
+  - - 45
+    - 12
+    - 2
   - - 23
     - 45
     - 8
-  - - 27
-    - 6
-    - 7
 # confirmed in 2 of 5 chapters
 - id: christ-as-the-lamb
   en:
@@ -25937,12 +25937,12 @@
   - - 1
     - 3
     - 21
+  - - 58
+    - 9
+    - 14
   - - 1
     - 22
     - 13
-  - - 19
-    - 22
-    - 15
 # confirmed in 2 of 5 chapters
 - id: christ-as-the-lamb-of-god
   en:
@@ -25958,12 +25958,12 @@
   - - 1
     - 3
     - 21
+  - - 58
+    - 9
+    - 14
   - - 1
     - 22
     - 13
-  - - 19
-    - 22
-    - 15
 # confirmed in 1 of 7 chapters
 - id: christ-in-order
   en:
@@ -25997,12 +25997,12 @@
   - 1
   - 7
   refs:
-  - - 4
-    - 34
-    - 12
   - - 19
     - 84
     - 3
+  - - 4
+    - 34
+    - 12
   - - 22
     - 4
     - 7
@@ -26018,12 +26018,12 @@
   - 1
   - 6
   refs:
-  - - 18
-    - 42
-    - 9
   - - 22
     - 4
     - 2
+  - - 18
+    - 42
+    - 9
   - - 31
     - 1
     - 17
@@ -26063,12 +26063,12 @@
   - - 2
     - 15
     - 27
+  - - 39
+    - 3
+    - 1
   - - 2
     - 26
     - 18
-  - - 2
-    - 28
-    - 17
 # confirmed in 1 of 7 chapters
 - id: detailed-way
   en:
@@ -26127,11 +26127,11 @@
     - 36
     - 5
   - - 19
-    - 42
-    - 1
-  - - 19
     - 52
     - 5
+  - - 19
+    - 42
+    - 1
 # confirmed in 1 of 6 chapters
 - id: enter-into-the-kingdom
   en:
@@ -26171,9 +26171,9 @@
   - - 18
     - 1
     - 6
-  - - 19
-    - 2
-    - 10
+  - - 66
+    - 7
+    - 1
 # confirmed in 2 of 4 chapters
 - id: faith-in-christ
   en:
@@ -26399,12 +26399,12 @@
   - - 1
     - 11
     - 3
+  - - 44
+    - 6
+    - 14
   - - 18
     - 1
     - 16
-  - - 41
-    - 3
-    - 31
 # confirmed in 1 of 1 chapters
 - id: jews-and-the-gentiles
   en:
@@ -26425,7 +26425,7 @@
     - 15
   - - 49
     - 2
-    - 16
+    - 18
 # confirmed in 1 of 6 chapters
 - id: judgment-of-god
   en:
@@ -26483,12 +26483,12 @@
   - - 1
     - 45
     - 7
+  - - 40
+    - 24
+    - 30
   - - 5
     - 8
     - 7
-  - - 17
-    - 1
-    - 1
 # confirmed in 2 of 7 chapters
 - id: knowledge-of-god
   en:
@@ -26544,11 +26544,11 @@
   - 7
   refs:
   - - 27
-    - 11
-    - 2
-  - - 27
     - 12
     - 1
+  - - 27
+    - 11
+    - 2
   - - 38
     - 4
     - 3
@@ -26585,11 +26585,11 @@
   - 2
   - 5
   refs:
-  - - 40
-    - 24
-    - 1
   - - 43
     - 3
+    - 1
+  - - 40
+    - 24
     - 1
   - - 43
     - 14
@@ -26607,11 +26607,11 @@
   - 5
   refs:
   - - 40
-    - 8
-    - 26
-  - - 40
     - 12
     - 8
+  - - 40
+    - 8
+    - 26
   - - 40
     - 12
     - 13
@@ -26649,14 +26649,14 @@
   - 6
   refs:
   - - 2
-    - 17
-    - 1
-  - - 2
     - 21
     - 2
   - - 2
     - 21
     - 7
+  - - 2
+    - 17
+    - 1
 # confirmed in 2 of 6 chapters
 - id: many-members
   en:
@@ -26672,12 +26672,12 @@
   - - 41
     - 3
     - 35
+  - - 45
+    - 8
+    - 29
   - - 43
     - 14
     - 2
-  - - 44
-    - 21
-    - 12
 # confirmed in 1 of 7 chapters
 - id: meaning-destruction
   en:
@@ -26715,11 +26715,11 @@
     - 3
     - 1
   - - 47
+    - 4
+    - 7
+  - - 47
     - 3
     - 18
-  - - 47
-    - 4
-    - 1
 # confirmed in 2 of 7 chapters
 - id: mutual-enjoyment
   en:
@@ -26736,10 +26736,10 @@
     - 19
     - 6
   - - 3
-    - 3
+    - 19
     - 5
   - - 3
-    - 19
+    - 3
     - 5
 # confirmed in 1 of 5 chapters
 - id: near-to-god
@@ -26819,12 +26819,12 @@
   - - 2
     - 28
     - 38
+  - - 61
+    - 1
+    - 3
   - - 4
     - 18
     - 28
-  - - 5
-    - 12
-    - 17
 # confirmed in 2 of 7 chapters
 - id: produce-of-the-good-land
   en:
@@ -26840,12 +26840,12 @@
   - - 2
     - 28
     - 38
+  - - 61
+    - 1
+    - 3
   - - 4
     - 18
     - 28
-  - - 5
-    - 12
-    - 17
 # confirmed in 2 of 6 chapters
 - id: rebuilding-of-the-temple
   en:
@@ -26859,13 +26859,13 @@
   - 6
   refs:
   - - 15
-    - 5
-    - 1
-  - - 15
     - 7
     - 1
-  - - 23
-    - 49
+  - - 37
+    - 2
+    - 7
+  - - 15
+    - 5
     - 1
 # confirmed in 2 of 5 chapters
 - id: regenerated-human-spirit
@@ -26882,12 +26882,12 @@
   - - 2
     - 28
     - 30
+  - - 45
+    - 7
+    - 6
   - - 5
     - 16
     - 18
-  - - 45
-    - 1
-    - 9
 # confirmed in 1 of 7 chapters
 - id: restoration-of-israel
   en:
@@ -26944,10 +26944,10 @@
   refs:
   - - 1
     - 3
-    - 1
+    - 7
   - - 1
     - 3
-    - 7
+    - 1
   - - 18
     - 1
     - 9
@@ -26987,12 +26987,12 @@
   - - 2
     - 34
     - 18
-  - - 3
-    - 10
-    - 1
   - - 10
     - 7
     - 11
+  - - 3
+    - 10
+    - 1
 # confirmed in 1 of 5 chapters
 - id: sons-of-israel
   en:
@@ -27074,9 +27074,9 @@
   - - 2
     - 25
     - 13
-  - - 2
-    - 28
-    - 4
+  - - 45
+    - 1
+    - 3
 # confirmed in 1 of 7 chapters
 - id: up-by-god
   en:
@@ -27239,12 +27239,12 @@
   - - 22
     - 1
     - 7
+  - - 56
+    - 1
+    - 9
   - - 47
     - 1
     - 20
-  - - 47
-    - 1
-    - 21
 # confirmed in 1 of 4 chapters
 - id: apostate-roman-catholic
   en:
@@ -27325,10 +27325,10 @@
     - 7
   - - 19
     - 45
-    - 9
-  - - 19
-    - 45
     - 13
+  - - 46
+    - 12
+    - 12
 # confirmed in 2 of 3 chapters
 - id: blood-of-the-lord
   en:
@@ -27345,11 +27345,11 @@
     - 14
     - 14
   - - 3
-    - 14
-    - 17
-  - - 3
     - 17
     - 13
+  - - 3
+    - 14
+    - 17
 # confirmed in 1 of 6 chapters
 - id: building-of-the-tabernacle
   en:
@@ -27363,11 +27363,11 @@
   - 6
   refs:
   - - 2
-    - 17
-    - 12
-  - - 2
     - 18
     - 1
+  - - 2
+    - 17
+    - 12
   - - 2
     - 25
     - 2
@@ -27426,11 +27426,11 @@
   - 6
   refs:
   - - 18
-    - 1
-    - 6
-  - - 18
     - 3
     - 11
+  - - 18
+    - 1
+    - 6
   - - 19
     - 56
     - 1
@@ -27453,8 +27453,8 @@
     - 25
     - 12
   - - 2
-    - 25
-    - 14
+    - 30
+    - 10
 # confirmed in 2 of 6 chapters
 - id: christ-as-our-good
   en:
@@ -27470,12 +27470,12 @@
   - - 2
     - 17
     - 8
-  - - 2
-    - 34
-    - 14
   - - 4
     - 27
     - 1
+  - - 2
+    - 34
+    - 14
 # confirmed in 2 of 6 chapters
 - id: christ-as-our-good-land
   en:
@@ -27489,14 +27489,14 @@
   - 6
   refs:
   - - 2
-    - 17
-    - 8
-  - - 2
     - 34
     - 14
-  - - 4
-    - 27
-    - 1
+  - - 12
+    - 10
+    - 30
+  - - 2
+    - 17
+    - 8
 # confirmed in 2 of 5 chapters
 - id: christ-as-our-high
   en:
@@ -27596,12 +27596,12 @@
   - - 2
     - 35
     - 5
+  - - 6
+    - 13
+    - 7
   - - 4
     - 6
     - 19
-  - - 5
-    - 8
-    - 7
 # confirmed in 1 of 5 chapters
 - id: christ-is-the-reality
   en:
@@ -27614,15 +27614,15 @@
   - 1
   - 5
   refs:
+  - - 62
+    - 1
+    - 6
   - - 1
     - 28
     - 12
   - - 19
     - 119
     - 2
-  - - 19
-    - 119
-    - 9
 # confirmed in 2 of 6 chapters
 - id: city-of-god
   en:
@@ -27657,14 +27657,14 @@
   - 5
   refs:
   - - 2
-    - 17
-    - 1
-  - - 2
     - 21
     - 2
   - - 2
     - 21
     - 7
+  - - 2
+    - 17
+    - 1
 # confirmed in 1 of 5 chapters
 - id: defeat-antichrist
   en:
@@ -27743,12 +27743,12 @@
   - - 9
     - 24
     - 6
-  - - 15
-    - 5
-    - 1
   - - 41
     - 1
     - 22
+  - - 15
+    - 5
+    - 1
 # confirmed in 2 of 2 chapters
 - id: divine-conception
   en:
@@ -27764,12 +27764,12 @@
   - - 62
     - 4
     - 2
+  - - 63
+    - 1
+    - 10
   - - 62
     - 4
     - 4
-  - - 63
-    - 1
-    - 9
 # confirmed in 2 of 4 chapters
 - id: divine-grace
   en:
@@ -27788,9 +27788,9 @@
   - - 26
     - 1
     - 11
-  - - 45
-    - 5
-    - 17
+  - - 63
+    - 1
+    - 3
 # confirmed in 2 of 5 chapters
 - id: divine-things
   en:
@@ -27806,12 +27806,12 @@
   - - 3
     - 10
     - 1
+  - - 58
+    - 6
+    - 1
   - - 44
     - 26
     - 18
-  - - 44
-    - 26
-    - 19
 # confirmed in 1 of 6 chapters
 - id: dried-up
   en:
@@ -27950,12 +27950,12 @@
   - 2
   - 6
   refs:
-  - - 3
-    - 16
-    - 4
   - - 26
     - 41
     - 6
+  - - 3
+    - 16
+    - 4
   - - 45
     - 12
     - 1
@@ -28037,12 +28037,12 @@
   - - 5
     - 1
     - 1
-  - - 6
-    - 1
-    - 1
-  - - 18
-    - 1
-    - 1
+  - - 43
+    - 4
+    - 9
+  - - 43
+    - 4
+    - 38
 # confirmed in 1 of 5 chapters
 - id: god-and-with-god
   en:
@@ -28373,12 +28373,12 @@
   - - 45
     - 4
     - 4
+  - - 60
+    - 2
+    - 13
   - - 49
     - 2
     - 10
-  - - 54
-    - 5
-    - 25
 # confirmed in 1 of 6 chapters
 - id: great-blessing
   en:
@@ -28475,15 +28475,15 @@
   - 2
   - 6
   refs:
-  - - 9
-    - 4
-    - 11
-  - - 40
-    - 15
-    - 8
   - - 41
     - 4
     - 32
+  - - 48
+    - 6
+    - 12
+  - - 9
+    - 4
+    - 11
 # confirmed in 1 of 5 chapters
 - id: jesus-came
   en:
@@ -28686,14 +28686,14 @@
   - 6
   refs:
   - - 43
-    - 3
-    - 30
-  - - 43
     - 21
     - 23
   - - 44
-    - 2
-    - 42
+    - 27
+    - 21
+  - - 43
+    - 3
+    - 30
 # confirmed in 1 of 1 chapters
 - id: law-keeping
   en:
@@ -28769,12 +28769,12 @@
   - 1
   - 6
   refs:
-  - - 1
-    - 11
-    - 7
   - - 3
     - 25
     - 35
+  - - 1
+    - 11
+    - 7
   - - 19
     - 91
     - 1
@@ -28794,11 +28794,11 @@
     - 33
     - 9
   - - 24
-    - 13
-    - 23
-  - - 24
     - 17
     - 13
+  - - 24
+    - 13
+    - 23
 # confirmed in 2 of 6 chapters
 - id: maturity-in-the-divine
   en:
@@ -28853,15 +28853,15 @@
   - 1
   - 6
   refs:
+  - - 26
+    - 34
+    - 30
   - - 4
     - 1
     - 1
   - - 23
     - 66
     - 1
-  - - 26
-    - 1
-    - 26
 # confirmed in 1 of 6 chapters
 - id: natural-ability
   en:
@@ -28898,12 +28898,12 @@
   - - 11
     - 17
     - 16
-  - - 12
-    - 2
-    - 1
   - - 18
     - 2
     - 13
+  - - 12
+    - 2
+    - 1
 # confirmed in 2 of 2 chapters
 - id: olive-trees
   en:
@@ -28960,13 +28960,13 @@
   refs:
   - - 44
     - 19
-    - 22
-  - - 44
-    - 19
     - 33
   - - 48
     - 2
     - 1
+  - - 44
+    - 19
+    - 22
 # confirmed in 1 of 6 chapters
 - id: people-to-worship
   en:
@@ -29113,7 +29113,7 @@
     - 9
   - - 66
     - 3
-    - 17
+    - 22
 # confirmed in 2 of 6 chapters
 - id: regulations-concerning
   en:
@@ -29172,10 +29172,10 @@
     - 3
     - 31
   - - 4
-    - 18
-    - 1
+    - 34
+    - 15
   - - 4
-    - 21
+    - 18
     - 1
 # confirmed in 1 of 4 chapters
 - id: riches-of-the-life
@@ -29252,15 +29252,15 @@
   - 1
   - 6
   refs:
+  - - 23
+    - 64
+    - 1
   - - 4
     - 10
     - 36
   - - 5
     - 11
     - 24
-  - - 23
-    - 64
-    - 1
 # confirmed in 1 of 5 chapters
 - id: serving-priests
   en:
@@ -29360,12 +29360,12 @@
   - - 1
     - 3
     - 1
+  - - 44
+    - 6
+    - 14
   - - 22
     - 2
     - 7
-  - - 37
-    - 1
-    - 14
 # confirmed in 1 of 5 chapters
 - id: things-on-the-earth
   en:
@@ -29465,12 +29465,12 @@
   - - 1
     - 20
     - 13
+  - - 24
+    - 2
+    - 19
   - - 1
     - 32
     - 25
-  - - 9
-    - 7
-    - 3
 # confirmed in 1 of 3 chapters
 - id: young-men
   en:
@@ -29504,15 +29504,15 @@
   - 1
   - 4
   refs:
+  - - 19
+    - 73
+    - 13
   - - 9
     - 8
     - 22
   - - 19
     - 1
     - 3
-  - - 19
-    - 73
-    - 13
 # confirmed in 1 of 2 chapters
 - id: armor-of-god
   en:
@@ -29569,10 +29569,10 @@
   refs:
   - - 3
     - 14
-    - 14
+    - 17
   - - 3
     - 14
-    - 17
+    - 14
   - - 3
     - 17
     - 13
@@ -29594,9 +29594,9 @@
   - - 3
     - 7
     - 2
-  - - 4
-    - 6
-    - 12
+  - - 62
+    - 1
+    - 7
 # confirmed in 2 of 4 chapters
 - id: christ-s-deity
   en:
@@ -29630,12 +29630,12 @@
   - 1
   - 4
   refs:
-  - - 1
-    - 2
-    - 12
   - - 5
     - 16
     - 18
+  - - 1
+    - 2
+    - 12
   - - 13
     - 27
     - 16
@@ -29673,14 +29673,14 @@
   - 3
   refs:
   - - 27
-    - 1
-    - 1
-  - - 27
     - 10
     - 1
   - - 27
     - 10
     - 5
+  - - 27
+    - 1
+    - 1
 # confirmed in 2 of 4 chapters
 - id: divine-administration
   en:
@@ -29735,15 +29735,15 @@
   - 2
   - 4
   refs:
-  - - 2
-    - 20
-    - 1
   - - 6
     - 1
     - 1
   - - 14
     - 33
     - 9
+  - - 2
+    - 20
+    - 1
 # confirmed in 2 of 3 chapters
 - id: full-taste
   en:

@@ -11,6 +11,7 @@ from typing import Callable
 
 import yaml
 
+from ..chinese import t2s
 from ..context.store import ContextStore, norm_key, slug
 from .chinese_notes import fetch_chapters
 from .english import candidates, read_notes
@@ -142,9 +143,20 @@ def run(vault: Path, packs: Path, cache: Path, ask: Callable[[str], str], *, get
                 log(f"[footnotes] {missing} candidates wait for chapters that failed; run again")
 
     results = [done[c.en] for c in cands if c.en in done]
-    verses = {c.en: c.verses[:3] for c in cands}
-    for r in results:   # where each term is used, for the Review page's verse links
-        r["verses"] = [list(v) for v in verses[r["en"]]]
+    # where each term is used, for the Review page's verse links: verses whose Chinese note has
+    # the Chinese first (all from the cache by now), then the rest
+    by_en = {c.en: c for c in cands}
+    ok = [r for r in results if r.get("zh")]
+    zh_notes = fetch_chapters({ch for r in ok for ch in by_en[r["en"]].chapters}, cache, get=get,
+                              delay=delay, log=log) if ok else {}
+    for r in results:
+        vs = by_en[r["en"]].verses
+        if r.get("zh"):
+            key = t2s(r["zh"])
+            hit = {(n.book, n.chapter, n.verse) for ch in by_en[r["en"]].chapters
+                   for n in zh_notes.get(ch, []) if key in t2s(n.text)}
+            vs = [v for v in vs if v in hit] + [v for v in vs if v not in hit]
+        r["verses"] = [list(v) for v in vs[:3]]
     _write_review(results, cache / "review.tsv")
     n = write_terms(results, store, own_ids, out_path)
     log(f"[footnotes] {sum(1 for r in results if r['zh'])} confirmed, {n} written to {out_path}")

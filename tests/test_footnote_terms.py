@@ -317,3 +317,14 @@ def test_suggestions_carry_group_found_and_refs(tmp_path):
     e = yaml.safe_load(path.read_text("utf-8"))[0]
     assert (e["group"], e["found"], e["refs"]) == ("likely", [9, 10], [[45, 8, 2]])
     assert len(preview(store, path.read_text("utf-8"))["new"]) == 1
+
+
+def test_verse_links_prefer_verses_whose_chinese_has_the_term(tmp_path):
+    vault, packs, cache = run_setup(tmp_path)
+    rows = [dict(TERM_ZH[0], segment_code=1, note_content="別的話。"),
+            dict(TERM_ZH[0], segment_code=3, note_content="這是生機燈臺聯結的長大。")]
+    run(vault, packs, cache, answer, get=lambda url: json.dumps(rows).encode(), delay=0,
+        log=lambda *a: None)
+    e = next(e for e in yaml.safe_load((packs / "suggestions" / OUT_NAME).read_text("utf-8"))
+             if e["en"] == ["organic lampstand union"])
+    assert e["refs"][0] == [45, 8, 3]

@@ -77,13 +77,16 @@ app/src-tauri/              desktop app (Tauri 2, Rust): engine supervisor (engi
 app/ui/                     the app's windows (plain HTML/JS, no bundler): index.html main, settings.html
                                (+ settings-audio.js, settings-glossary.js); pure helpers in lib.js
 cue/context/transfer.py     glossary export, import preview and apply (for Settings > Glossary)
+cue/context/review.py       Settings > Review queue: footnote suggestions + weekly outline terms,
+                               rejections in packs/edits/review.yaml (committed); app/ui/settings-review.js
 docs/protocol.md            the shell <-> engine contract (launch, ready line, token, /audio, events)
 ```
 
 Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. Plans live in
 `docs/superpowers/plans/`: 1 shell, main window, Rust audio (done); 2 settings window: Audio with
 calibration, sound cues and input test, Display, About (built); Glossary page with export and
-import (built ahead of order, `2026-12-19-glossary-page.md`). Footnote terms (pre-fill the glossary
+import (built ahead of order, `2026-12-19-glossary-page.md`). Review page (Settings > Review: interpreters vet suggested terms with
+G / B / E keys, verse panel; `2026-12-19-review-terms.md`, built). Footnote terms (pre-fill the glossary
 from the footnotes) designed, not planned: `specs/2026-12-19-footnote-terms-design.md`. Next, in the design's build order:
 3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
 5 This meeting page, 6 packaging (the packaged app passes `--glossary-edits` with a file in its
