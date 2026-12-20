@@ -15,7 +15,7 @@ export function patch(p) {
 }
 
 // ---------------------------------------------------------------- sections
-const SECTIONS = ["audio", "display", "glossary", "about"];
+const SECTIONS = ["audio", "display", "glossary", "review", "about"];
 let section = "";
 const onSection = [];   // callbacks (section, visible) for pages that run something while shown
 
