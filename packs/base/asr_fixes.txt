@@ -8,3 +8,7 @@ watchmen nee = Watchman Nee
 watchman knee = Watchman Nee
 witness leigh = Witness Lee
 brother leigh = Brother Lee
+watchman nay = Watchman Nee
+watchmani = Watchman Nee
+triune goddess = Triune God is
+ground of one is = ground of oneness
