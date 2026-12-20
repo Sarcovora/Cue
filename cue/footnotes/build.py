@@ -18,12 +18,20 @@ from .pairing import pair
 
 OUT_NAME = "footnote_terms.yaml"
 HEADER = """\
-# Recovery terms found in the Recovery Version footnotes (English and Chinese), made by
-# `python -m cue.tools footnote-terms`. Only the term pairs are kept here, never footnote text.
-# Every entry needs checking by a native-speaking saint (review: true). Terms in the other
-# base files win over these; change or turn off any of them in Settings > Glossary.
-
+# Suggested glossary terms from the Recovery Version footnotes (English and Chinese), made by
+# `python -m cue.tools footnote-terms`. Only term pairs, never footnote text.
+#
+# NOT used in translation. Cue never reads this folder. To use some of them: copy the entries
+# you have checked into a new file and add it with Settings > Glossary > Import (or delete the
+# wrong ones here first and import this file). Each entry says in how many of the chapters
+# that use the English term the Chinese was found; more is more likely right.
 """
+GROUPS = [
+    ("Likely right: the Chinese is in nearly every chapter that uses the English",
+     lambda c, n: c >= 5 and c >= 0.8 * n),
+    ("Possible: check these", lambda c, n: c >= 3 and c >= 0.5 * n),
+    ("Doubtful: often a different or partial phrase", lambda c, n: True),
+]
 
 
 def _own_ids(path: Path) -> set[str]:
@@ -63,11 +71,22 @@ def write_terms(results: list[dict], store: ContextStore, own_ids: set[str], pat
             n += 1
             eid = f"{base}-{n}"
         taken.add(eid)
-        out.append({"id": eid, "en": [r["en"]], "zh_hant": r["zh"], "category": "term",
-                    "review": True})
+        out.append(({"id": eid, "en": [r["en"]], "zh_hant": r["zh"], "category": "term",
+                     "review": True}, r))
+    parts = [HEADER]
+    for title, fits in GROUPS:
+        group = [(e, r) for e, r in out if fits(r.get("confirm", 0), r.get("chapters", 0)) and not e.get("_done")]
+        if not group:
+            continue
+        parts.append(f"\n# ---------------- {title} ({len(group)})\n")
+        for e, r in group:
+            e["_done"] = True
+            body = yaml.safe_dump([{k: v for k, v in e.items() if k != "_done"}],
+                                  allow_unicode=True, sort_keys=False)
+            parts.append(f"# confirmed in {r.get('confirm', 0)} of {r.get('chapters', 0)} chapters\n{body}")
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(HEADER + (yaml.safe_dump(out, allow_unicode=True, sort_keys=False) if out else "[]\n"),
-                   "utf-8")
+    tmp.write_text("".join(parts) if out else HEADER + "[]\n", "utf-8")
     os.replace(tmp, path)
     return len(out)
 
@@ -83,7 +102,7 @@ def _write_review(results: list[dict], path: Path) -> None:
 def run(vault: Path, packs: Path, cache: Path, ask: Callable[[str], str], *, get=None,
         delay: float = 1.0, min_notes: int = 3, limit: int = 1500, log=print) -> list[dict]:
     cache.mkdir(parents=True, exist_ok=True)
-    out_path = packs / "base" / OUT_NAME
+    out_path = packs / "suggestions" / OUT_NAME
     own_ids = _own_ids(out_path)
     store = ContextStore(packs)
     known = _known(store, own_ids)

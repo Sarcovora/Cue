@@ -197,7 +197,7 @@ def go(vault, packs, cache, ask=answer):
 def test_run_writes_terms_and_review_list(tmp_path):
     vault, packs, cache = run_setup(tmp_path)
     go(vault, packs, cache)
-    entries = yaml.safe_load((packs / "base" / OUT_NAME).read_text("utf-8"))
+    entries = yaml.safe_load((packs / "suggestions" / OUT_NAME).read_text("utf-8"))
     mine = [e for e in entries if e["en"] == ["organic lampstand union"]]
     assert len(mine) == 1
     e = mine[0]
@@ -207,7 +207,8 @@ def test_run_writes_terms_and_review_list(tmp_path):
     rows = (cache / "review.tsv").read_text("utf-8").splitlines()
     assert rows[0].split("\t")[:3] == ["score", "en", "zh"]
     assert any("生機燈臺聯結" in r for r in rows[1:])
-    assert ContextStore(packs).find_english(e["en"][0]).zh_hant == "生機燈臺聯結"
+    # suggestions only: never live in translation until someone checks and imports them
+    assert ContextStore(packs).find_english(e["en"][0]) is None
 
 
 def test_run_resumes(tmp_path):
@@ -225,7 +226,7 @@ def test_rerun_keeps_its_own_terms(tmp_path):
     go(vault, packs, cache)
     (cache / "results.jsonl").unlink()
     go(vault, packs, cache)
-    entries = yaml.safe_load((packs / "base" / OUT_NAME).read_text("utf-8"))
+    entries = yaml.safe_load((packs / "suggestions" / OUT_NAME).read_text("utf-8"))
     assert any(e["zh_hant"] == "生機燈臺聯結" for e in entries)
 
 
@@ -243,7 +244,8 @@ def test_ids_do_not_clash(tmp_path):
     results = [{"en": "lamp stand union", "zh": "甲乙", "score": 2.0},
                {"en": "lamp: stand union", "zh": "丙丁", "score": 1.0},
                {"en": "the church", "zh": "召會", "score": 5.0}]
-    path = packs / "base" / OUT_NAME
+    path = packs / "suggestions" / OUT_NAME
+    path.parent.mkdir()
     assert write_terms(results, store, set(), path) == 2
     ids = [e["id"] for e in yaml.safe_load(path.read_text("utf-8"))]
     assert ids == ["lamp-stand-union", "lamp-stand-union-2"]
@@ -277,7 +279,7 @@ def test_a_turned_off_term_is_not_added_back(tmp_path):
     prompts = []
     go(vault, packs, cache, ask=lambda p: prompts.append(p) or answer(p))
     assert not any('"organic lampstand union grows"' in p for p in prompts)
-    entries = yaml.safe_load((packs / "base" / OUT_NAME).read_text("utf-8"))
+    entries = yaml.safe_load((packs / "suggestions" / OUT_NAME).read_text("utf-8"))
     assert not any(e["en"] == ["organic lampstand union grows"] for e in entries)
 
 
@@ -285,3 +287,19 @@ def test_verify_stores_traditional_even_when_conversion_changes_length(monkeypat
     import cue.footnotes.pairing as pairing
     monkeypatch.setattr(pairing, "t2s", lambda t: t.replace("靈", "灵") + ("。" if len(t) > 8 else ""))
     assert verify("生命之灵的律", cand(), ZH) == ("生命之靈的律", 2)
+
+
+def test_suggestions_are_grouped_by_confidence_with_evidence(tmp_path):
+    packs = tmp_path / "packs"
+    shutil.copytree(REPO / "packs" / "base", packs / "base")
+    path = packs / "suggestions" / OUT_NAME
+    path.parent.mkdir()
+    results = [{"en": "doubtful term", "zh": "甲乙", "score": 9.0, "confirm": 1, "chapters": 12},
+               {"en": "likely term", "zh": "丙丁", "score": 2.0, "confirm": 9, "chapters": 10},
+               {"en": "possible term", "zh": "戊己", "score": 5.0, "confirm": 3, "chapters": 5}]
+    write_terms(results, ContextStore(packs), set(), path)
+    text = path.read_text("utf-8")
+    order = [text.index(t) for t in ("likely term", "possible term", "doubtful term")]
+    assert order == sorted(order)
+    assert "# confirmed in 9 of 10 chapters" in text
+    assert [e["en"] for e in yaml.safe_load(text)] == [["likely term"], ["possible term"], ["doubtful term"]]
