@@ -63,20 +63,25 @@ cue/context/scripture.py    reference detection in any order (scan_refs), follow
                                passage ("verse 18", "chapter 4", bare "1:26" / "also in 1 26"), preload_chapters, Ref.url / neighbours; books.py has names + chapter counts
 cue/web/interpreter.html    interpreter screen: feed, 繁/简, 經文 sidebar with a pool of preloaded frames
 cue/web/context.html        glossary, per-meeting context, ASR corrections, live controls
-packs/base/                 shipped context; packs/user/ is local edits (gitignored)
+packs/base/                 shipped context; packs/edits/glossary.yaml is the app's glossary changes
+                               (committed); packs/user/ is other local context (gitignored)
 app/src-tauri/              desktop app (Tauri 2, Rust): engine supervisor (engine.rs), settings store,
                                audio path in audio/ (cpal capture, gain, noise gate, meter, 16 kHz, sender,
-                               calibrate.rs room calibration, play.rs sound cues and input test)
+                               calibrate.rs room calibration, play.rs sound cues and input test),
+                               glossary_files.rs (export/import files behind the system dialogs)
 app/ui/                     the app's windows (plain HTML/JS, no bundler): index.html main, settings.html
-                               (+ settings-audio.js); pure helpers in lib.js
+                               (+ settings-audio.js, settings-glossary.js); pure helpers in lib.js
+cue/context/transfer.py     glossary export, import preview and apply (for Settings > Glossary)
 docs/protocol.md            the shell <-> engine contract (launch, ready line, token, /audio, events)
 ```
 
 Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. Plans live in
 `docs/superpowers/plans/`: 1 shell, main window, Rust audio (done); 2 settings window: Audio with
-calibration, sound cues and input test, Display, About (built). Next, in the design's build order:
+calibration, sound cues and input test, Display, About (built); Glossary page with export and
+import (built ahead of order, `2026-12-19-glossary-page.md`). Next, in the design's build order:
 3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
-5 Glossary / This meeting pages, 6 packaging.
+5 This meeting page, 6 packaging (the packaged app passes `--glossary-edits` with a file in its
+app data folder).
 
 Shell-to-engine audio lag, measured by a test: 133 ms (gate look-ahead 100 ms + 10 ms window,
 20 ms frames, resampler). Keep `--watch-parent` on every engine launch (see EngineSupervisor::drop).
@@ -150,8 +155,9 @@ cargo test --manifest-path app/src-tauri/Cargo.toml    # app tests; UI: node --t
 ```
 
 ## Conventions
-- Public repository: never commit local settings, models, recordings, transcripts, glossary edits
-  from /context or verse text. `.gitignore` covers them and `tests/test_repo_hygiene.py` enforces it.
+- Public repository: never commit local settings, models, recordings, transcripts, verse text or
+  anything else in `packs/user/`. `.gitignore` covers them and `tests/test_repo_hygiene.py` enforces
+  it. The exception, on purpose: `packs/edits/glossary.yaml`, the glossary changes made in the app.
 - Personal, machine-specific notes go in `CLAUDE.local.md` (gitignored), not here.
 - Keep it dependency-light and cross-platform (Mac + Windows). No GPU-only paths as the default.
 - Don't use em-dashes in user-facing docs or UI text.

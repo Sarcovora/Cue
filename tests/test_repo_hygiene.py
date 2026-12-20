@@ -1,6 +1,6 @@
 """This is a public repository. Fail loudly if anything private to a church, copyrighted, or
-large is ever committed: local settings, models, recordings, transcripts, verse text, or the
-glossary edits made from /context."""
+large is ever committed: local settings, models, recordings, transcripts, verse text, or anything
+else in packs/user. The app's glossary changes (packs/edits/glossary.yaml) are committed on purpose."""
 import re
 import shutil
 import subprocess
@@ -51,3 +51,13 @@ def test_git_would_ignore(probe):
         pytest.skip("not a git checkout")
     r = subprocess.run(["git", "check-ignore", "-q", "--no-index", probe], cwd=ROOT)
     assert r.returncode == 0, f"git would not ignore {probe}"
+
+
+def test_glossary_edits_file_is_committed_on_purpose():
+    """The app's glossary changes are shared through git; nothing else in packs/user is."""
+    if not shutil.which("git") or not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout")
+    r = subprocess.run(["git", "check-ignore", "-q", "--no-index", "packs/edits/glossary.yaml"], cwd=ROOT)
+    assert r.returncode == 1, "packs/edits/glossary.yaml must not be ignored"
+    assert any(re.search(rx, "packs/user/glossary.yaml") for rx, _ in FORBIDDEN)
+    assert not any(re.search(rx, "packs/edits/glossary.yaml") for rx, _ in FORBIDDEN)

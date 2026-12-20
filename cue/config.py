@@ -45,6 +45,7 @@ class Config:
 
     # --- context ---
     packs_dir: str = "packs"
+    glossary_edits: str = ""       # the app's glossary changes; "" = <packs_dir>/edits/glossary.yaml
 
     def path(self, p: str) -> Path:
         q = Path(p)

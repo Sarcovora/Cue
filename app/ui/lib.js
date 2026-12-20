@@ -137,3 +137,87 @@ export function sideFraction(x, total) {
   if (!(total > 0)) return 0.5;
   return Math.min(SIDE_MAX, Math.max(SIDE_MIN, (total - x) / total));
 }
+
+// ---------------------------------------------------------------- glossary page
+
+const ORIGIN = { built_in: "Built in", added: "Added by you", changed: "Changed by you", turned_off: "Turned off" };
+
+/** The small tag beside a term in the glossary list. */
+export function originLabel(origin) {
+  return ORIGIN[origin] || "";
+}
+
+/** English as the glossary matches it: case, hyphens and spacing do not matter. */
+const loose = (s) => spaced(s).toLowerCase();
+
+/** Hyphens and spacing do not matter; capitals still do (for case-sensitive terms). */
+const spaced = (s) => straight(s).replace(/[\s\-‐–]+/g, " ").trim();
+
+/** A Mac turns ' into ’ while typing; the speech recognizer writes '. */
+const straight = (s) => String(s || "").replace(/[‘’ʼ]/g, "'");
+
+/** Does a glossary row match the search box? Any English variant, either script, or the note. */
+export function matchesSearch(row, q) {
+  const k = loose(q);
+  if (!k) return true;
+  return [...row.en, row.zh_hant, row.zh_hans_auto, row.zh_hans, row.note].some((v) => loose(v).includes(k));
+}
+
+/** The list's order: the newest edits first, then everything else by its first English. */
+export function sortRows(rows) {
+  const first = (r) => (r.en[0] || "").toLowerCase();
+  return [...rows].sort((a, b) =>
+    (b.updated || "").localeCompare(a.updated || "") || first(a).localeCompare(first(b)));
+}
+
+/**
+ * The glossary entry to save from the form. `row` is the term being changed (null for a new one):
+ * its id and hidden values are kept; a new term gets plain defaults and no id (the engine makes it).
+ */
+export function formToEntry(form, row) {
+  const en = [], seen = new Set();
+  for (const v of [form.english, ...(form.others || [])]) {
+    const t = straight(v).trim();
+    if (t && !seen.has(loose(t))) { seen.add(loose(t)); en.push(t); }
+  }
+  const hidden = row
+    ? { id: row.id, category: row.category, always: row.always, case_sensitive: row.case_sensitive,
+        review: row.review, es: row.es, zh_hans: row.zh_hans }
+    : { category: "term", always: false, case_sensitive: false, review: false };
+  return { ...hidden, en, zh_hant: String(form.chinese || "").trim(), note: String(form.note || "").trim() };
+}
+
+/** The form's boxes for a glossary row. */
+export function entryToForm(row) {
+  return { english: row.en[0] || "", others: row.en.slice(1), chinese: row.zh_hant, note: row.note };
+}
+
+/**
+ * The active term (not turned off, not `selfId`) that already has this English, or null.
+ * Compared as the engine matches speech: a case-sensitive term only clashes with the same capitals.
+ */
+export function findDuplicate(rows, english, selfId) {
+  if (!loose(english)) return null;
+  const same = (r, v) => (r.case_sensitive ? spaced(v) === spaced(english) : loose(v) === loose(english));
+  return rows.find((r) => r.id !== selfId && r.origin !== "turned_off" && r.en.some((v) => same(r, v))) || null;
+}
+
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/** One or two sentences saying what an import would do. */
+export function importSummary(p) {
+  const parts = [];
+  if (p.new.length) parts.push(count(p.new.length, "new term", "new terms"));
+  if (p.base_changes.length) parts.push(count(p.base_changes.length, "change to a built-in term", "changes to built-in terms"));
+  if (p.different.length) parts.push(`${p.different.length} that ${p.different.length === 1 ? "differs" : "differ"} from yours`);
+  if (!parts.length) return "This file has nothing new.";
+  const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + " and " + parts.at(-1);
+  const same = p.same ? ` ${p.same} ${p.same === 1 ? "is" : "are"} the same as yours.` : "";
+  return `This file has ${list}.${same}`;
+}
+
+/** The form's buttons for a term, by where it came from. */
+export function buttonsFor(origin) {
+  return { built_in: ["save", "turn_off"], changed: ["save", "restore"], turned_off: ["turn_on"],
+           added: ["save", "delete"] }[origin] || ["save"];
+}

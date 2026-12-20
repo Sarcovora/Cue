@@ -10,9 +10,11 @@ import ipaddress
 import json
 import secrets
 from contextlib import asynccontextmanager, suppress
+from datetime import date
 from pathlib import Path
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
 from . import __version__
@@ -23,19 +25,26 @@ from .asr.sources import (AudioASRSource, PcmFeed, ReplaySource, SherpaEngine, m
                           pcm_chunks, wav_chunks)
 from .config import ROOT, Config, load_config
 from .context.scripture import ScriptureStore
-from .context.store import ContextStore
+from .chinese import script_forms
+from .context.store import ContextStore, DuplicateEnglish
+from .context.transfer import NotAGlossary
+from .context.transfer import apply as import_apply
+from .context.transfer import export_text
+from .context.transfer import preview as import_preview
 from .pipeline import Hub, Pipeline
 from .segmenter import PROFILES
 from .translate.backends import make_translator
 
 WEB = Path(__file__).parent / "web"
+# The desktop app's windows: packaged (Mac, Windows), and `tauri dev`, which serves them itself on 1430.
+APP_ORIGINS = ["tauri://localhost", "http://tauri.localhost", "http://127.0.0.1:1430", "http://localhost:1430"]
 
 
 class App:
     def __init__(self, cfg: Config):
         self.cfg = cfg
         packs = cfg.path(cfg.packs_dir)
-        self.ctx = ContextStore(packs)
+        self.ctx = ContextStore(packs, edits=cfg.path(cfg.glossary_edits) if cfg.glossary_edits else None)
         self.scripture = ScriptureStore(packs / "user" / "scripture")
         self.hub = Hub()
         self.translator = make_translator(cfg, self.ctx)
@@ -175,6 +184,10 @@ def create_app(cfg: Config) -> FastAPI:
         if not _token_ok(cfg, request.query_params, request.headers):
             return JSONResponse({"detail": "token required"}, status_code=403)
         return await call_next(request)
+    # Added after the token check so it wraps it: a CORS preflight carries no token. Only the
+    # desktop app's own windows may read the answers.
+    app.add_middleware(CORSMiddleware, allow_origins=APP_ORIGINS, allow_methods=["*"],
+                       allow_headers=["x-cue-token", "x-admin-token", "content-type"])
     app.state.core = state
 
     def admin(request: Request) -> None:
@@ -287,9 +300,32 @@ def create_app(cfg: Config) -> FastAPI:
     async def upsert(body: dict = Body(...)):
         try:
             e = state.ctx.upsert(body)
+        except DuplicateEnglish as ex:
+            raise HTTPException(400, {"message": str(ex), "existing_id": ex.existing_id})
         except ValueError as ex:
             raise HTTPException(400, str(ex))
         return {"id": e.id}
+
+    @app.get("/api/context/script")
+    async def script(text: str = ""):
+        return script_forms(text)
+
+    @app.get("/api/context/glossary/export")
+    async def glossary_export():
+        today = date.today().isoformat()
+        return {"text": export_text(state.ctx, today), "count": len(state.ctx.user_entries),
+                "filename": f"Cue glossary {today}.yaml"}
+
+    @app.post("/api/context/glossary/import/preview", dependencies=[Depends(admin)])
+    async def glossary_import_preview(body: dict = Body(...)):
+        return import_preview(state.ctx, str(body.get("text") or ""))
+
+    @app.post("/api/context/glossary/import", dependencies=[Depends(admin)])
+    async def glossary_import(body: dict = Body(...)):
+        try:
+            return import_apply(state.ctx, str(body.get("text") or ""), dict(body.get("keep") or {}))
+        except NotAGlossary as ex:
+            raise HTTPException(400, str(ex))
 
     @app.delete("/api/context/glossary/{eid}", dependencies=[Depends(admin)])
     async def delete(eid: str):
@@ -330,7 +366,16 @@ def create_app(cfg: Config) -> FastAPI:
     return app
 
 
-def main() -> None:
+def config_from_args(argv: list[str] | None = None) -> Config:
+    a = _parser().parse_args(argv)
+    cfg = load_config(a.config)
+    for k in ("asr", "translator", "host", "port", "token", "glossary_edits"):
+        if getattr(a, k) is not None:       # --port 0 is a real value: pick a free port
+            setattr(cfg, k, getattr(a, k))
+    return cfg
+
+
+def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=None)
     ap.add_argument("--asr", help="override: sherpa | wav | replay | pcm | none")
@@ -342,11 +387,13 @@ def main() -> None:
                     help="read the token from the first line of stdin (the desktop app sends it)")
     ap.add_argument("--watch-parent", action="store_true",
                     help="exit when stdin closes (the desktop app holds it open)")
-    a = ap.parse_args()
-    cfg = load_config(a.config)
-    for k in ("asr", "translator", "host", "port", "token"):
-        if getattr(a, k) is not None:       # --port 0 is a real value: pick a free port
-            setattr(cfg, k, getattr(a, k))
+    ap.add_argument("--glossary-edits", help="the file for glossary changes made in the app")
+    return ap
+
+
+def main() -> None:
+    a = _parser().parse_args()
+    cfg = config_from_args()
     import os
     import sys
 
