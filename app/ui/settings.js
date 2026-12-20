@@ -50,6 +50,7 @@ function render() {
   applyTheme();
   seg("theme", S.theme);
   seg("script", S.script);
+  seg("profile", S.profile);
   $("size").value = S.text_size;
   $("sizeVal").textContent = S.text_size + " px";
   const sample = $("sample");
@@ -62,6 +63,7 @@ function render() {
 }
 
 $("theme").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ theme: v }); };
+$("profile").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ profile: v }); };
 $("script").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ script: v }); };
 $("size").oninput = () => {
   $("sizeVal").textContent = $("size").value + " px";

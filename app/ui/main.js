@@ -8,7 +8,8 @@ const listen = (ev, fn) => (TAURI ? TAURI.event.listen(ev, (e) => fn(e.payload))
 const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- settings
-const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, side_width: 0.5, theme: "system" };
+const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, side_width: 0.5, theme: "system",
+  profile: "balanced" };
 
 function applySettings() {
   document.body.style.setProperty("--size", S.text_size + "px");
@@ -34,8 +35,19 @@ function saveSettings(...keys) {
 }
 
 function takeSettings(s) {
+  const pace = S.profile;
   for (const k of Object.keys(S)) if (k in s) S[k] = s[k];
   applySettings();
+  if (S.profile !== pace) sendProfile();
+}
+
+/** The engine keeps the translation pace (Settings > Display) only while it runs: send it on
+ * every connection and whenever it changes. The engine switches it live, mid-meeting. */
+function sendProfile() {
+  if (!engine) return;
+  fetch(`http://127.0.0.1:${engine.port}/api/profile?token=${encodeURIComponent(engine.token)}`,
+    { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile: S.profile }) }).catch(() => {});
 }
 listen("settings-changed", takeSettings);
 
@@ -299,6 +311,7 @@ async function connect() {
   if (!TAURI) { pill.engine = "ready"; renderPill(); }
   port = info.port; engine = info;
   const ws = new WebSocket(`ws://127.0.0.1:${info.port}/ws?token=${encodeURIComponent(info.token)}`);
+  ws.onopen = sendProfile;
   ws.onmessage = (e) => { try { handle(JSON.parse(e.data)); } catch (err) { console.error(err); } };
   ws.onclose = () => setTimeout(connect, 1000);     // engine restarted: ask for the new port
   ws.onerror = () => ws.close();
