@@ -40,7 +40,10 @@ always speaks the output.
 - Meetings have no single scripture reading (many people share), so don't build features around one.
 - Recovery Version verse text is copyrighted (Living Stream Ministry) and NOT bundled, scraped or
   stored, not even "for testing". The maintainer is asking the church elders about permission; if granted,
-  verse JSON goes in packs/user/scripture/ (format in its README). Until then, every reference
+  verse JSON goes in packs/user/scripture/ (format in its README). Footnotes: the elders allowed
+  (2026-12-19) taking glossary TERMS from them; footnote text may be cached locally (gitignored,
+  packs/user/footnotes-cache/) for that, but only short term pairs are committed (spec
+  2026-12-19-footnote-terms-design.md). Until then, every reference
   links to the publisher's own site (網上聖經恢復本):
   `https://www.recoveryversion.com.tw/verse/{book 1-66}/{chapter}?verse={n}` (`Ref.url`; book
   numbering verified in a browser). The site allows framing; the 經文 sidebar shows it in an iframe.
@@ -78,7 +81,8 @@ docs/protocol.md            the shell <-> engine contract (launch, ready line, t
 Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. Plans live in
 `docs/superpowers/plans/`: 1 shell, main window, Rust audio (done); 2 settings window: Audio with
 calibration, sound cues and input test, Display, About (built); Glossary page with export and
-import (built ahead of order, `2026-12-19-glossary-page.md`). Next, in the design's build order:
+import (built ahead of order, `2026-12-19-glossary-page.md`). Footnote terms (pre-fill the glossary
+from the footnotes) designed, not planned: `specs/2026-12-19-footnote-terms-design.md`. Next, in the design's build order:
 3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
 5 This meeting page, 6 packaging (the packaged app passes `--glossary-edits` with a file in its
 app data folder).
