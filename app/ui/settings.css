@@ -10,6 +10,7 @@ button:hover:not(:disabled) { background: var(--wash); }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--pink); color: #61052f; border-color: transparent; font-weight: 700; }
 button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--pink) 85%, var(--plum)); }
+#listenBtn.on { background: var(--pink-pick); border-color: transparent; color: var(--plum); font-weight: 700; }
 
 /* ---- sidebar */
 #side { width: 150px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 16px 10px;
