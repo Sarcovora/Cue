@@ -86,8 +86,10 @@ Desktop app design: `docs/superpowers/specs/2026-12-16-desktop-app-design.md`. P
 `docs/superpowers/plans/`: 1 shell, main window, Rust audio (done); 2 settings window: Audio with
 calibration, sound cues and input test, Display, About (built); Glossary page with export and
 import (built ahead of order, `2026-12-19-glossary-page.md`). Review page (Settings > Review: interpreters vet suggested terms with
-G / B / E keys, verse panel; `2026-12-19-review-terms.md`, built). Footnote terms (pre-fill the glossary
-from the footnotes) designed, not planned: `specs/2026-12-19-footnote-terms-design.md`. Next, in the design's build order:
+G / B / E keys, verse panel; `2026-12-19-review-terms.md`, built). Footnote terms (suggested glossary
+pairs from the footnotes, `python -m cue.tools footnote-terms`; `2026-12-19-footnote-terms.md`, built).
+Settings > Audio's Listen live (input in the headphones until stopped, also mid-meeting) replaced the
+5 s input test (2026-12-20). Next, in the design's build order:
 3 models (catalog, downloads, bundled llama-server, switching), 4 meetings and History,
 5 This meeting page, 6 packaging (the packaged app passes `--glossary-edits` with a file in its
 app data folder).
