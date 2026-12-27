@@ -327,8 +327,13 @@ fn start_engine(app: &tauri::AppHandle) {
     let token = engine.token.clone();
     let root = repo_root();
     let handle = app.clone();
+    let settings = app.clone();
     let sup = EngineSupervisor::start(
-        move || EngineCommand::dev(&root, &token),
+        move || {
+            // read at every (re)start: the model may have been changed since
+            let model = settings.state::<Settings>().current.lock().unwrap().translation_model.clone();
+            EngineCommand::dev(&root, &token).with_model(&model)
+        },
         READY_TIMEOUT,
         move |st: EngineState| {
             eprintln!("[shell] engine {st:?}");

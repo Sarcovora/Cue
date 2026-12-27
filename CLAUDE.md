@@ -26,7 +26,9 @@ always speaks the output.
   server supports it but don't build for it. Smaller machines are out of scope for now.
 - Everything runs locally: ASR AND translation. No cloud API keys: don't use or test the anthropic
   backend (kept in the code as an optional extra only).
-- Translation model: `gemma4:e4b` via Ollama, `openai_prompt = "chat"`,
+- Translation model: default `cue-gemma4-e4b` since 2026-12-26 (Evan's choice): `gemma4:e4b` with
+  drafting off, a variant Cue makes itself when missing (cue/translate/models.py). Settings > Display
+  offers Fast (it), Standard (`gemma4:e4b`) and Large (`gemma4:26b`), switched live. Via Ollama, `openai_prompt = "chat"`,
   `openai_extra = { reasoning_effort = "none" }`. Chosen 2026-12-16 on the sample sermon: E4B
   matched Gemma 4 26B-A4B on quality and was faster (~0.3 s to first characters, ~0.86 s per
   phrase vs 0.55 / 1.2 s) in 6.6 GB instead of 18 GB. Tencent Hy-MT2 7B (8-bit and 4-bit) led the
@@ -51,14 +53,19 @@ always speaks the output.
   and Windows): Tauri + Rust or similar, so speed is never limited by a browser. Operator settings:
   input choice, input gain, noise gate, room calibration.
 
+- Interpreters keep pace with the speaker, so text on screen never changes once shown: no drafts that
+  are corrected later (2026-12-22, after the first real meeting). "More accurate" was too slow for them.
+  Balanced's ~6-word cuts were the main cause of nonsense translations; the Natural pace answers that.
+
 ## Architecture
 ```
 mic -> cue/asr/sources.py   Nemotron Speech Streaming en 0.6B (ONNX int8, 560 ms chunks) via sherpa-onnx, CPU
-    -> cue/segmenter.py     growing hypothesis -> committed fragments; profiles fast/balanced/accurate
+    -> cue/segmenter.py     growing hypothesis -> committed fragments; profiles fast/balanced/natural/accurate
     -> cue/pipeline.py      ASR fixes, glossary hits, scripture detection + sidebar preload hints,
                                parallel streaming translation, Hub fan-out
     -> cue/translate/       prompts.py (cacheable system prompt + small per-fragment message; also the
-                               Hy-MT2 template), backends.py (openai-compatible/Ollama | mock | anthropic)
+                               Hy-MT2 template), backends.py (openai-compatible/Ollama | mock | anthropic),
+                               models.py (the models offered in Settings, live switching)
     -> cue/server.py        FastAPI; /ws feed, / interpreter screen, /context editor, /api/*;
                                warms the model up and keeps it loaded in Ollama
 cue/context/store.py        layered glossary (base + import + user + session), ASR corrections, hans overrides
@@ -76,6 +83,7 @@ app/src-tauri/              desktop app (Tauri 2, Rust): engine supervisor (engi
                                glossary_files.rs (export/import files behind the system dialogs)
 app/ui/                     the app's windows (plain HTML/JS, no bundler): index.html main, settings.html
                                (+ settings-audio.js, settings-glossary.js); pure helpers in lib.js
+cue/flame.py                flame graphs of the engine (python -m cue.tools flame); not used by the app
 cue/context/transfer.py     glossary export, import preview and apply (for Settings > Glossary)
 cue/context/review.py       Settings > Review queue: footnote suggestions + weekly outline terms,
                                rejections in packs/edits/review.yaml (committed); app/ui/settings-review.js
@@ -150,6 +158,10 @@ Not wanted: Handy's pre-display transcription hook.
 - Scripture follow-ups: a reference split across fragments must only be read once. `scan_refs`
   takes `new_from` so older text only completes references ending in the newest fragment
   (regression: "Romans chapter | eight verse two" was later re-read as "Ephesians 3:2").
+- Ollama runs a variant and its base (`cue-gemma4-e4b`, `gemma4:e4b`) as one loaded model: unloading one
+  unloads both.
+- Ollama updates itself and speed changes with it (0.35 -> 0.40 removed most of the gain from drafting
+  off): compare models again on the same version, in alternating runs.
 - Hy-MT2 prompt: always-on glossary terms must also be listed in the form the speaker used
   (regression: "God's economy" came out as 神の經綸).
 
@@ -164,6 +176,7 @@ python -m cue.server --asr replay                     # real translation of samp
 python -m cue.server                                  # live mic per config.toml
 python -m cue.tools devices | bench-asr X.wav | transcribe X.wav --translate
 python -m cue.tools bench-translate [--model M] [--prompt chat|hymt] [--extra JSON]
+python -m cue.tools flame [--baseline OLD.folded]   # flame graph of the engine's Python (profiles/)
 python -m pytest
 cd app && npm install && npx tauri dev                 # the desktop app (engine started for you)
 cargo test --manifest-path app/src-tauri/Cargo.toml    # app tests; UI: node --test "app/ui/tests/*.test.js"

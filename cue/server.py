@@ -34,6 +34,7 @@ from .context.transfer import preview as import_preview
 from .pipeline import Hub, Pipeline
 from .segmenter import PROFILES
 from .translate.backends import make_translator
+from .translate.models import CHOICES
 
 WEB = Path(__file__).parent / "web"
 # The desktop app's windows: packaged (Mac, Windows), and `tauri dev`, which serves them itself on 1430.
@@ -291,6 +292,27 @@ def create_app(cfg: Config) -> FastAPI:
             raise HTTPException(400, f"profile must be one of {list(PROFILES)}")
         return {"profile": cfg.profile}
 
+    @app.get("/api/model")
+    async def get_model():
+        tr = state.translator
+        if not hasattr(tr, "model_choices"):       # mock, anthropic
+            return {"model": None, "choices": []}
+        return {"model": cfg.openai_model, "choices": await tr.model_choices()}
+
+    @app.post("/api/model", dependencies=[Depends(admin)])
+    async def set_model(body: dict = Body(...)):
+        """Answers when the new model is loaded and in use (up to a minute for a large one)."""
+        if not hasattr(state.translator, "switch"):
+            raise HTTPException(400, "this translator has no choice of models")
+        try:
+            await state.translator.switch(str(body.get("model") or ""))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        except Exception as e:
+            print(f"[server] model switch failed: {e!r}")
+            raise HTTPException(502, "That model could not be loaded.")
+        return {"model": cfg.openai_model}
+
     # ---------------- context editing
     @app.get("/api/context/glossary")
     async def glossary():
@@ -399,6 +421,8 @@ def config_from_args(argv: list[str] | None = None) -> Config:
     for k in ("asr", "translator", "host", "port", "token", "glossary_edits"):
         if getattr(a, k) is not None:       # --port 0 is a real value: pick a free port
             setattr(cfg, k, getattr(a, k))
+    if a.model in CHOICES and cfg.openai_prompt == "chat":
+        cfg.own_model, cfg.openai_model = cfg.openai_model, a.model
     return cfg
 
 
@@ -407,6 +431,7 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--config", default=None)
     ap.add_argument("--asr", help="override: sherpa | wav | replay | pcm | none")
     ap.add_argument("--translator", help="override: anthropic | openai | mock")
+    ap.add_argument("--model", help="translation model chosen in the app (cue/translate/models.py)")
     ap.add_argument("--host")
     ap.add_argument("--port", type=int)
     ap.add_argument("--token", help="require this token on every request (set by the desktop app)")

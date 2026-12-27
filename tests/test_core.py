@@ -127,6 +127,34 @@ def test_segmenter_fast_is_smaller():
     assert sizes["fast"] <= sizes["balanced"] <= sizes["accurate"]
 
 
+def _natural(text):
+    seg = Segmenter("natural")
+    out, _ = feed_words(seg, text)
+    out += seg.finish()
+    assert " ".join(out).split() == text.split()       # nothing lost, nothing repeated
+    return out
+
+
+def test_segmenter_natural_cuts_at_breaks_in_the_sentence():
+    assert _natural("If you take a coal out of the fire and put it by itself, it doesn't take long "
+                    "before it goes out.") == [
+        "If you take a coal out of the fire", "and put it by itself,", "it doesn't take long",
+        "before it goes out."]
+    assert _natural("The reason many of us get discouraged is that we are still trying to live the "
+                    "Christian life by ourselves.")[:2] == [
+        "The reason many of us get discouraged", "is that we are still trying"]
+    # "that" after a preposition points at something: no break there
+    assert _natural("he also saved us out of that old community.") == [
+        "he also saved us out of that old community."]
+
+
+def test_segmenter_natural_never_waits_past_ten_words():
+    long = "brothers love the Lord Jesus every single day of their whole human life here on earth today"
+    assert max(len(f.split()) for f in _natural(long)) <= 10
+    assert max(len(f.split()) for f in _natural("it is to be of the and in to it " * 4)) <= 11
+    assert min(len(f.split()) for f in _natural("it is to be of the and in to it " * 4)[:-1]) >= 4
+
+
 def test_segmenter_holds_growing_last_word():
     seg = Segmenter("fast")
     assert seg.feed("we read Ephes", 0) == []          # only 2 stable words
@@ -589,3 +617,19 @@ async def test_whole_chapter_split_across_phrases(packs):
         if ev["type"] == "scripture":
             refs.append(ev["ref"])
     assert refs == ["John 15"]
+
+
+def test_speech_without_a_number_skips_the_reference_patterns(monkeypatch):
+    """Every pattern needs a number, and most updates have none: this runs on each of them."""
+    from cue.context import scripture
+
+    class Never:
+        def finditer(self, text):
+            raise AssertionError("pattern run on text without a number")
+
+    ctx = scan_refs("Romans 8:2")[0][0]
+    monkeypatch.setattr(scripture, "_EXPLICIT", [Never()])
+    monkeypatch.setattr(scripture, "_FOLLOW", [Never()])
+    monkeypatch.setattr(scripture, "_CHAPTER_HINT", Never())
+    assert scan_refs("John says that the Lord loves us", ctx) == ([], ctx)
+    assert scripture.preload_chapters("John says that the Lord loves us", ctx) == []

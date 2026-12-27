@@ -5,6 +5,7 @@
   python -m cue.tools bench-asr FILE.wav measure ASR speed on this machine
   python -m cue.tools bench-translate [--model M] [--prompt chat|hymt]   translation latency
   python -m cue.tools transcribe FILE.wav [--translate]   run the whole pipeline on a recording
+  python -m cue.tools flame [--baseline OLD.folded] [--wav FILE.wav]   flame graph of the engine
   python -m cue.tools footnote-terms --notes VAULT   glossary terms from the footnotes (resumable)
 """
 from __future__ import annotations
@@ -164,6 +165,12 @@ def main() -> None:
     tr.add_argument("wav")
     tr.add_argument("--translate", action="store_true", help="use the configured translator")
     tr.add_argument("--profile")
+    fl = sub.add_parser("flame", help="flame graph: where the engine's own code spends time")
+    fl.add_argument("--rounds", type=int, default=20, help="repeats of the sample sermon")
+    fl.add_argument("--wav", help="profile a recording through the speech recognizer instead")
+    fl.add_argument("--translate", action="store_true", help="with --wav: use the configured translator")
+    fl.add_argument("--baseline", help="a .folded file from an earlier run, to compare with")
+    fl.add_argument("--out", default=str(ROOT / "profiles"))
     ft = sub.add_parser("footnote-terms", help="pre-fill the glossary from the footnotes")
     ft.add_argument("--notes", required=True, help="the Obsidian vault with the English notes")
     ft.add_argument("--cache", default=str(ROOT / "packs" / "user" / "footnotes-cache"))
@@ -181,6 +188,9 @@ def main() -> None:
         asyncio.run(_bench_translate(a.n, a.model, a.prompt, a.extra))
     elif a.cmd == "transcribe":
         asyncio.run(_transcribe(a.wav, a.translate, a.profile))
+    elif a.cmd == "flame":
+        from . import flame
+        flame.main(a.out, a.rounds, a.wav, a.translate, a.baseline)
     elif a.cmd == "footnote-terms":
         from .footnotes.build import run
         from .footnotes.pairing import make_ask

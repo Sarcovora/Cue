@@ -16,11 +16,11 @@ endpoint_ms = 1200
 # --- translation ---
 translator = "openai"     # openai = local model via Ollama (or any OpenAI-compatible server) | mock
 targets = ["zh"]          # add "es" when Spanish testers are ready
-profile = "balanced"      # fast | balanced | accurate
+profile = "balanced"      # fast | balanced | natural | accurate
 
 # Local translation model (runs on this computer; no internet or API key needed)
 openai_base_url = "http://localhost:11434/v1"
-openai_model = "gemma4:e4b"                    # larger alternative: "gemma4:26b"
+openai_model = "cue-gemma4-e4b"   # gemma4:e4b without drafting, made by Cue; or "gemma4:e4b", "gemma4:26b"
 openai_extra = { reasoning_effort = "none" }   # Gemma 4 thinks by default; off = fast, direct answers
 openai_prompt = "chat"    # chat = Cue's own instructions (general models: Gemma, Qwen)
 #                         # hymt = Tencent Hy-MT2 template (translation-only models)

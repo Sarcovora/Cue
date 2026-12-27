@@ -24,9 +24,12 @@ pub struct AppSettings {
     pub side_width: f32,
     /// A soft chime in the headphones at Start meeting and End meeting.
     pub sound_cues: bool,
-    /// Translation pace: "fast" | "balanced" | "accurate" (how many words make a phrase; longer
+    /// Translation pace: "fast" | "balanced" | "natural" | "accurate" (how many words make a phrase; longer
     /// phrases give the translator more context). Sent to the engine, which can switch it live.
     pub profile: String,
+    /// Translation model chosen in Settings > Display (an id from cue/translate/models.py).
+    /// Empty = the engine's own default.
+    pub translation_model: String,
     /// The last room calibration, if any (what was measured, what was suggested, when).
     pub calibration: Option<crate::audio::calibrate::Calibration>,
 }
@@ -45,6 +48,7 @@ impl Default for AppSettings {
             side_width: 0.5,
             sound_cues: true,
             profile: "balanced".into(),
+            translation_model: String::new(),
             calibration: None,
         }
     }
@@ -82,7 +86,7 @@ impl AppSettings {
         if !["hant", "hans"].contains(&self.script.as_str()) {
             self.script = d.script;
         }
-        if !["fast", "balanced", "accurate"].contains(&self.profile.as_str()) {
+        if !["fast", "balanced", "natural", "accurate"].contains(&self.profile.as_str()) {
             self.profile = d.profile;
         }
         self
@@ -208,6 +212,7 @@ mod tests {
         assert_eq!(s.profile, "balanced");
         assert_eq!(s.patched(&json!({"profile": "fast"})).unwrap().profile, "fast");
         assert_eq!(s.patched(&json!({"profile": "accurate"})).unwrap().profile, "accurate");
+        assert_eq!(s.patched(&json!({"profile": "natural"})).unwrap().profile, "natural");
         assert_eq!(s.patched(&json!({"profile": "warp"})).unwrap().profile, "balanced");
     }
 }

@@ -16,6 +16,8 @@ language must honour the same contract, so the shell never needs to know which o
   secret made for this launch (32 hex characters). It is not passed in argv, where other local
   users could read it. An empty first line stops the engine. (`--token <TOKEN>` still exists for
   the command line.)
+- `--model <ID>` (optional, added at the end): the translation model chosen in Settings > Display. Left out
+  when none was chosen; an id the engine does not know is ignored and its own default is used.
 - In development `<engine>` is `.venv/bin/python -m cue.server` (Windows:
   `.venv\Scripts\python.exe -m cue.server`), run from the repository root. The environment variable
   `CUE_ENGINE_CMD` overrides it.
@@ -72,6 +74,15 @@ JSON messages from the engine to the window. Fields as they exist today:
 | `scripture` | `ref` (e.g. `Romans 8:2`), `id`, `url` (publisher's page), `near` (chapter URLs either side), `zh: {text, hans}`, `verse?` (only if local verse text is installed) |
 | `scripture_preload` | `urls` (chapters to load before they are cited) |
 | `clear` | (none) |
+
+## Translation model
+
+- `GET /api/model`: `{model, choices: [{id, name, pull, installed}]}`. `pull` is the Ollama model to
+  download when `installed` is false. `model` is null and `choices` empty for a translator without a choice.
+- `POST /api/model` with `{model}`: loads that model, then switches to it, and answers `{model}` when it is in
+  use (a few seconds, longer for a large one). Phrases go to the current model until then. 400 for
+  an unknown model, 502 if it cannot be loaded; both leave the current model in place. The engine
+  does not remember the choice: the shell saves it and passes `--model` at the next launch.
 
 ## Other HTTP
 

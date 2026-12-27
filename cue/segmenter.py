@@ -5,6 +5,8 @@ the translator less to work with. Profiles:
 
   fast      commit every ~3 stable words, split on any comma
   balanced  commit every ~6 words, split on clause punctuation after 4+ words  (default)
+  natural   commit at breaks in the sentence (before "that", "because", "but", ...), 4 to 10 words:
+            a little slower than balanced, but the pieces make sense on their own
   accurate  wait for sentence ends (or ~12 words)
 
 A word is "stable" once the recognizer has moved past it (a later word exists) or it carries
@@ -26,6 +28,14 @@ her their its not so if than then when while into onto about through over under 
 because since unless until upon unto shall will would can could should may might must do does
 did has have had very just even also""".split())
 
+# natural: words that open a new part of the sentence, prepositions, and forms of "be"
+_OPENERS = set("""that because when who whom which if but and or so as while where before after
+until unless though although since than whether what how why""".split())
+_PREPOSITIONS = set("""in on at from for with by out about into through without to under over
+between among against toward during of""".split())
+_BE = {"is", "are", "was", "were", "am", "be"}
+_NATURAL_MIN = 4
+
 
 @dataclass(frozen=True)
 class Profile:
@@ -33,11 +43,13 @@ class Profile:
     eager: int        # commit once this many stable words are pending (backing off function words)
     clause_min: int   # minimum words before a clause-punctuation split
     silence_ms: int   # flush everything (including the unstable last word) after this much quiet
+    natural: bool = False   # cut at breaks in the sentence; `eager` is then the longest wait
 
 
 PROFILES = {
     "fast": Profile("fast", eager=3, clause_min=2, silence_ms=450),
     "balanced": Profile("balanced", eager=6, clause_min=4, silence_ms=650),
+    "natural": Profile("natural", eager=10, clause_min=3, silence_ms=650, natural=True),
     "accurate": Profile("accurate", eager=12, clause_min=8, silence_ms=900),
 }
 
@@ -55,8 +67,19 @@ def is_clause_end(w: str) -> bool:
     return _strip(w).endswith(_CLAUSE_END)
 
 
+def _bare(w: str) -> str:
+    return _strip(w).strip(".,;:!?").lower()
+
+
 def _is_function(w: str) -> bool:
-    return _strip(w).strip(".,;:!?").lower() in _FUNCTION
+    return _bare(w) in _FUNCTION
+
+
+def _opens_part(prev: str, word: str) -> bool:
+    """A new part of the sentence starts at `word`: "… | because we failed", but not "of that old
+    community" or "and when"."""
+    return (_bare(word) in _OPENERS and _bare(prev) not in _OPENERS
+            and _bare(prev) not in _PREPOSITIONS)
 
 
 class Segmenter:
@@ -106,8 +129,28 @@ class Segmenter:
         self.committed = len(self.words)
         return [" ".join(rest)] if rest else []
 
+    def _cut_natural(self, pending: list[str]) -> int:
+        p, low = self.profile, _NATURAL_MIN
+        for i, w in enumerate(pending):
+            if is_sentence_end(w) or (is_clause_end(w) and i + 1 >= p.clause_min):
+                return i + 1
+            if i >= low and _opens_part(pending[i - 1], w):
+                # "... discouraged | is that we ...": the verb goes with what follows
+                return i - 1 if _bare(pending[i - 1]) in _BE and i - 1 >= low else i
+        if len(pending) < p.eager:
+            return 0
+        for i in range(len(pending) - 1, low - 1, -1):      # no break came: before a preposition
+            if _bare(pending[i]) in _PREPOSITIONS and not _is_function(pending[i - 1]):
+                return i
+        cut = len(pending)
+        while cut > low and _is_function(pending[cut - 1]):
+            cut -= 1
+        return cut
+
     def _cut(self, pending: list[str]) -> int:
         p = self.profile
+        if p.natural:
+            return self._cut_natural(pending)
         for i, w in enumerate(pending):
             if is_sentence_end(w):
                 return i + 1

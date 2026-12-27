@@ -19,6 +19,9 @@ packs/user/*
 packs/user/scripture/*
 !packs/user/scripture/README.md
 
+# Flame graphs (python -m cue.tools flame)
+profiles/
+
 # Recordings and meeting transcripts (people's voices and words)
 recordings/
 transcripts/

@@ -8,6 +8,7 @@ from typing import AsyncIterator, Protocol
 
 from ..config import Config
 from ..context.store import ContextStore
+from .models import CHOICES, has, weights
 from .prompts import TranslateRequest, hymt_message, standing_prompt, user_message
 
 
@@ -90,6 +91,9 @@ class OpenAICompatTranslator:
             headers={"Authorization": f"Bearer {cfg.openai_api_key}"},
             timeout=cfg.request_timeout_s,
         )
+        own = cfg.own_model or cfg.openai_model
+        self._own = "" if own in CHOICES else own      # a model of the user's, from config.toml
+        self._switching = asyncio.Lock()
 
     def _messages(self, req: TranslateRequest) -> list[dict]:
         if self.cfg.openai_prompt == "hymt":
@@ -100,9 +104,10 @@ class OpenAICompatTranslator:
             {"role": "user", "content": user_message(req)},
         ]
 
-    def _payload(self, req: TranslateRequest, stream: bool = True, max_tokens: int | None = None):
+    def _payload(self, req: TranslateRequest, stream: bool = True, max_tokens: int | None = None,
+                 model: str | None = None):
         return {
-            "model": self.cfg.openai_model,
+            "model": model or self.cfg.openai_model,
             "messages": self._messages(req),
             "stream": stream,
             "temperature": 0,
@@ -129,20 +134,86 @@ class OpenAICompatTranslator:
     async def warmup(self) -> None:
         """Loads the model into memory before the service starts (slow the first time, so it gets
         the longer load timeout), and primes the server's cache with the standing prompt."""
+        model = self.cfg.openai_model
+        if not await self._ensure(model):
+            base = CHOICES[model].base
+            print(f"[translate] could not set up {model}; using {base}")
+            self.cfg.openai_model = model = base
+        await self._load(model)
+
+    async def _load(self, model: str) -> None:
         for t in self.cfg.targets:
             req = TranslateRequest(target=t, new_text="Amen.")
-            r = await self.client.post("/chat/completions", json=self._payload(req, False, 4),
+            r = await self.client.post("/chat/completions", json=self._payload(req, False, 4, model),
                                        timeout=self.cfg.load_timeout_s)
             r.raise_for_status()
+
+    # ---- choosing the model (Settings > Display) ----
+    @property
+    def _root(self) -> str:
+        return self.cfg.openai_base_url.rstrip("/").removesuffix("/v1")
+
+    async def _installed(self) -> set[str] | None:
+        """Names of Ollama's models; None when the server is not Ollama or does not answer."""
+        try:
+            r = await self.client.get(f"{self._root}/api/tags", timeout=5)
+            return {m["name"] for m in r.json()["models"]} if r.status_code < 400 else None
+        except Exception:
+            return None
+
+    async def _ensure(self, model: str) -> bool:
+        """Make one of Cue's variants if it is missing. False only when that was tried and failed."""
+        c = CHOICES.get(model)
+        if c is None or not c.base:
+            return True
+        installed = await self._installed()
+        if installed is None or has(installed, model):
+            return True
+        try:
+            r = await self.client.post(f"{self._root}/api/create", timeout=self.cfg.load_timeout_s,
+                                       json={"model": model, "from": c.base,
+                                             "parameters": c.parameters, "stream": False})
+            return r.status_code < 400
+        except Exception:
+            return False
+
+    async def model_choices(self) -> list[dict]:
+        """The models to offer. One with its own prompt format (hymt) cannot be swapped live."""
+        installed = await self._installed() or set()
+        rows = [{"id": self._own, "name": self._own, "installed": True}] if self._own else []
+        if self.cfg.openai_prompt != "chat":
+            return rows
+        return rows + [{"id": c.id, "name": c.name, "pull": c.base or c.id,
+                        "installed": has(installed, c.id) or (bool(c.base) and has(installed, c.base))}
+                       for c in CHOICES.values()]
+
+    async def switch(self, model: str) -> None:
+        """Change model while running: phrases keep going to the old one until the new one is
+        loaded. Raises, and changes nothing, if it cannot be loaded."""
+        if model not in [c["id"] for c in await self.model_choices()]:
+            raise ValueError(f"unknown model {model!r}")
+        async with self._switching:
+            old = self.cfg.openai_model
+            if model == old:
+                return
+            if not await self._ensure(model):
+                raise ValueError(f"could not set up {model}")
+            await self._load(model)
+            self.cfg.openai_model = model
+            if weights(old) == weights(model):
+                return
+            try:                       # give the old one's memory back, after its last phrase
+                await self.client.post(f"{self._root}/api/generate", json={"model": old, "keep_alive": 0})
+            except Exception:
+                pass
 
     async def ping_keep_loaded(self) -> bool:
         """Ollama unloads a model after 5 idle minutes, and every request resets that timer, so a
         pause in the service (singing, prayer) would mean a ~20 s reload on the next phrase. A
         load-only request to Ollama's native API keeps it in memory. Returns False on servers
         that are not Ollama."""
-        root = self.cfg.openai_base_url.rstrip("/").removesuffix("/v1")
         try:
-            r = await self.client.post(f"{root}/api/generate", timeout=self.cfg.load_timeout_s,
+            r = await self.client.post(f"{self._root}/api/generate", timeout=self.cfg.load_timeout_s,
                                        json={"model": self.cfg.openai_model,
                                              "keep_alive": self.cfg.keep_loaded})
             return r.status_code < 400

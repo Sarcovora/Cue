@@ -131,9 +131,14 @@
     </div>
     <div class="card">
       <div class="row">
-        <div class="what"><b>Translation pace</b><span>Faster shows each phrase after a few words. More accurate waits for longer phrases, so the translation has more context. Changes apply at once, even during a meeting.</span></div>
-        <span class="seg" id="profile"><button data-v="fast">Faster</button><button data-v="balanced">Balanced</button><button data-v="accurate">More accurate</button></span>
+        <div class="what"><b>Translation pace</b><span>Faster shows each phrase after a few words. Natural splits where the sentence has a natural break, a little slower than Balanced. More accurate waits for longer phrases, so the translation has more context. Changes apply at once, even during a meeting.</span></div>
+        <span class="seg" id="profile"><button data-v="fast">Faster</button><button data-v="balanced">Balanced</button><button data-v="natural">Natural</button><button data-v="accurate">More accurate</button></span>
       </div>
+      <div class="row">
+        <div class="what"><b>Translation model</b><span>Fast and Standard translate almost the same; Fast can finish phrases a little sooner. Large is slower and needs about 18 GB of memory. Best changed between meetings.</span></div>
+        <span class="seg" id="model"></span>
+      </div>
+      <div class="note" id="modelStatus"></div>
     </div>
   </section>
 
@@ -259,5 +264,6 @@
 <script type="module" src="settings-audio.js"></script>
 <script type="module" src="settings-glossary.js"></script>
 <script type="module" src="settings-review.js"></script>
+<script type="module" src="settings-model.js"></script>
 </body>
 </html>

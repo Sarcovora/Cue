@@ -267,3 +267,14 @@ export function undoCalls(last) {
 export function rejectsOriginal(item, english) {
   return loose(english) !== loose(item.en);
 }
+
+/** Settings > Display > Translation model: the buttons, from the engine's GET /api/model. */
+export function modelButtons({ model, choices }, loading) {
+  return choices.map((c) => ({
+    id: c.id,
+    label: c.id === loading ? `${c.name}…` : c.name,
+    on: c.id === model,
+    disabled: !!loading || !c.installed,
+    title: c.installed ? c.id : `Not installed. In a terminal: ollama pull ${c.pull}`,
+  }));
+}
