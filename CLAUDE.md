@@ -54,7 +54,7 @@ always speaks the output.
 ## Architecture
 ```
 mic -> cue/asr/sources.py   Nemotron Speech Streaming en 0.6B (ONNX int8, 560 ms chunks) via sherpa-onnx, CPU
-    -> cue/segmenter.py     growing hypothesis -> committed fragments; profiles fast/balanced/accurate
+    -> cue/segmenter.py     growing hypothesis -> committed fragments; profiles fast/balanced/natural/accurate
     -> cue/pipeline.py      ASR fixes, glossary hits, scripture detection + sidebar preload hints,
                                parallel streaming translation, Hub fan-out
     -> cue/translate/       prompts.py (cacheable system prompt + small per-fragment message; also the
