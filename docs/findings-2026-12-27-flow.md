@@ -27,7 +27,7 @@ Six held-out messages (76 sentences; three never translated before), in real tim
 
 | Pace | Estimated errors | Behind the speaker | Wrong or broken, blind reading |
 |---|---|---|---|
-| Balanced (default) | 2.86 | 1.80 s | 19 of 36 |
+| Balanced (the default until 2026-12-27) | 2.86 | 1.80 s | 19 of 36 |
 | Natural | 2.38 | 1.79 s | 10 of 36 |
 | Flowing fast | 2.06 | 1.41 s | 6 of 36 |
 | Flowing | 1.84 | 1.96 s | 2 of 36 |

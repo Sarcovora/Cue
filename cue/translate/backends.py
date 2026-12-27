@@ -139,11 +139,12 @@ class OpenAICompatTranslator:
         """Needs Ollama's plain completions and a model whose chat format we know (Gemma 4)."""
         return self._raw and self.cfg.openai_prompt == "chat" and self.cfg.openai_model in CHOICES
 
-    async def draft(self, req: TranslateRequest, shown: str, finished: bool, model: str = "") -> str:
+    async def draft(self, req: TranslateRequest, shown: str, finished: bool, model: str = "",
+                    timeout: float | None = None) -> str:
         """What follows `shown` in the translation of the sentence so far."""
         model = model or self.cfg.openai_model
         prompt = raw_prompt(model, self.flow.get(req.target), flow_message(req, finished), shown)
-        r = await self.client.post(f"{self._root}/api/generate", json={
+        r = await self.client.post(f"{self._root}/api/generate", timeout=timeout or self.cfg.request_timeout_s, json={
             "model": model, "prompt": prompt, "raw": True, "stream": False,
             "options": {"temperature": 0, "stop": ["<turn|>", "\n"],
                         "num_predict": self.cfg.max_output_tokens if finished else 40}})
@@ -170,7 +171,7 @@ class OpenAICompatTranslator:
             r.raise_for_status()
             if model in CHOICES and self.cfg.profile.startswith("flow") and self._raw:
                 try:                   # its standing prompt is another one: have it ready too
-                    await self.draft(req, "", True, model)
+                    await self.draft(req, "", True, model, timeout=self.cfg.load_timeout_s)
                 except Exception as e:
                     print(f"[translate] flow pace not ready: {e!r}")
 

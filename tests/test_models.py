@@ -32,6 +32,9 @@ class Ollama:
     def bodies(self, path):
         return [b for p, b in self.log if p == path]
 
+    def unloaded(self):
+        return [b["model"] for b in self.bodies("/api/generate") if b.get("keep_alive") == 0]
+
 
 def make(tmp_path, ollama, **kw):
     cfg = Config(translator="openai", **kw)
@@ -71,7 +74,9 @@ async def test_switch_loads_the_new_model_before_leaving_the_old_one(tmp_path):
     await tr.switch("gemma4:26b")
     assert cfg.openai_model == "gemma4:26b"
     steps = [(p, b.get("model"), b.get("keep_alive")) for p, b in ollama.log if p != "/api/tags"]
-    assert steps == [("/v1/chat/completions", "gemma4:26b", None), ("/api/generate", DEFAULT, 0)]
+    assert steps == [("/v1/chat/completions", "gemma4:26b", None),
+                     ("/api/generate", "gemma4:26b", None),      # the Flowing pace's standing prompt
+                     ("/api/generate", DEFAULT, 0)]
 
 
 async def test_models_sharing_weights_are_not_unloaded(tmp_path):
@@ -81,7 +86,7 @@ async def test_models_sharing_weights_are_not_unloaded(tmp_path):
     cfg, tr = make(tmp_path, ollama)
     await tr.switch(STANDARD)
     await tr.switch(DEFAULT)
-    assert cfg.openai_model == DEFAULT and not ollama.bodies("/api/generate")
+    assert cfg.openai_model == DEFAULT and not ollama.unloaded()
 
 
 async def test_a_failed_switch_keeps_the_current_model(tmp_path):

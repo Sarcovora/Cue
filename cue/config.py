@@ -29,7 +29,7 @@ class Config:
     # --- translation ---
     translator: str = "openai"     # openai (local via Ollama; default) | mock | anthropic (optional)
     targets: list[str] = field(default_factory=lambda: ["zh"])   # zh, es
-    profile: str = "balanced"      # fast | balanced | natural | flow-fast | flow | accurate  (latency vs. context)
+    profile: str = "flow"          # fast | balanced | natural | flow-fast | flow | accurate  (latency vs. context)
     anthropic_model: str = "claude-haiku-5-5"
     openai_base_url: str = "http://localhost:11434/v1"   # Ollama, LM Studio, llama.cpp, mlx-lm ...
     openai_model: str = "cue-gemma4-e4b"   # gemma4:e4b without drafting (cue/translate/models.py)

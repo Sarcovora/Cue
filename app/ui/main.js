@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- settings
 const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, side_width: 0.5, theme: "system",
-  profile: "balanced" };
+  profile: "flow" };
 
 function applySettings() {
   document.body.style.setProperty("--size", S.text_size + "px");

@@ -47,7 +47,7 @@ impl Default for AppSettings {
             scripture_panel: true,
             side_width: 0.5,
             sound_cues: true,
-            profile: "balanced".into(),
+            profile: "flow".into(),
             translation_model: String::new(),
             calibration: None,
         }
@@ -207,14 +207,15 @@ mod tests {
     }
 
     #[test]
-    fn translation_pace_defaults_to_balanced_and_takes_only_known_words() {
+    fn translation_pace_defaults_to_flowing_and_takes_only_known_words() {
         let s = AppSettings::default();
-        assert_eq!(s.profile, "balanced");
+        assert_eq!(s.profile, "flow");
+        assert_eq!(s.patched(&json!({"profile": "balanced"})).unwrap().profile, "balanced");
         assert_eq!(s.patched(&json!({"profile": "fast"})).unwrap().profile, "fast");
         assert_eq!(s.patched(&json!({"profile": "accurate"})).unwrap().profile, "accurate");
         assert_eq!(s.patched(&json!({"profile": "natural"})).unwrap().profile, "natural");
         assert_eq!(s.patched(&json!({"profile": "flow"})).unwrap().profile, "flow");
         assert_eq!(s.patched(&json!({"profile": "flow-fast"})).unwrap().profile, "flow-fast");
-        assert_eq!(s.patched(&json!({"profile": "warp"})).unwrap().profile, "balanced");
+        assert_eq!(s.patched(&json!({"profile": "warp"})).unwrap().profile, "flow");
     }
 }

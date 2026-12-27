@@ -4,10 +4,10 @@ The latency/quality trade-off lives here: smaller fragments reach the interprete
 the translator less to work with. Profiles:
 
   fast      commit every ~3 stable words, split on any comma
-  balanced  commit every ~6 words, split on clause punctuation after 4+ words  (default)
+  balanced  commit every ~6 words, split on clause punctuation after 4+ words
   natural   commit at breaks in the sentence (before "that", "because", "but", ...), 4 to 10 words:
             a little slower than balanced, but the pieces make sense on their own
-  flow      not cut for translation: the whole sentence is translated again at every update (cue/flow.py).
+  flow      (default) not cut for translation: the whole sentence is translated again at every update (cue/flow.py).
             The natural cuts are still made, for finding scripture references, and are the pace itself
             when the model cannot continue a translation. flow-fast shows text sooner, a little less accurate.
   accurate  wait for sentence ends (or ~12 words)
@@ -89,7 +89,7 @@ def _opens_part(prev: str, word: str) -> bool:
 
 
 class Segmenter:
-    def __init__(self, profile: Profile | str = "balanced"):
+    def __init__(self, profile: Profile | str = "flow"):
         self.profile = PROFILES[profile] if isinstance(profile, str) else profile
         self.words: list[str] = []
         self.committed = 0

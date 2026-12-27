@@ -55,7 +55,8 @@ always speaks the output.
 
 - Interpreters keep pace with the speaker, so text on screen never changes once shown: no drafts that
   are corrected later (2026-12-22, after the first real meeting). "More accurate" was too slow for them.
-  Balanced's ~6-word cuts were the main cause of nonsense translations; the Natural pace answers that.
+  Balanced's ~6-word cuts were the main cause of nonsense translations; the Natural pace, then Flowing, answer that.
+- Default pace: Flowing (`flow`) since 2026-12-27 (Evan's choice); Flowing fast if interpreters feel behind.
 
 ## Architecture
 ```
@@ -63,7 +64,7 @@ mic -> cue/asr/sources.py   Nemotron Speech Streaming en 0.6B (ONNX int8, 560 ms
     -> cue/segmenter.py     growing hypothesis -> committed fragments; profiles fast/balanced/natural/accurate
     -> cue/flow.py          profiles flow/flow-fast: no fragments; the whole sentence is translated again at every update,
                                forced to start with the Chinese shown; only what 3 (2) updates agree on is shown
-                               (docs/findings-2026-12-27-flow.md: clearly better than the others, not yet the default)
+                               (docs/findings-2026-12-27-flow.md: clearly better than the others; `flow` is the default)
     -> cue/pipeline.py      ASR fixes, glossary hits, scripture detection + sidebar preload hints,
                                parallel streaming translation, Hub fan-out
     -> cue/translate/       prompts.py (cacheable system prompt + small per-fragment message; also the

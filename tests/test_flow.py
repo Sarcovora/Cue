@@ -9,6 +9,7 @@ from cue.asr.sources import ASREvent
 from cue.config import Config
 from cue.flow import Agreement, FlowWords, flow_message, flow_system, raw_prompt
 from cue.pipeline import Hub, Pipeline
+from cue.segmenter import Segmenter
 
 
 # ---------------- what may be shown
@@ -308,3 +309,17 @@ async def test_only_a_server_without_plain_completions_turns_flow_off():
         except Exception:
             assert not works
         assert tr.can_flow() is on
+
+
+def test_flowing_is_the_default_pace_everywhere():
+    """The engine, the example config and the app's main window must agree (the shell's own test is in settings.rs)."""
+    import re
+    import tomllib
+    from pathlib import Path
+
+    root = Path(__file__).parents[1]
+    assert Config().profile == "flow"
+    assert Segmenter().profile.name == "flow"
+    assert tomllib.loads((root / "config.example.toml").read_text(encoding="utf-8"))["profile"] == "flow"
+    main_js = (root / "app/ui/main.js").read_text(encoding="utf-8")
+    assert re.search(r'const S = \{[^}]*profile: "flow" \}', main_js)
