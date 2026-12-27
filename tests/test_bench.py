@@ -144,7 +144,7 @@ def test_warnings():
     assert warn("We need to see this today.", "我们需要看见这个。") == {"simplified"}
     assert warn("We need to see this today.", "我們需要看見 morning。") == {"english"}
     assert warn("the old way of living that we had", "舊有的生活方式", "我們舊有的生活方式") == {"repeat"}
-    assert warn("I need You right now, Lord Jesus.", "主耶穌，我現在需要祢。") == set()
+    assert warn("I need You right now, Lord Jesus.", "主耶穌，我現在需要祢，我被玷污了。") == set()
     # the English repeats itself, so the Chinese may too
     assert warn("he saved us out of sin, he saved us out of that", "祂從罪中拯救了我們，", "祂從那裡拯救了我們",
                 cuts=["he saved us out of sin,", "he saved us out of that"]) == set()

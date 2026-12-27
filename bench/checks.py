@@ -12,7 +12,7 @@ NAMES = {"error": "translation failed", "empty": "nothing translated", "glossary
          "repeat": "repeats the piece before", "length": "unusually short or long",
          "simplified": "Simplified characters", "english": "English left in", "reference": "verse reference differs"}
 # characters that are normal in Taiwan although a converter would change them
-_BOTH = set("台里只后面于余云松干准范姜沈卜斗谷了周祢")
+_BOTH = set("台里只后面于余云松干准范姜沈卜斗谷了周祢污")
 _REPEAT = 5
 
 
