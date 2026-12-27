@@ -75,7 +75,7 @@ class SherpaEngine:
             joiner=_pick(d, "joiner"), num_threads=threads, sample_rate=SR, feature_dim=128,
             decoding_method="greedy_search", provider=provider,
         )
-        self.stream = self.rec.create_stream()
+        self.reset()
 
     def _text(self) -> str:
         r = self.rec.get_result(self.stream)
@@ -95,7 +95,9 @@ class SherpaEngine:
         return self._text()
 
     def reset(self) -> None:
+        """Start again, with a little silence: without it the first word is often lost."""
         self.stream = self.rec.create_stream()
+        self.stream.accept_waveform(SR, np.zeros(int(0.6 * SR), dtype=np.float32))
 
 
 # ---------------------------------------------------------------- audio inputs
@@ -195,21 +197,25 @@ def pcm_chunks(feed: PcmFeed, stop: threading.Event) -> Iterator[np.ndarray]:
 # ---------------------------------------------------------------- audio -> events
 class AudioASRSource:
     """Runs the recognizer on a worker thread and hands events to the event loop. Utterances end
-    after `endpoint_ms` of audio without new words, or after `max_utterance_s`."""
+    after `endpoint_ms` of audio without new words, or after `max_utterance_s`. They are cut out of one
+    running recognition: a restart in the middle of speech loses the words the recognizer has heard but not
+    yet reported, so it happens only in a pause, once in `restart_s`, to keep the text short."""
 
     def __init__(self, engine: SherpaEngine, chunks_factory, endpoint_ms: int = 1200,
-                 max_utterance_s: int = 30):
+                 max_utterance_s: float = 30, restart_s: float = 600):
         self.engine = engine
         self.chunks_factory = chunks_factory      # callable(stop_event) -> iterator of chunks
         self.endpoint_s = endpoint_ms / 1000
-        self.max_utt_s = max_utterance_s
+        self.max_utt_s, self.restart_s = max_utterance_s, restart_s
         self.stop = threading.Event()
         self.rtf: float | None = None
 
     def _worker(self, loop: asyncio.AbstractEventLoop, q: asyncio.Queue) -> None:
         put = lambda ev: loop.call_soon_threadsafe(q.put_nowait, ev)
         audio_t = 0.0          # seconds of audio consumed (clock that is valid for files too)
-        last_change = utt_start = 0.0
+        last_change = utt_start = started = 0.0
+        full = ""              # everything since the recognizer started
+        used = 0               # how much of it belongs to utterances that ended
         last_text = ""
         busy = 0.0
         try:
@@ -217,7 +223,8 @@ class AudioASRSource:
                 if self.stop.is_set():
                     break
                 t = time.perf_counter()
-                text = self.engine.accept(chunk)
+                full = self.engine.accept(chunk)
+                text = full[used:].strip()
                 busy += time.perf_counter() - t
                 audio_t += len(chunk) / SR
                 if text != last_text:
@@ -226,14 +233,21 @@ class AudioASRSource:
                     last_text, last_change = text, audio_t
                     put(ASREvent(text))
                 quiet = audio_t - last_change
-                if last_text and (quiet >= self.endpoint_s or audio_t - utt_start >= self.max_utt_s):
+                if last_text and quiet >= self.endpoint_s:
                     put(ASREvent(last_text, final=True))
-                    self.engine.reset()
-                    last_text = ""
+                    last_text, used = "", len(full)
+                    if audio_t - started >= self.restart_s:
+                        self.engine.reset()
+                        full, used, started = "", 0, audio_t
+                elif " " in last_text and audio_t - utt_start >= self.max_utt_s:
+                    end = full.rindex(" ")          # the last word may still be growing: it starts the next one
+                    put(ASREvent(full[used:end].strip(), final=True))
+                    used, utt_start, last_text = end, audio_t, full[end:].strip()
+                    put(ASREvent(last_text))
                 if audio_t > 0:
                     self.rtf = busy / audio_t
             if last_text or not self.stop.is_set():
-                final = self.engine.flush()
+                final = self.engine.flush()[used:].strip()
                 if final:
                     put(ASREvent(final, final=True))
                 self.engine.reset()
