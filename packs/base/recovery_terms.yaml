@@ -53,7 +53,7 @@
   review: true
 
 - id: meeting-hall
-  en: [meeting hall, church building]
+  en: [meeting hall, church building, the hall, this hall, our hall]
   zh_hant: 會所
   note: "the building where the church meets"
   category: church

@@ -853,3 +853,99 @@
   en: ["honoring one's parents", "honor our parents", "honor your parents", "honor their parents", "honoring our parents"]
   zh_hant: 孝敬父母
   category: truth
+
+# ---- found missing when reading translations (2026-12-27) ----
+# 24 and 16 of 50; 安住 never
+- id: fn-abide
+  en: ["abide", "abides", "abiding", "abode in", "abide in Christ", "abiding in the Lord"]
+  zh_hant: 住在
+  note: "\"abide in Christ\" → 住在基督裡; never 安住"
+  category: truth
+
+# 69 of 69
+- id: fn-corporate
+  en: ["corporate", "corporately"]
+  zh_hant: 團體的
+  note: "never 合體 or 公司"
+  category: truth
+
+# 14 of 14, of the notes that translate it
+- id: fn-wrought-into
+  en: ["wrought into", "worked into us", "worked into me", "worked into you", "worked into them", "work Himself into", "works Himself into", "working Himself into"]
+  zh_hant: 作到……裡面
+  note: "\"wrought into us\" → 作到我們裡面"
+  category: truth
+
+# 13 of 13
+- id: fn-conformed-to
+  en: ["conformed to", "conform us to", "conforms us to", "being conformed"]
+  zh_hant: 模成
+  note: "\"conformed to the death of Christ\" → 模成基督的死"
+  category: truth
+
+# 151 of 156
+- id: fn-natural
+  en: ["natural", "naturally"]
+  zh_hant: 天然的
+  note: "of people: what we are by birth. Of weather or food, or meaning \"of course\": 自然"
+  category: truth
+
+# 17 of 29, else 馨香
+- id: fn-sweet
+  en: ["sweet", "sweeter", "sweetest"]
+  zh_hant: 甜美的
+  note: "of a meeting, fellowship or the Lord; never 有恩"
+  category: truth
+
+# 9 of 11
+- id: fn-doctrine
+  en: ["doctrine", "doctrines"]
+  zh_hant: 道理
+  note: "never 教義"
+  category: truth
+
+# 35 of 50
+- id: fn-ministry-of
+  en: ["his ministry", "my ministry", "our ministry", "their ministry", "Paul's ministry", "Your ministry"]
+  zh_hant: 職事
+  note: "never 事奉, which is service"
+  category: truth
+
+# 12 of 14
+- id: fn-coordination
+  en: ["coordination", "coordinate", "coordinated", "coordinating"]
+  zh_hant: 配搭
+  category: truth
+
+# 7 of 7
+- id: fn-enlighten
+  en: ["enlighten", "enlightens", "enlightened", "enlightening"]
+  zh_hant: 光照
+  note: "never 啟發"
+  category: truth
+
+# 14 of 17
+- id: fn-expose
+  en: ["expose", "exposes", "exposed", "exposing"]
+  zh_hant: 暴露
+  note: "of what is hidden in us; never 揭露"
+  category: truth
+
+# 19 of 42, else 吩咐
+- id: fn-charge-to
+  en: ["charges us", "charged us", "charge us", "charged them", "charged Timothy", "charges the believers"]
+  zh_hant: 囑咐
+  note: "never 呼召, which is call"
+  category: truth
+
+# 17 of 24
+- id: fn-vessel
+  en: ["vessel", "vessels"]
+  zh_hant: 器皿
+  category: truth
+
+# 8 of 8
+- id: fn-shepherd
+  en: ["shepherding", "shepherd one another", "shepherd people", "shepherd the saints", "shepherd them"]
+  zh_hant: 牧養
+  category: truth
