@@ -164,6 +164,7 @@ python -m cue.server --asr replay                     # real translation of samp
 python -m cue.server                                  # live mic per config.toml
 python -m cue.tools devices | bench-asr X.wav | transcribe X.wav --translate
 python -m cue.tools bench-translate [--model M] [--prompt chat|hymt] [--extra JSON]
+python -m cue.tools flame [--baseline OLD.folded]   # flame graph of the engine's Python (profiles/)
 python -m pytest
 cd app && npm install && npx tauri dev                 # the desktop app (engine started for you)
 cargo test --manifest-path app/src-tauri/Cargo.toml    # app tests; UI: node --test "app/ui/tests/*.test.js"

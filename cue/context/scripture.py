@@ -198,6 +198,7 @@ _FOLLOW = [
     re.compile(rf"(?<![\w])(?:in|at|to|and|also|see|read)\s+(?P<ch>{_N})\s+(?P<v1>{_N})\b{_RANGE}"
                rf"{_NOT_A_COUNT}", _I),
 ]
+_DIGIT = re.compile(r"\d")
 _TOO_AMBIGUOUS_ALONE = {"Psalms"}   # "Psalm 23" is a complete citation; "John 3" is not
 
 
@@ -249,7 +250,13 @@ def scan_refs(text: str, ctx: Ref | None = None,
     with a different context."""
     head = normalize_spelled_numbers(text[:new_from])
     text = head + normalize_spelled_numbers(text[new_from:])
-    boundary = len(head)
+    return _scan(text, ctx, len(head))
+
+
+def _scan(text: str, ctx: Ref | None, boundary: int) -> tuple[list[Ref], Ref | None]:
+    """scan_refs on text whose numbers are already digits; boundary is where the new part starts."""
+    if not _DIGIT.search(text):
+        return [], ctx               # every pattern needs a number, and most speech has none
     spans: list[tuple[int, int, re.Match, bool, bool]] = []
     for i, rx in enumerate(_EXPLICIT):
         for m in rx.finditer(text):
@@ -284,7 +291,9 @@ def preload_chapters(text: str, ctx: Ref | None = None) -> list[Ref]:
     everything scan_refs finds, plus "Romans 8" said before its verse number arrives. A wrong
     guess only costs one background page load, so this is looser than scan_refs."""
     norm = normalize_spelled_numbers(text)
-    found = [Ref(r.book, r.zh_book, r.chapter) for r in scan_refs(text, ctx)[0]]
+    if not _DIGIT.search(norm):
+        return []
+    found = [Ref(r.book, r.zh_book, r.chapter) for r in _scan(norm, ctx, 0)[0]]
     for m in _CHAPTER_HINT.finditer(norm):
         en, zh = _ALIAS[re.sub(r"\s+", " ", m.group("book").lower())]
         ch = int(m.group("ch"))

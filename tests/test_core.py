@@ -589,3 +589,19 @@ async def test_whole_chapter_split_across_phrases(packs):
         if ev["type"] == "scripture":
             refs.append(ev["ref"])
     assert refs == ["John 15"]
+
+
+def test_speech_without_a_number_skips_the_reference_patterns(monkeypatch):
+    """Every pattern needs a number, and most updates have none: this runs on each of them."""
+    from cue.context import scripture
+
+    class Never:
+        def finditer(self, text):
+            raise AssertionError("pattern run on text without a number")
+
+    ctx = scan_refs("Romans 8:2")[0][0]
+    monkeypatch.setattr(scripture, "_EXPLICIT", [Never()])
+    monkeypatch.setattr(scripture, "_FOLLOW", [Never()])
+    monkeypatch.setattr(scripture, "_CHAPTER_HINT", Never())
+    assert scan_refs("John says that the Lord loves us", ctx) == ([], ctx)
+    assert scripture.preload_chapters("John says that the Lord loves us", ctx) == []
