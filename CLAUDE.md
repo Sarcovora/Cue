@@ -73,7 +73,8 @@ cue/context/scripture.py    reference detection in any order (scan_refs), follow
                                passage ("verse 18", "chapter 4", bare "1:26" / "also in 1 26"), preload_chapters, Ref.url / neighbours; books.py has names + chapter counts
 cue/web/interpreter.html    interpreter screen: feed, 繁/简, 經文 sidebar with a pool of preloaded frames
 cue/web/context.html        glossary, per-meeting context, ASR corrections, live controls
-packs/base/                 shipped context; packs/edits/glossary.yaml is the app's glossary changes
+packs/base/                 shipped context (footnote_terms.yaml: checked against the Chinese notes,
+                               docs/findings-2026-12-27-church-terms.md); packs/edits/glossary.yaml is the app's glossary changes
                                (committed); packs/user/ is other local context (gitignored);
                                packs/suggestions/ holds suggested terms (footnote_terms.yaml), never
                                loaded: checked ones are added via Settings > Glossary > Import

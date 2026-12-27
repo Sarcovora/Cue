@@ -1,0 +1,855 @@
+# Terms from the publisher's English and Chinese notes, picked by hand from packs/suggestions/footnote_terms.yaml
+# after checking each on the same verses (2026-12-27). The comment: verses whose Chinese note has this wording, of the
+# verses whose English note has the term. Only term pairs, never note text.
+
+# 276 of 278
+- id: fn-new-testament
+  en: ["new testament"]
+  zh_hant: 新約
+  category: truth
+
+# 132 of 134
+- id: fn-old-testament
+  en: ["old testament"]
+  zh_hant: 舊約
+  category: truth
+
+# 49 of 49
+- id: fn-new-covenant
+  en: ["new covenant"]
+  zh_hant: 新約
+  category: truth
+
+# 22 of 22
+- id: fn-old-covenant
+  en: ["old covenant"]
+  zh_hant: 舊約
+  category: truth
+
+# 34 of 34
+- id: fn-new-creation
+  en: ["new creation"]
+  zh_hant: 新造
+  category: truth
+
+# 40 of 40
+- id: fn-old-creation
+  en: ["old creation"]
+  zh_hant: 舊造
+  category: truth
+
+# 27 of 27
+- id: fn-new-man
+  en: ["new man"]
+  zh_hant: 新人
+  category: truth
+
+# 6 of 6
+- id: fn-first-man
+  en: ["first man"]
+  zh_hant: 頭一個人
+  category: truth
+
+# 7 of 7
+- id: fn-second-man
+  en: ["second man"]
+  zh_hant: 第二個人
+  category: truth
+
+# 6 of 6
+- id: fn-last-adam
+  en: ["last adam"]
+  zh_hant: 末後的亞當
+  category: truth
+
+# 15 of 15
+- id: fn-natural-strength
+  en: ["natural strength"]
+  zh_hant: 天然的力量
+  category: truth
+
+# 10 of 13
+- id: fn-crucified-christ
+  en: ["crucified christ"]
+  zh_hant: 釘十字架的基督
+  category: truth
+
+# 38 of 47
+- id: fn-resurrected-christ
+  en: ["resurrected christ"]
+  zh_hant: 復活的基督
+  category: truth
+
+# 19 of 22
+- id: fn-ascended-christ
+  en: ["ascended christ"]
+  zh_hant: 升天的基督
+  category: truth
+
+# 9 of 10
+- id: fn-pneumatic-christ
+  en: ["pneumatic christ"]
+  zh_hant: 是靈的基督
+  category: truth
+
+# 6 of 7
+- id: fn-individual-christ
+  en: ["individual christ"]
+  zh_hant: 個人的基督
+  category: truth
+
+# 8 of 11
+- id: fn-corporate-expression
+  en: ["corporate expression"]
+  zh_hant: 團體的彰顯
+  category: truth
+
+# 6 of 7
+- id: fn-enlargement-of-christ
+  en: ["enlargement of christ"]
+  zh_hant: 基督的擴大
+  category: truth
+
+# 6 of 8
+- id: fn-gain-christ
+  en: ["gain christ"]
+  zh_hant: 贏得基督
+  category: truth
+
+# 6 of 6
+- id: fn-magnify-christ
+  en: ["magnify christ"]
+  zh_hant: 顯大基督
+  category: truth
+
+# 17 of 21
+- id: fn-experience-christ
+  en: ["experience christ"]
+  zh_hant: 經歷基督
+  category: truth
+
+# 7 of 8
+- id: fn-partake-of-christ
+  en: ["partake of christ"]
+  zh_hant: 有分於基督
+  category: truth
+
+# 24 of 26
+- id: fn-cross-of-christ
+  en: ["cross of christ"]
+  zh_hant: 基督的十字架
+  category: truth
+
+# 12 of 17
+- id: fn-resurrection-of-christ
+  en: ["resurrection of christ"]
+  zh_hant: 基督的復活
+  category: truth
+
+# 31 of 37
+- id: fn-resurrection-life
+  en: ["resurrection life"]
+  zh_hant: 復活的生命
+  category: truth
+
+# 7 of 7
+- id: fn-crucified-with-christ
+  en: ["crucified with christ"]
+  zh_hant: 與基督同釘十字架
+  category: truth
+
+# 14 of 14
+- id: fn-christ-and-the-church
+  en: ["christ and the church"]
+  zh_hant: 基督與召會
+  category: truth
+
+# 13 of 15
+- id: fn-christ-s-humanity
+  en: ["christ's humanity"]
+  zh_hant: 基督的人性
+  category: truth
+
+# 7 of 8
+- id: fn-deity-of-christ
+  en: ["deity of christ"]
+  zh_hant: 基督的神格
+  category: truth
+
+# 24 of 33
+- id: fn-christ-s-redemption
+  en: ["christ's redemption"]
+  zh_hant: 基督的救贖
+  category: truth
+
+# 16 of 17
+- id: fn-spirit-of-christ
+  en: ["spirit of christ"]
+  zh_hant: 基督的靈
+  category: truth
+
+# 6 of 6
+- id: fn-spirit-of-reality
+  en: ["spirit of reality"]
+  zh_hant: 實際的靈
+  category: truth
+
+# 10 of 10
+- id: fn-indwelling-spirit
+  en: ["indwelling spirit"]
+  zh_hant: 內住的靈
+  category: truth
+
+# 6 of 6
+- id: fn-eternal-spirit
+  en: ["eternal spirit"]
+  zh_hant: 永遠的靈
+  category: truth
+
+# 21 of 26
+- id: fn-regenerated-spirit
+  en: ["regenerated spirit"]
+  zh_hant: 重生的靈
+  category: truth
+
+# 48 of 48
+- id: fn-god-the-father
+  en: ["god the father"]
+  zh_hant: 父神
+  category: truth
+
+# 10 of 11
+- id: fn-god-the-son
+  en: ["god the son"]
+  zh_hant: 子神
+  category: truth
+
+# 12 of 15
+- id: fn-god-the-spirit
+  en: ["god the spirit"]
+  zh_hant: 靈神
+  category: truth
+
+# 21 of 24
+- id: fn-embodiment-of-god
+  en: ["embodiment of god"]
+  zh_hant: 具體化身
+  category: truth
+
+# 6 of 8
+- id: fn-embodied-in-christ
+  en: ["embodied in christ"]
+  zh_hant: 具體化身在基督裡
+  category: truth
+
+# 16 of 22
+- id: fn-express-god
+  en: ["express god"]
+  zh_hant: 彰顯神
+  category: truth
+
+# 8 of 10
+- id: fn-enemy-of-god
+  en: ["enemy of god"]
+  zh_hant: 神的仇敵
+  category: truth
+
+# 5 of 7
+- id: fn-eternal-plan
+  en: ["eternal plan"]
+  zh_hant: 神永遠的計畫
+  category: truth
+
+# 14 of 14
+- id: fn-love-god
+  en: ["love god"]
+  zh_hant: 愛神
+  category: truth
+
+# 8 of 9
+- id: fn-love-the-lord
+  en: ["love the lord"]
+  zh_hant: 愛主
+  category: truth
+
+# 8 of 8
+- id: fn-love-one-another
+  en: ["love one another"]
+  zh_hant: 彼此相愛
+  category: truth
+
+# 13 of 14
+- id: fn-know-god
+  en: ["know god"]
+  zh_hant: 認識神
+  category: truth
+
+# 13 of 14
+- id: fn-enjoy-god
+  en: ["enjoy god"]
+  zh_hant: 享受神
+  category: truth
+
+# 16 of 17
+- id: fn-contact-god
+  en: ["contact god"]
+  zh_hant: 接觸神
+  category: truth
+
+# 24 of 30
+- id: fn-serve-god
+  en: ["serve god"]
+  zh_hant: 事奉神
+  category: truth
+
+# 6 of 6
+- id: fn-serving-god
+  en: ["serving god"]
+  zh_hant: 事奉神
+  category: truth
+
+# 16 of 17
+- id: fn-worship-god
+  en: ["worship god"]
+  zh_hant: 敬拜神
+  category: truth
+
+# 6 of 6
+- id: fn-trust-in-god
+  en: ["trust in god"]
+  zh_hant: 信靠
+  category: truth
+
+# 6 of 6
+- id: fn-speaking-for-god
+  en: ["speaking for god"]
+  zh_hant: 為神說話
+  category: truth
+
+# 5 of 7
+- id: fn-speak-forth
+  en: ["speak forth"]
+  zh_hant: 申言
+  category: truth
+
+# 18 of 22
+- id: fn-children-of-god
+  en: ["children of god"]
+  zh_hant: 神的兒女
+  category: truth
+
+# 21 of 22
+- id: fn-son-of-man
+  en: ["son of man"]
+  zh_hant: 人子
+  category: truth
+
+# 7 of 9
+- id: fn-son-of-david
+  en: ["son of david"]
+  zh_hant: 大衛的子孫
+  category: truth
+
+# 21 of 22
+- id: fn-servant-of-jehovah
+  en: ["servant of jehovah"]
+  zh_hant: 耶和華的僕人
+  category: truth
+
+# 13 of 13
+- id: fn-angel-of-jehovah
+  en: ["angel of jehovah"]
+  zh_hant: 耶和華的使者
+  category: truth
+
+# 42 of 45
+- id: fn-people-of-israel
+  en: ["people of israel"]
+  zh_hant: 以色列人
+  category: truth
+
+# 159 of 161
+- id: fn-children-of-israel
+  en: ["children of israel"]
+  zh_hant: 以色列人
+  category: truth
+
+# 30 of 34
+- id: fn-kingdom-people
+  en: ["kingdom people"]
+  zh_hant: 國度子民
+  category: truth
+
+# 22 of 22
+- id: fn-kingdom-age
+  en: ["kingdom age"]
+  zh_hant: 國度時代
+  category: truth
+
+# 18 of 19
+- id: fn-church-age
+  en: ["church age"]
+  zh_hant: 召會時代
+  category: truth
+
+# 20 of 25
+- id: fn-coming-kingdom
+  en: ["coming kingdom"]
+  zh_hant: 要來的國度
+  category: truth
+
+# 23 of 23
+- id: fn-millennial-kingdom
+  en: ["millennial kingdom"]
+  zh_hant: 千年國
+  category: truth
+
+# 52 of 53
+- id: fn-great-tribulation
+  en: ["great tribulation"]
+  zh_hant: 大災難
+  category: truth
+
+# 7 of 7
+- id: fn-judgment-seat-of-christ
+  en: ["judgment seat of christ"]
+  zh_hant: 審判臺
+  category: truth
+
+# 11 of 13
+- id: fn-lord-s-coming-back
+  en: ["lord's coming back"]
+  zh_hant: 主回來
+  category: truth
+
+# 29 of 29
+- id: fn-new-heaven-and-new-earth
+  en: ["new heaven and new earth"]
+  zh_hant: 新天新地
+  category: truth
+
+# 19 of 19
+- id: fn-lake-of-fire
+  en: ["lake of fire"]
+  zh_hant: 火湖
+  category: truth
+
+# 25 of 25
+- id: fn-holy-city
+  en: ["holy city"]
+  zh_hant: 聖城
+  category: truth
+
+# 36 of 36
+- id: fn-holy-of-holies
+  en: ["holy of holies"]
+  zh_hant: 至聖所
+  category: truth
+
+# 19 of 26
+- id: fn-holy-place
+  en: ["holy place"]
+  zh_hant: 聖所
+  category: truth
+
+# 53 of 53
+- id: fn-high-priest
+  en: ["high priest"]
+  zh_hant: 大祭司
+  category: truth
+
+# 8 of 8
+- id: fn-expiation-cover
+  en: ["expiation cover"]
+  zh_hant: 遮罪蓋
+  category: truth
+
+# 16 of 16
+- id: fn-incense-altar
+  en: ["incense altar"]
+  zh_hant: 香壇
+  category: truth
+
+# 67 of 67
+- id: fn-burnt-offering
+  en: ["burnt offering"]
+  zh_hant: 燔祭
+  category: truth
+
+# 63 of 63
+- id: fn-sin-offering
+  en: ["sin offering"]
+  zh_hant: 贖罪祭
+  category: truth
+
+# 26 of 26
+- id: fn-trespass-offering
+  en: ["trespass offering"]
+  zh_hant: 贖愆祭
+  category: truth
+
+# 27 of 27
+- id: fn-peace-offering
+  en: ["peace offering"]
+  zh_hant: 平安祭
+  category: truth
+
+# 10 of 10
+- id: fn-wave-offering
+  en: ["wave offering"]
+  zh_hant: 搖祭
+  category: truth
+
+# 11 of 11
+- id: fn-heave-offering
+  en: ["heave offering"]
+  zh_hant: 舉祭
+  category: truth
+
+# 7 of 7
+- id: fn-drink-offering
+  en: ["drink offering"]
+  zh_hant: 奠祭
+  category: truth
+
+# 11 of 14
+- id: fn-passover-lamb
+  en: ["passover lamb"]
+  zh_hant: 逾越節的羊羔
+  category: truth
+
+# 6 of 6
+- id: fn-bread-of-the-presence
+  en: ["bread of the presence"]
+  zh_hant: 陳設餅
+  category: truth
+
+# 13 of 14
+- id: fn-promised-land
+  en: ["promised land"]
+  zh_hant: 應許之地
+  category: truth
+
+# 7 of 7
+- id: fn-year-of-jubilee
+  en: ["year of jubilee"]
+  zh_hant: 禧年
+  category: truth
+
+# 18 of 18
+- id: fn-precious-stones
+  en: ["precious stones"]
+  zh_hant: 寶石
+  category: truth
+
+# 6 of 6
+- id: fn-precious-materials
+  en: ["precious materials"]
+  zh_hant: 寶貴的材料
+  category: truth
+
+# 9 of 10
+- id: fn-precious-blood
+  en: ["precious blood"]
+  zh_hant: 寶血
+  category: truth
+
+# 19 of 21
+- id: fn-divine-light
+  en: ["divine light"]
+  zh_hant: 神聖的光
+  category: truth
+
+# 10 of 11
+- id: fn-divine-love
+  en: ["divine love"]
+  zh_hant: 神聖的愛
+  category: truth
+
+# 5 of 5
+- id: fn-divine-essence
+  en: ["divine essence"]
+  zh_hant: 神聖的素質
+  category: truth
+
+# 4 of 5
+- id: fn-light-of-life
+  en: ["light of life"]
+  zh_hant: 生命的光
+  category: truth
+
+# 12 of 13
+- id: fn-source-of-life
+  en: ["source of life"]
+  zh_hant: 生命的源頭
+  category: truth
+
+# 12 of 14
+- id: fn-life-and-nature
+  en: ["life and nature"]
+  zh_hant: 生命和性情
+  category: truth
+
+# 10 of 10
+- id: fn-grow-in-life
+  en: ["grow in life"]
+  zh_hant: 長大
+  category: truth
+
+# 6 of 6
+- id: fn-river-of-water-of-life
+  en: ["river of water of life"]
+  zh_hant: 生命水的河
+  category: truth
+
+# 11 of 11
+- id: fn-tree-of-the-knowledge-of-good-and-evil
+  en: ["tree of the knowledge of good and evil"]
+  zh_hant: 善惡知識樹
+  category: truth
+
+# 15 of 15
+- id: fn-knowledge-of-good-and-evil
+  en: ["knowledge of good and evil"]
+  zh_hant: 善惡知識
+  category: truth
+
+# 8 of 11
+- id: fn-put-to-death
+  en: ["put to death"]
+  zh_hant: 治死
+  category: truth
+
+# 5 of 5
+- id: fn-putting-off
+  en: ["putting off"]
+  zh_hant: 脫去
+  category: truth
+
+# 15 of 15
+- id: fn-man-s-fall
+  en: ["man's fall"]
+  zh_hant: 墮落
+  category: truth
+
+# 13 of 13
+- id: fn-human-race
+  en: ["human race"]
+  zh_hant: 人類
+  category: truth
+
+# 19 of 21
+- id: fn-human-nature
+  en: ["human nature"]
+  zh_hant: 人性
+  category: truth
+
+# 5 of 7
+- id: fn-fallen-people
+  en: ["fallen people"]
+  zh_hant: 墮落的人
+  category: truth
+
+# 5 of 7
+- id: fn-subjective-experience
+  en: ["subjective experience"]
+  zh_hant: 主觀的經歷
+  category: truth
+
+# 5 of 6
+- id: fn-mutual-dwelling
+  en: ["mutual dwelling"]
+  zh_hant: 相互的居所
+  category: truth
+
+# 7 of 9
+- id: fn-dwelling-place-of-god
+  en: ["dwelling place of god"]
+  zh_hant: 神的居所
+  category: truth
+
+# 12 of 12
+- id: fn-spiritual-house
+  en: ["spiritual house"]
+  zh_hant: 屬靈的殿
+  category: truth
+
+# 10 of 10
+- id: fn-central-thought
+  en: ["central thought"]
+  zh_hant: 中心思想
+  category: truth
+
+# 6 of 6
+- id: fn-deputy-authority
+  en: ["deputy authority"]
+  zh_hant: 代表權柄
+  category: truth
+
+# 6 of 6
+- id: fn-head-covering
+  en: ["head covering"]
+  zh_hant: 蒙頭
+  category: truth
+
+# 7 of 7
+- id: fn-fig-tree
+  en: ["fig tree"]
+  zh_hant: 無花果樹
+  category: truth
+
+# 6 of 6
+- id: fn-wedding-feast
+  en: ["wedding feast"]
+  zh_hant: 婚筵
+  category: truth
+
+# 5 of 5
+- id: fn-mortal-body
+  en: ["mortal body"]
+  zh_hant: 必死的身體
+  category: truth
+
+# 8 of 8
+- id: fn-redemption-of-our-body
+  en: ["redemption of our body"]
+  zh_hant: 身體得贖
+  category: truth
+
+# 6 of 8
+- id: fn-justified-by-god
+  en: ["justified by god"]
+  zh_hant: 蒙神稱義
+  category: truth
+
+# 13 of 14
+- id: fn-reconciled-to-god
+  en: ["reconciled to god"]
+  zh_hant: 與神和好
+  category: truth
+
+# 12 of 13
+- id: fn-accepted-by-god
+  en: ["accepted by god"]
+  zh_hant: 蒙神悅納
+  category: truth
+
+# 10 of 11
+- id: fn-righteousness-of-god
+  en: ["righteousness of god"]
+  zh_hant: 神的義
+  category: truth
+
+# 53 of 64
+- id: fn-word-of-god
+  en: ["word of god"]
+  zh_hant: 神的話
+  category: truth
+
+# 22 of 22
+- id: fn-john-the-baptist
+  en: ["john the baptist"]
+  zh_hant: 施浸者約翰
+  category: truth
+
+# 36 of 36
+- id: fn-apostle-paul
+  en: ["apostle paul"]
+  zh_hant: 使徒保羅
+  category: truth
+
+# 7 of 7
+- id: fn-twelve-apostles
+  en: ["twelve apostles"]
+  zh_hant: 十二使徒
+  category: truth
+
+# 8 of 9
+- id: fn-minor-prophets
+  en: ["minor prophets"]
+  zh_hant: 小申言者書
+  category: truth
+
+# 8 of 9
+- id: fn-four-gospels
+  en: ["four gospels"]
+  zh_hant: 四福音
+  category: truth
+
+# 5 of 6
+- id: fn-life-study-of-genesis
+  en: ["life-study of genesis"]
+  zh_hant: 創世記生命讀經
+  category: truth
+
+# 20 of 20
+- id: fn-day-of-pentecost
+  en: ["day of pentecost"]
+  zh_hant: 五旬節
+  category: truth
+
+# 10 of 10
+- id: fn-speaking-in-tongues
+  en: ["speaking in tongues"]
+  zh_hant: 說方言
+  category: truth
+
+# 17 of 21
+- id: fn-ten-commandments
+  en: ["ten commandments"]
+  zh_hant: 十誡
+  category: truth
+
+# 54 of 74
+- id: fn-believers-in-christ
+  en: ["believers in christ"]
+  zh_hant: 在基督裡的信徒
+  category: truth
+
+# 53 of 55
+- id: fn-mind
+  en: ["our mind", "the mind", "his mind", "our minds"]
+  zh_hant: 心思
+  note: "the thinking part of the soul; never 心, which is heart"
+  category: truth
+
+# all 56
+- id: fn-soul
+  en: ["our soul", "the soul", "his soul", "our souls"]
+  zh_hant: 魂
+  note: "never 靈魂"
+  category: truth
+
+# 2 of 5
+- id: fn-transfuse
+  en: ["transfuse", "transfused", "transfusing", "transfusion"]
+  zh_hant: 灌輸
+  category: truth
+  review: true
+
+# 32 of 32
+- id: fn-saturate
+  en: ["saturate", "saturated", "saturating"]
+  zh_hant: 浸透
+  category: truth
+
+# 80 of 102
+- id: fn-constitute
+  en: ["constituted", "constitution", "constituting"]
+  zh_hant: 構成
+  category: truth
+  review: true
+
+# 2 of 2
+- id: fn-honor-god
+  en: ["honor God", "honors God", "honoring God"]
+  zh_hant: 尊重神
+  note: "never 榮耀神, which is glorify God"
+  category: truth
+  review: true
+
+# 3 of 3
+- id: fn-honor-parents
+  en: ["honoring one's parents", "honor our parents", "honor your parents", "honor their parents", "honoring our parents"]
+  zh_hant: 孝敬父母
+  category: truth
