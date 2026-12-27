@@ -196,7 +196,7 @@
   review: true
 
 - id: seven-spirits
-  en: [the seven Spirits, seven Spirits, sevenfold intensified Spirit]
+  en: [the seven Spirits, seven Spirits]
   zh_hant: 七靈
   category: truth
   review: true
@@ -277,10 +277,9 @@
   review: true
 
 - id: human-spirit
-  en: [the human spirit, our spirit, human spirit]
+  en: [the human spirit, human spirit]
   zh_hant: 人的靈
   es: el espíritu humano
-  note: "our spirit → 我們的靈"
   category: truth
   review: true
 
@@ -292,11 +291,10 @@
 
 - id: organic
   en: [organic]
-  zh_hant: 有機的
+  zh_hant: 生機的
   es: orgánico
-  note: "organic salvation → 有機的救恩"
+  note: "never 有機的; organic union → 生機的聯結, organic salvation → 生機的救恩"
   category: truth
-  review: true
 
 - id: lords-recovery
   en: [the Lord's recovery, Lord's recovery, the recovery]
@@ -334,9 +332,9 @@
 
 - id: glorification
   en: [glorification, glorified]
-  zh_hant: 榮化
+  zh_hant: 得榮
   es: glorificación
-  note: "as a stage of God's complete salvation"
+  note: "as a stage of God's complete salvation; 'was glorified' → 得了榮耀"
   category: truth
   review: true
 
@@ -425,7 +423,7 @@
 
 - id: lords-table
   en: [the Lord's table, Lord's table]
-  zh_hant: 主的桌子
+  zh_hant: 主的筵席
   es: la mesa del Señor
   category: practice
   review: true
@@ -492,3 +490,188 @@
   zh_hant: 哦，主耶穌
   es: Oh Señor Jesús
   category: exclamation
+
+# ---------------- checked against the publisher's Chinese notes (2026-12-27) ----------------
+# The comment says in how many verses whose English note has the term the Chinese note has this
+# wording. Entries marked review: true had too few notes to settle it.
+
+# 60 of 89 uses are on verses with "our spirit"
+- id: our-spirit
+  en: [our spirit]
+  zh_hant: 我們的靈
+  category: truth
+
+# 3 of 9; the others use 運用
+- id: exercise-our-spirit
+  en: [exercise our spirit, exercising our spirit, exercised our spirit]
+  zh_hant: 操練我們的靈
+  category: truth
+  review: true
+
+# 4 of 4 have 七倍加強
+- id: sevenfold-intensified-spirit
+  en: [the sevenfold intensified Spirit, sevenfold intensified Spirit, sevenfold-intensified]
+  zh_hant: 七倍加強的靈
+  category: truth
+
+# 9 of 9 have 追測不盡
+- id: unsearchable-riches
+  en: [the unsearchable riches of Christ, unsearchable riches of Christ, unsearchable riches]
+  zh_hant: 基督那追測不盡的豐富
+  category: truth
+
+# 9 of 10 for the fear of God; few notes say revere
+- id: revere-god
+  en: [revere God, revering God, revered God, reveres God]
+  zh_hant: 敬畏神
+  note: "never 敬拜, which is worship; revere Him → 敬畏祂"
+  category: truth
+  review: true
+
+# 9 of 10
+- id: fear-of-god
+  en: [the fear of God, fear God, fearing God, the fear of Jehovah, fear Jehovah, the fear of the Lord]
+  zh_hant: 敬畏神
+  note: "the fear of Jehovah → 敬畏耶和華; where it explains revere, say 懼怕神, so as not to repeat 敬畏"
+  category: truth
+
+# 49 of 63
+- id: terminate
+  en: [terminate, terminated, terminates, terminating, termination]
+  zh_hant: 了結
+  note: "never 終結"
+  category: truth
+
+# 10 of 11
+- id: germinate
+  en: [germination, germinate, germinates, germinated]
+  zh_hant: 新生的起頭
+  note: "never 發芽; resurrection germinates → 復活帶來新生的起頭"
+  category: truth
+
+# as in 經過過程並終極完成的三一神
+- id: processed
+  en: [processed Triune God, the processed Triune God]
+  zh_hant: 經過過程的三一神
+  category: truth
+
+# 49 of 84 uses are on verses with person; 位格 is almost never used
+- id: our-person
+  en: [our person, as our person, His person]
+  zh_hant: 人位
+  note: "person as the one living in us → 人位, never 位格"
+  category: truth
+
+# 9 of 12
+- id: bountiful-supply
+  en: [the bountiful supply, bountiful supply]
+  zh_hant: 全備的供應
+  category: truth
+
+# 11 of 16
+- id: natural-man
+  en: [the natural man, our natural man, natural man]
+  zh_hant: 天然的人
+  note: "never 本性"
+  category: truth
+
+# 29 of 30
+- id: old-man
+  en: [the old man, our old man]
+  zh_hant: 舊人
+  category: truth
+
+# 4 of 14; self is 己
+- id: deny-the-self
+  en: [deny the self, deny ourselves, denying the self, denying himself, deny himself, denying ourselves]
+  zh_hant: 否認己
+  category: truth
+  review: true
+
+# 16 of 23
+- id: human-living
+  en: [human living]
+  zh_hant: 人性生活
+  category: truth
+
+# 6 of 44 have 為人生活
+- id: proper-human-life
+  en: [a proper human life, proper human life]
+  zh_hant: 正當的為人生活
+  note: "life here is living (生活), not 生命"
+  category: truth
+  review: true
+
+# 47 of 52 have 消極, none 負面
+- id: negative-side
+  en: [on the negative side, the negative side, negative aspect]
+  zh_hant: 消極方面
+  note: "never 負面"
+  category: truth
+
+# 29 of 39 have 積極
+- id: positive-side
+  en: [on the positive side, the positive side, positive aspect]
+  zh_hant: 積極方面
+  note: "never 正面"
+  category: truth
+
+# 28 of 29 have 初熟
+- id: firstfruits
+  en: [the firstfruits, firstfruits, the firstfruit, firstfruit]
+  zh_hant: 初熟的果子
+  category: truth
+
+# 7 of 9
+- id: resurrection-power
+  en: [the power of resurrection, power of resurrection, resurrection power]
+  zh_hant: 復活的大能
+  category: truth
+
+# 7 of 9
+- id: person-and-work
+  en: [the person and work of Christ, Christ's person and work, person and work]
+  zh_hant: 身位和工作
+  category: truth
+
+# 2 of 2
+- id: stewardship
+  en: [stewardship]
+  zh_hant: 管家的職分
+  category: truth
+  review: true
+
+# no notes use it
+- id: discretion
+  en: [discretion]
+  zh_hant: 明辨
+  note: "sound judgment in conduct; never 審判, which is judging"
+  category: truth
+  review: true
+
+# 130 of 130 uses, never 團契
+- id: fellowship
+  en: [the fellowship, fellowship, fellowshipping, fellowshipped]
+  zh_hant: 交通
+  note: "never 團契; fellowship with the Lord → 與主交通"
+  category: truth
+
+# 22 of 42; the others are the tent of meeting (會幕)
+- id: meetings
+  en: [the meetings, the meeting, our meetings, church meetings, church meeting]
+  zh_hant: 聚會
+  note: "coming to the meetings → 來聚會; the gathering, not 召會, which is the church"
+  category: practice
+
+# 31 of 35
+- id: processed-alone
+  en: [processed]
+  zh_hant: 經過過程的
+  note: "of God or the Spirit; never 被處理的"
+  category: truth
+
+# 105 of 107
+- id: all-inclusive
+  en: [all-inclusive]
+  zh_hant: 包羅萬有的
+  category: truth

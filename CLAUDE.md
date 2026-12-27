@@ -73,7 +73,8 @@ cue/context/scripture.py    reference detection in any order (scan_refs), follow
                                passage ("verse 18", "chapter 4", bare "1:26" / "also in 1 26"), preload_chapters, Ref.url / neighbours; books.py has names + chapter counts
 cue/web/interpreter.html    interpreter screen: feed, 繁/简, 經文 sidebar with a pool of preloaded frames
 cue/web/context.html        glossary, per-meeting context, ASR corrections, live controls
-packs/base/                 shipped context; packs/edits/glossary.yaml is the app's glossary changes
+packs/base/                 shipped context (footnote_terms.yaml: checked against the Chinese notes,
+                               docs/findings-2026-12-27-church-terms.md); packs/edits/glossary.yaml is the app's glossary changes
                                (committed); packs/user/ is other local context (gitignored);
                                packs/suggestions/ holds suggested terms (footnote_terms.yaml), never
                                loaded: checked ones are added via Settings > Glossary > Import
@@ -87,6 +88,9 @@ cue/flame.py                flame graphs of the engine (python -m cue.tools flam
 cue/context/transfer.py     glossary export, import preview and apply (for Settings > Glossary)
 cue/context/review.py       Settings > Review queue: footnote suggestions + weekly outline terms,
                                rejections in packs/edits/review.yaml (committed); app/ui/settings-review.js
+bench/                      translation testbench (bench/README.md): written messages through the real pipeline,
+                               speed report, warnings, blind sheet for interpreters; not used by the app.
+                               Its messages and results live in packs/user/bench/ (LSM text, never committed)
 docs/protocol.md            the shell <-> engine contract (launch, ready line, token, /audio, events)
 ```
 
@@ -177,6 +181,7 @@ python -m cue.server                                  # live mic per config.toml
 python -m cue.tools devices | bench-asr X.wav | transcribe X.wav --translate
 python -m cue.tools bench-translate [--model M] [--prompt chat|hymt] [--extra JSON]
 python -m cue.tools flame [--baseline OLD.folded]   # flame graph of the engine's Python (profiles/)
+python -m bench run --quick --pace balanced natural   # translation testbench (bench/README.md)
 python -m pytest
 cd app && npm install && npx tauri dev                 # the desktop app (engine started for you)
 cargo test --manifest-path app/src-tauri/Cargo.toml    # app tests; UI: node --test "app/ui/tests/*.test.js"
