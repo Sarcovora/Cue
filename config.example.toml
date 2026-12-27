@@ -16,7 +16,7 @@ endpoint_ms = 1200
 # --- translation ---
 translator = "openai"     # openai = local model via Ollama (or any OpenAI-compatible server) | mock
 targets = ["zh"]          # add "es" when Spanish testers are ready
-profile = "balanced"      # fast | balanced | natural | accurate
+profile = "balanced"      # fast | balanced | natural | flow-fast | flow | accurate
 
 # Local translation model (runs on this computer; no internet or API key needed)
 openai_base_url = "http://localhost:11434/v1"

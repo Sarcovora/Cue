@@ -87,7 +87,7 @@ def render(results: list[dict], msgs: dict) -> str:
         out.append(row)
     out += ["", "Times after \"wait for words\" start when the phrase is sent to the model."]
     if live:
-        out.append(f"\"Behind the speaker\": from a word being spoken to its phrase being complete, with {AUDIO_S} s "
+        out.append(f"\"Behind the speaker\": from a word being spoken to the matching place in the Chinese being on screen, with {AUDIO_S} s "
                    "added as an estimate for the microphone and recognizer. \"Slows down\": last third of a "
                    "message against its first third.")
     else:

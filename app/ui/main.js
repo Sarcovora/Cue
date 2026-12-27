@@ -279,6 +279,7 @@ function handle(ev) {
     }
     case "delta": {
       const k = lineKey(port, ev.id), s = segs.get(k); if (!s) return;
+      if (ev.src) s.src = ev.src;               // a line that grows (pace "flow")
       s.out[ev.target] = { text: ev.text, hans: ev.hans, done: ev.done, error: ev.error };
       if (ev.target === targets[0]) render(k);
       break;

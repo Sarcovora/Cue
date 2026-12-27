@@ -7,6 +7,9 @@ the translator less to work with. Profiles:
   balanced  commit every ~6 words, split on clause punctuation after 4+ words  (default)
   natural   commit at breaks in the sentence (before "that", "because", "but", ...), 4 to 10 words:
             a little slower than balanced, but the pieces make sense on their own
+  flow      not cut for translation: the whole sentence is translated again at every update (cue/flow.py).
+            The natural cuts are still made, for finding scripture references, and are the pace itself
+            when the model cannot continue a translation. flow-fast shows text sooner, a little less accurate.
   accurate  wait for sentence ends (or ~12 words)
 
 A word is "stable" once the recognizer has moved past it (a later word exists) or it carries
@@ -44,12 +47,15 @@ class Profile:
     clause_min: int   # minimum words before a clause-punctuation split
     silence_ms: int   # flush everything (including the unstable last word) after this much quiet
     natural: bool = False   # cut at breaks in the sentence; `eager` is then the longest wait
+    flow: int = 0          # cue/flow.py instead of cuts: how many updates in a row must agree
 
 
 PROFILES = {
     "fast": Profile("fast", eager=3, clause_min=2, silence_ms=450),
     "balanced": Profile("balanced", eager=6, clause_min=4, silence_ms=650),
     "natural": Profile("natural", eager=10, clause_min=3, silence_ms=650, natural=True),
+    "flow": Profile("flow", eager=10, clause_min=3, silence_ms=650, natural=True, flow=3),
+    "flow-fast": Profile("flow-fast", eager=10, clause_min=3, silence_ms=650, natural=True, flow=2),
     "accurate": Profile("accurate", eager=12, clause_min=8, silence_ms=900),
 }
 
@@ -108,6 +114,10 @@ class Segmenter:
         out = self._flush()
         self.words, self.committed = [], 0
         return out
+
+    def finish_words(self) -> list[str]:
+        """Count everything heard so far as used, but stay in the utterance."""
+        return self._flush()
 
     # ---- state ----
     @property

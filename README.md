@@ -133,6 +133,8 @@ tune the glossary and the speech corrections before going live. You can also set
 | `fast`     | every ~3 words, splits at any comma               | lowest lag, choppier phrasing            |
 | `balanced` | every ~6 words, or at a clause/sentence end       | default                                  |
 | `natural`  | breaks in the sentence, 4 to 10 words             | reads better, ~0.4 s more lag            |
+| `flow-fast` | nothing is cut: one growing line per sentence    | quicker and better than `balanced`       |
+| `flow`     | the same, but surer before it shows a word        | reads best of these; as quick as `natural` |
 | `accurate` | sentence ends (or ~12 words)                      | best phrasing, roughly 2 s more lag      |
 
 Switch live from the `/context` page. The speech model adds about 0.6 s (it works in 560 ms chunks).

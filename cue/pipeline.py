@@ -13,7 +13,8 @@ from .chinese import tw2sp
 from .config import Config
 from .context.scripture import Ref, ScriptureStore, preload_chapters, scan_refs
 from .context.store import ContextStore
-from .segmenter import PROFILES, Segmenter
+from .flow import MIN_WORDS, Agreement, FlowWords
+from .segmenter import PROFILES, Segmenter, is_sentence_end
 from .translate.backends import Translator
 from .translate.prompts import TranslateRequest
 
@@ -50,6 +51,8 @@ class Hub:
             while len(self.order) > self.keep:
                 self.segments.pop(self.order.popleft(), None)
         elif t == "delta" and ev["id"] in self.segments:
+            if "src" in ev:                       # flow: the line's English grows too
+                self.segments[ev["id"]]["src"] = ev["src"]
             self.segments[ev["id"]]["out"][ev["target"]] = {
                 k: ev[k] for k in ("text", "hans", "done", "error") if k in ev}
         elif t == "partial":
@@ -84,6 +87,67 @@ class Seg:
     done: dict[str, bool] = field(default_factory=dict)
 
 
+class _Flow:
+    """The open sentence of one target language (pace "flow", see cue/flow.py)."""
+
+    def __init__(self, pipe: "Pipeline", target: str, lines: dict[int, Seg]):
+        self.pipe, self.target = pipe, target
+        self.lines = lines                # sentence number -> its line on screen, for all languages
+        self.words = FlowWords()
+        self.index = 0                    # of the open sentence
+        self.open()
+        self.dirty = self.pause = self.stop = False
+        self.task: asyncio.Task | None = None
+
+    def open(self) -> None:
+        self.agree, self.sent = Agreement(self.pipe.seg.profile.flow or 3), 0
+
+    def kick(self, pause: bool = False, stop: bool = False) -> None:
+        """There is something new. While a translation runs, updates only add up to one more."""
+        self.dirty, self.pause, self.stop = True, self.pause or pause, self.stop or stop
+        if self.task is None or self.task.done():
+            self.task = asyncio.create_task(self._work())
+            self.pipe.tasks.add(self.task)
+            self.task.add_done_callback(self.pipe.tasks.discard)
+
+    async def _work(self) -> None:
+        while self.dirty:
+            self.dirty = False
+            pause, stop, self.pause, self.stop = self.pause, self.stop, False, False
+            while True:
+                text, closed = self.words.next(self.sent)
+                last = stop and not closed
+                if text and (closed or pause or last or len(text.split()) >= MIN_WORDS):
+                    await self._translate(text, closed or last, pause)
+                if not closed:
+                    break
+
+    async def _translate(self, text: str, close: bool, pause: bool) -> None:
+        pipe, n, t0 = self.pipe, len(text.split()), self.pipe.clock()
+        ended = close and is_sentence_end(text.split()[-1])
+        error = None
+        try:
+            more = await pipe.translator.draft(pipe.flow_request(self, text), self.agree.shown, ended)
+            self.agree.update(self.agree.shown + more, ended, pause or close)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            error = type(e).__name__
+            print(f"[translate] sentence {self.index} {self.target}: {e!r}")
+        ms = (pipe.clock() - t0) * 1000
+        pipe.metrics.append(m := {"id": self.index, "target": self.target, "words": max(n - self.sent, 0),
+                             "first_ms": ms, "total_ms": ms})
+        pipe.on_call(m)
+        self.sent = n
+        if self.agree.shown or (error and close):
+            pipe.flow_show(self, text, close, error if close else None)
+        if close:
+            self.words.close(n)
+            self.index += 1
+            self.open()
+        pipe._publish_partial()
+
+
 class Pipeline:
     def __init__(self, cfg: Config, ctx: ContextStore, translator: Translator, hub: Hub,
                  scripture: ScriptureStore | None = None, clock=time.monotonic):
@@ -102,6 +166,46 @@ class Pipeline:
         self.metrics: deque[dict] = deque(maxlen=200)
         self.tasks: set[asyncio.Task] = set()
         self._hans_ver, self._hans_over = -1, []
+        self.on_call = lambda metrics: None      # for the testbench
+        self._new_flow()
+
+    # ---- the flow pace ----
+    def _new_flow(self) -> None:
+        self.flows: list[_Flow] | None = None      # None: phrases are being translated instead
+        self._paused = 0.0                         # the last change after which a pause was handled
+
+    def _choose(self) -> None:
+        """Follow the pace set, and whether the model can do it, from one update to the next."""
+        want = self.seg.profile.flow and getattr(self.translator, "can_flow", lambda: False)()
+        if want and self.flows is None:
+            lines: dict[int, Seg] = {}
+            self.flows = [_Flow(self, t, lines) for t in self.cfg.targets]
+            for f in self.flows:
+                f.words.start_at(self.seg.words, self.seg.committed)
+        elif not want and self.flows is not None:
+            for f in self.flows:                    # they finish what was said until now
+                f.kick(stop=True)
+            self.flows = None
+            for src in self.seg.finish_words():
+                self._find_refs(src, self.next_id)
+
+    def flow_request(self, f: _Flow, text: str) -> TranslateRequest:
+        recent = [(s.src, s.out[f.target]) for s in list(self.history)
+                  if s.done.get(f.target) and s.out.get(f.target)][-self.cfg.history_pairs:]
+        refs = scan_refs(text, self.open_ref or self._passage_ref())[0] if f.target == "zh" else []
+        return TranslateRequest(target=f.target, new_text=text, recent=recent, hits=self.ctx.hits(text),
+                                ref_hints=[f"{r.key} → {r.zh(False)}" for r in refs],
+                                session_block=self.ctx.session.block())
+
+    def flow_show(self, f: _Flow, src: str, done: bool, error: str | None) -> None:
+        line = f.lines.get(f.index)
+        if line is None:
+            line = f.lines[f.index] = Seg(self.next_id, src, self.clock())
+            self.next_id += 1
+            self.history.append(line)
+            self.hub.publish({"type": "segment", "id": line.id, "src": src})
+        line.src, line.out[f.target], line.done[f.target] = src, f.agree.shown, done
+        self._send(line.id, f.target, f.agree.shown, done, error, src=src)
 
     # ---- public ----
     def set_profile(self, name: str) -> None:
@@ -112,6 +216,10 @@ class Pipeline:
 
     def clear(self) -> None:
         self.seg = Segmenter(self.cfg.profile)
+        for f in self.flows or []:
+            if f.task:
+                f.task.cancel()
+        self._new_flow()
         self.history.clear()
         self.recent_src.clear()
         self.recent_refs.clear()
@@ -127,20 +235,28 @@ class Pipeline:
         finally:
             ticker.cancel()
             for frag in self.seg.finish():
-                self._commit(frag)
+                self._heard(frag)
+            for f in self.flows or []:
+                f.kick(stop=True)
             self._publish_partial()
 
     def on_asr(self, ev: ASREvent) -> None:
-        frags = self.seg.feed(self.ctx.fix_asr(ev.text), self.clock())
+        self._choose()
+        text = self.ctx.fix_asr(ev.text)
+        frags = self.seg.feed(text, self.clock())
         if ev.final:
             frags += self.seg.finish()
         for f in frags:
-            self._commit(f)
+            self._heard(f)
+        for f in self.flows or []:
+            f.words.feed(text, ev.final)
+            f.kick()
         self._publish_partial()
 
     async def drain(self) -> None:
         while self.tasks:
             await asyncio.gather(*list(self.tasks), return_exceptions=True)
+            await asyncio.sleep(0)      # finished tasks leave the set in a callback: let it run
 
     def summary(self) -> dict:
         firsts = [m["first_ms"] for m in self.metrics if m.get("first_ms") is not None]
@@ -162,12 +278,23 @@ class Pipeline:
     async def _ticker(self) -> None:
         while True:
             await asyncio.sleep(0.1)
-            for f in self.seg.tick(self.clock()):
-                self._commit(f)
-                self._publish_partial()
+            self.tick()
+
+    def tick(self) -> None:
+        """Has the speaker paused?"""
+        for frag in self.seg.tick(self.clock()):
+            self._heard(frag)
+            self._publish_partial()
+        since = self.seg.last_change
+        if self.flows and since != self._paused and self.clock() - since >= self.seg.profile.silence_ms / 1000:
+            self._paused = since                # show everything said, once per pause
+            for f in self.flows:
+                f.kick(pause=True)
 
     def _publish_partial(self) -> None:
         tail = self.seg.tail
+        if self.flows:                       # what has been said since the line was last extended
+            tail = " ".join(self.flows[0].words.pending[self.flows[0].sent if self.flows[0].agree.shown else 0:])
         if tail != self.hub.partial:
             self.hub.publish({"type": "partial", "text": tail})
             self._preload_hint(tail)
@@ -211,6 +338,13 @@ class Pipeline:
             self.recent_refs[r.key] = now
         return new
 
+    def _heard(self, src: str) -> None:
+        """A phrase is complete: translate it, or in flow (which has its own way) only look for references."""
+        if self.flows is None:
+            self._commit(src)
+        elif src.strip():
+            self._find_refs(src.strip(), self.next_id)
+
     def _commit(self, src: str) -> None:
         src = src.strip()
         if not src:
@@ -221,20 +355,7 @@ class Pipeline:
         self.history.append(seg)
         self.hub.publish({"type": "segment", "id": seg.id, "src": src})
 
-        # scripture: scan the last few fragments so "Romans chapter 8 | verse 2" is still caught
-        old = " ".join(self.recent_src)
-        old = old + " " if old else ""
-        self.recent_src.append(src)
-        all_refs, self.open_ref = scan_refs(old + src, self.open_ref or self._passage_ref(),
-                                            new_from=len(old))
-        for r in self._refs(all_refs):
-            ev = {"type": "scripture", "ref": r.key, "id": seg.id, "url": r.url,
-                  "near": [n.url for n in r.neighbours()],
-                  "zh": {"text": r.short(False), "hans": r.short(True)}}
-            if self.scripture is not None and (verse := self.scripture.lookup(r)):
-                ev["verse"] = verse
-            self.hub.publish(ev)
-
+        all_refs = self._find_refs(src, seg.id)
         hits = self.ctx.hits(" ".join([prev[-1].src, src]) if prev else src)
         session = self.ctx.session.block()
         for target in self.cfg.targets:
@@ -246,6 +367,23 @@ class Pipeline:
             task = asyncio.create_task(self._translate(seg, req))
             self.tasks.add(task)
             task.add_done_callback(self.tasks.discard)
+
+    def _find_refs(self, src: str, sid: int) -> list[Ref]:
+        """Tells the screens about new scripture references. Scans the last few fragments, so that
+        "Romans chapter 8 | verse 2" is still caught."""
+        old = " ".join(self.recent_src)
+        old = old + " " if old else ""
+        self.recent_src.append(src)
+        all_refs, self.open_ref = scan_refs(old + src, self.open_ref or self._passage_ref(),
+                                            new_from=len(old))
+        for r in self._refs(all_refs):
+            ev = {"type": "scripture", "ref": r.key, "id": sid, "url": r.url,
+                  "near": [n.url for n in r.neighbours()],
+                  "zh": {"text": r.short(False), "hans": r.short(True)}}
+            if self.scripture is not None and (verse := self.scripture.lookup(r)):
+                ev["verse"] = verse
+            self.hub.publish(ev)
+        return all_refs
 
     async def _translate(self, seg: Seg, req: TranslateRequest) -> None:
         target = req.target
@@ -274,8 +412,11 @@ class Pipeline:
                 "total_ms": (end - seg.t_commit) * 1000,
             })
 
-    def _send(self, sid: int, target: str, text: str, done: bool, error: str | None = None) -> None:
+    def _send(self, sid: int, target: str, text: str, done: bool, error: str | None = None,
+              src: str | None = None) -> None:
         ev = {"type": "delta", "id": sid, "target": target, "text": text, "done": done}
+        if src is not None:
+            ev["src"] = src
         if target == "zh":
             ev["hans"] = self._hans(text)
         if error:

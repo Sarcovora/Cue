@@ -331,6 +331,7 @@ function handle(ev) {
       break;
     case "delta": {
       const s = segs.get(ev.id); if (!s) return;
+      if (ev.src) s.src = ev.src;               // a line that grows (pace "flow")
       s.out[ev.target] = { text: ev.text, hans: ev.hans, done: ev.done, error: ev.error };
       if (ev.target === S.lang) render(ev.id);
       break;

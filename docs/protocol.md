@@ -69,7 +69,7 @@ JSON messages from the engine to the window. Fields as they exist today:
 | `hello` | `targets` (list of language codes), `profile`, `source` |
 | `snapshot` | `segments` (each `{id, src, out: {<target>: {text, hans?, done, error?}}}`), `partial`, `scripture` (last scripture event or null) |
 | `segment` | `id`, `src` (the English phrase that was committed) |
-| `delta` | `id`, `target`, `text` (translation so far), `done`, `hans` (Simplified, for `zh`), `error?` |
+| `delta` | `id`, `target`, `text` (translation so far), `done`, `hans` (Simplified, for `zh`), `error?`, `src?` (paces `flow`, `flow-fast`: the line's English so far; both only ever grow) |
 | `partial` | `text` (what is being heard right now, not yet committed) |
 | `scripture` | `ref` (e.g. `Romans 8:2`), `id`, `url` (publisher's page), `near` (chapter URLs either side), `zh: {text, hans}`, `verse?` (only if local verse text is installed) |
 | `scripture_preload` | `urls` (chapters to load before they are cited) |

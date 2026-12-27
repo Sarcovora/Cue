@@ -185,3 +185,17 @@ def test_the_sheet_is_blind_and_the_key_undoes_it():
 
 def test_results_can_only_go_to_the_private_folder():
     assert runner.RESULTS.relative_to(ROOT / "packs" / "user")
+
+
+async def test_flow_lines_are_measured_too(tmp_path):
+    from tests.test_flow import Scripted
+    m = msg(tmp_path, "He was waiting for me to open. That call helped me a lot today.")
+    r = await runner.run_message(m, runner.Setup(pace="flow", wpm=240), Scripted(), live=True)
+    assert [p["en"] for p in r["phrases"]] == ["He was waiting for me to open.", "That call helped me a lot today."]
+    assert all(0 < p["behind_s"] < 4 and p["zh"].endswith("。") for p in r["phrases"])
+
+
+def test_long_words_arrive_in_parts(tmp_path):
+    words = msg(tmp_path, "unsearchable riches unsearchable riches unsearchable riches").words
+    texts = [e.text for _, e in speech.timeline(words, 150).events]
+    assert any(t.endswith("unsear") for t in texts) and texts[-1].endswith("riches")

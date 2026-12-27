@@ -9,6 +9,7 @@ from cue.config import Config
 
 UPDATE_S = 0.56          # one Nemotron chunk
 PARAGRAPH_S = 2.0        # a pause long enough to end the utterance
+PARTIAL_MIN = 7          # letters: shorter words are recognized in one go
 MIN_WPM = 110            # slower than one word per update looks like pauses that are not there
 
 
@@ -37,7 +38,15 @@ def timeline(words: list[Word], wpm: float = 150) -> Timeline:
     events: list[tuple[float, ASREvent]] = []
     start = shown = step = 0                 # first word of the utterance, words reported so far
     began = changed = 0.0
-    text = lambda: " ".join(w.text for w in words[start:shown])
+    def text(now: float | None = None) -> str:
+        """The words so far; a long word that is half spoken already shows its beginning."""
+        out = [w.text for w in words[start:shown]]
+        if now is not None and shown < len(words):
+            w, begun = words[shown].text, spoken[shown] - 60 / wpm
+            if len(w) >= PARTIAL_MIN and now - begun >= 30 / wpm:
+                out.append(w[:len(w) // 2])
+        return " ".join(out)
+
     while shown < len(words):
         step += 1
         now = step * UPDATE_S
@@ -51,7 +60,7 @@ def timeline(words: list[Word], wpm: float = 150) -> Timeline:
             if shown == start:
                 began = now
             shown, changed = n, now
-            events.append((now, ASREvent(text())))
+            events.append((now, ASREvent(text(now))))
         if shown > start and now - began >= longest:
             events.append((now, ASREvent(text(), final=True)))
             start = shown

@@ -49,6 +49,11 @@ class TranslateRequest:
     session_block: str = ""
 
 
+def glossary_lines(req: TranslateRequest) -> list[str]:
+    """The terms heard, without those that are always in the standing prompt."""
+    return [ln for e in req.hits if not e.always and (ln := e.render(req.target))]
+
+
 def user_message(req: TranslateRequest) -> str:
     parts = []
     if req.session_block:
@@ -60,8 +65,7 @@ def user_message(req: TranslateRequest) -> str:
             lines.append(f"EN: {src}")
             lines.append(f"{label}: {out}")
         parts.append("<recent>\n" + "\n".join(lines) + "\n</recent>")
-    glossary = [ln for e in req.hits if not e.always and (ln := e.render(req.target))]
-    if glossary:
+    if glossary := glossary_lines(req):
         parts.append("<glossary_hits>\n" + "\n".join(glossary) + "\n</glossary_hits>")
     if req.ref_hints:
         parts.append("<reference_hints>\n" + "\n".join(req.ref_hints) + "\n</reference_hints>")

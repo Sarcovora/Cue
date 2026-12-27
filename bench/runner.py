@@ -15,6 +15,7 @@ from pathlib import Path
 
 from cue.config import ROOT, Config
 from cue.context.store import ContextStore
+from cue.flow import flow_system
 from cue.pipeline import Hub, Pipeline
 from cue.segmenter import PROFILES, Profile
 from cue.translate.models import DEFAULT, weights
@@ -72,6 +73,17 @@ def word_times(raw: list[str], times: list[float], shown: list[str]) -> list[flo
     return out
 
 
+def lag(pieces: list[tuple[float, int]], spoken: list[float], began: float) -> float:
+    """From a word being spoken to the matching place in the Chinese being on screen, averaged over the
+    characters (matched by position in the phrase, which is the same for every pace)."""
+    total, at, out = sum(n for _, n in pieces), 0, 0.0
+    for t, n in pieces:
+        for _ in range(n):
+            at += 1
+            out += t - began - spoken[max(0, -(-at * len(spoken) // total) - 1)]
+    return out / total if total else 0.0
+
+
 class _Clock:
     now = 0.0
 
@@ -91,12 +103,14 @@ class _Log(Hub):
         now = time.perf_counter()
         if ev["type"] == "segment":
             self.log[ev["id"]] = {"en": ev["src"], "zh": "", "sent": self.clock(), "t0": now,
-                                  "first": None, "end": None, "error": None}
+                                  "first": None, "end": None, "error": None, "pieces": []}
         elif ev["type"] == "delta":
             p = self.log[ev["id"]]
             if p["first"] is None and ev["text"]:
                 p["first"] = now
-            p["zh"] = ev["text"]
+            if len(ev["text"]) > len(p["zh"]):
+                p["pieces"].append((self.clock(), len(ev["text"]) - len(p["zh"])))
+            p["zh"], p["en"] = ev["text"], ev.get("src", p["en"])
             if ev["done"]:
                 p["end"], p["error"] = now, ev.get("error")
 
@@ -106,6 +120,9 @@ class _Requests:
 
     def __init__(self, inner, log: _Log):
         self.inner, self.name, self.log = inner, inner.name, log
+        for f in ("can_flow", "draft"):
+            if hasattr(inner, f):
+                setattr(self, f, getattr(inner, f))
         self.seen: list[str] = []
 
     async def stream(self, req):
@@ -132,6 +149,8 @@ async def run_message(m: Message, setup: Setup, translator, live: bool) -> dict:
         log = _Log(clock)
         tr = _Requests(translator, log)
         pipe = Pipeline(cfg, ctx, tr, log, clock=clock)
+        calls: dict[int, list[float]] = {}
+        pipe.on_call = lambda c: calls.setdefault(c["id"], []).append(c["total_ms"] / 1000)
 
         async def events():
             for i, (t, ev) in enumerate(tl.events):
@@ -154,21 +173,25 @@ async def run_message(m: Message, setup: Setup, translator, live: bool) -> dict:
     log_ = list(log.log.values())
     shown = [w for p in log_ for w in p["en"].split()]
     times = word_times([w.text for w in m.words], tl.spoken, shown)
-    phrases, at = [], 0
-    for p, seen in zip(log_, tr.seen):
+    phrases, at, flow = [], 0, pipe.flows is not None
+    for k, p in enumerate(log_):
+        seen = tr.seen[k] if k < len(tr.seen) else "none"
         n = len(p["en"].split())
         spoken = times[at:at + n]
         at += n
         sent = p["sent"] - began
         waits = [sent - s for s in spoken]
         total = p["end"] - p["t0"]
+        behind = lag(p["pieces"], spoken, began) if live else sum(waits) / n + total
+        if flow:                      # a line is not sent once: the time of one model call instead
+            total = sum(calls.get(k, [0])) / len(calls.get(k, [0]))
+            waits, p["first"] = [behind - total] * n, p["t0"] + total
         phrases.append({
             "en": p["en"], "zh": p["zh"], "error": p["error"], "previous": seen, "sent_s": round(sent, 3),
             "wait_s": round(sum(waits) / n, 3), "wait_max_s": round(max(waits), 3),
             "first_s": round(p["first"] - p["t0"], 3) if p["first"] else None,
             "total_s": round(total, 3),
-            # from a word being spoken to its phrase being finished, averaged over the words
-            "behind_s": round(sum(waits) / n + total, 3)})
+            "behind_s": round(behind, 3)})
     return {"message": m.name, "live": live, "phrases": phrases}
 
 
@@ -185,6 +208,8 @@ async def describe(setup: Setup, translator) -> dict:
     with clean_context(None) as ctx:
         glossary = repr(sorted((e.id, e.en, e.zh_hant, e.zh_hans, e.always) for e in ctx.entries.values()))
         prompt = standing_prompt("zh", ctx)
+        if setup.pace.startswith("flow"):
+            prompt = flow_system("zh", ctx)
     h = lambda s: hashlib.sha256(s.encode()).hexdigest()[:12]
     cfg = asdict(setup.config())
     info = {**asdict(setup), "commit": _git("rev-parse", "--short", "HEAD"),

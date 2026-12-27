@@ -61,6 +61,9 @@ always speaks the output.
 ```
 mic -> cue/asr/sources.py   Nemotron Speech Streaming en 0.6B (ONNX int8, 560 ms chunks) via sherpa-onnx, CPU
     -> cue/segmenter.py     growing hypothesis -> committed fragments; profiles fast/balanced/natural/accurate
+    -> cue/flow.py          profiles flow/flow-fast: no fragments; the whole sentence is translated again at every update,
+                               forced to start with the Chinese shown; only what 3 (2) updates agree on is shown
+                               (docs/findings-2026-12-27-flow.md: clearly better than the others, not yet the default)
     -> cue/pipeline.py      ASR fixes, glossary hits, scripture detection + sidebar preload hints,
                                parallel streaming translation, Hub fan-out
     -> cue/translate/       prompts.py (cacheable system prompt + small per-fragment message; also the
@@ -159,6 +162,8 @@ Not wanted: Handy's pre-display transcription hook.
 - Ollama unloads idle models after 5 min and every request resets that timer: the server pings
   `/api/generate` with `keep_alive` every 4 min (`keep_loaded`).
 - The system default input changes when AirPods/iPhone connect: `audio_device` is pinned by name.
+- Never restart the recognizer in the middle of speech: it lost ~3 words at every 30 s cut. Utterances are cut
+  out of one running recognition (AudioASRSource), and a new stream needs 0.6 s of silence first.
 - Scripture follow-ups: a reference split across fragments must only be read once. `scan_refs`
   takes `new_from` so older text only completes references ending in the newest fragment
   (regression: "Romans chapter | eight verse two" was later re-read as "Ephesians 3:2").

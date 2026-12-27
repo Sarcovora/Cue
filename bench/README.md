@@ -14,7 +14,8 @@ python -m bench sheet A.json B.json                     # blind sheet for an int
 python -m bench score SHEET_FOLDER answers.json         # their answers, with the key
 ```
 
-Paces are the app's (`fast`, `balanced`, `natural`, `accurate`) plus `sentence`: whole sentences, far too
+Paces are the app's (`fast`, `balanced`, `natural`, `flow-fast`, `flow`, `accurate`; judge the speed of the flow
+paces on live runs only) plus `sentence`: whole sentences, far too
 slow for a meeting. The difference between it and a real pace is what the chunking costs; what is still wrong
 with whole sentences is the model or the glossary.
 

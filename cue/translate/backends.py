@@ -9,6 +9,7 @@ from typing import AsyncIterator, Protocol
 from ..config import Config
 from ..context.store import ContextStore
 from .models import CHOICES, has, weights
+from ..flow import flow_message, flow_system, raw_prompt
 from .prompts import TranslateRequest, hymt_message, standing_prompt, user_message
 
 
@@ -22,15 +23,15 @@ class Translator(Protocol):
 class _CachedSystem:
     """Rebuilds the standing prompt only when the context store changes."""
 
-    def __init__(self, ctx: ContextStore):
-        self.ctx = ctx
+    def __init__(self, ctx: ContextStore, build=standing_prompt):
+        self.ctx, self.build = ctx, build
         self._cache: dict[str, tuple[int, str]] = {}
 
     def get(self, target: str) -> str:
         v = self._cache.get(target)
         if v and v[0] == self.ctx.version:
             return v[1]
-        text = standing_prompt(target, self.ctx)
+        text = self.build(target, self.ctx)
         self._cache[target] = (self.ctx.version, text)
         return text
 
@@ -86,6 +87,8 @@ class OpenAICompatTranslator:
         self.cfg = cfg
         self.ctx = ctx
         self.system = _CachedSystem(ctx)
+        self.flow = _CachedSystem(ctx, flow_system)
+        self._raw = True               # until the server turns out not to be Ollama
         self.client = httpx.AsyncClient(
             base_url=cfg.openai_base_url.rstrip("/"),
             headers={"Authorization": f"Bearer {cfg.openai_api_key}"},
@@ -131,6 +134,24 @@ class OpenAICompatTranslator:
                 if delta:
                     yield delta
 
+    # ---- the flow pace (cue/flow.py): continue a translation that is already on screen ----
+    def can_flow(self) -> bool:
+        """Needs Ollama's plain completions and a model whose chat format we know (Gemma 4)."""
+        return self._raw and self.cfg.openai_prompt == "chat" and self.cfg.openai_model in CHOICES
+
+    async def draft(self, req: TranslateRequest, shown: str, finished: bool, model: str = "") -> str:
+        """What follows `shown` in the translation of the sentence so far."""
+        model = model or self.cfg.openai_model
+        prompt = raw_prompt(model, self.flow.get(req.target), flow_message(req, finished), shown)
+        r = await self.client.post(f"{self._root}/api/generate", json={
+            "model": model, "prompt": prompt, "raw": True, "stream": False,
+            "options": {"temperature": 0, "stop": ["<turn|>", "\n"],
+                        "num_predict": self.cfg.max_output_tokens if finished else 40}})
+        if r.status_code in (404, 405, 501) and "model" not in r.text:     # not Ollama; a missing model may come
+            self._raw = False
+        r.raise_for_status()
+        return r.json()["response"]
+
     async def warmup(self) -> None:
         """Loads the model into memory before the service starts (slow the first time, so it gets
         the longer load timeout), and primes the server's cache with the standing prompt."""
@@ -147,6 +168,11 @@ class OpenAICompatTranslator:
             r = await self.client.post("/chat/completions", json=self._payload(req, False, 4, model),
                                        timeout=self.cfg.load_timeout_s)
             r.raise_for_status()
+            if model in CHOICES and self.cfg.profile.startswith("flow") and self._raw:
+                try:                   # its standing prompt is another one: have it ready too
+                    await self.draft(req, "", True, model)
+                except Exception as e:
+                    print(f"[translate] flow pace not ready: {e!r}")
 
     # ---- choosing the model (Settings > Display) ----
     @property
