@@ -302,3 +302,13 @@ test("keys do nothing while a Chinese input method is composing", () => {
   assert.equal(reviewAction("Escape", { editing: true, composing: true }), null);
   assert.equal(reviewAction("g", { composing: true }), null);
 });
+
+test("translation model buttons: current one lit, missing one explains itself, all locked while loading", async () => {
+  const { modelButtons } = await import("../lib.js");
+  const s = { model: "a", choices: [{ id: "a", name: "Fast", installed: true }, { id: "b", name: "Large", pull: "base", installed: false }] };
+  const [a, b] = modelButtons(s, "");
+  assert.deepEqual([a.on, a.disabled, b.on, b.disabled], [true, false, false, true]);
+  assert.match(b.title, /ollama pull base/);
+  s.choices[1].installed = true;
+  assert.deepEqual(modelButtons(s, "b").map((x) => [x.label, x.disabled]), [["Fast", true], ["Large…", true]]);
+});

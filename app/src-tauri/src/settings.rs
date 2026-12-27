@@ -27,6 +27,9 @@ pub struct AppSettings {
     /// Translation pace: "fast" | "balanced" | "natural" | "accurate" (how many words make a phrase; longer
     /// phrases give the translator more context). Sent to the engine, which can switch it live.
     pub profile: String,
+    /// Translation model chosen in Settings > Display (an id from cue/translate/models.py).
+    /// Empty = the engine's own default.
+    pub translation_model: String,
     /// The last room calibration, if any (what was measured, what was suggested, when).
     pub calibration: Option<crate::audio::calibrate::Calibration>,
 }
@@ -45,6 +48,7 @@ impl Default for AppSettings {
             side_width: 0.5,
             sound_cues: true,
             profile: "balanced".into(),
+            translation_model: String::new(),
             calibration: None,
         }
     }

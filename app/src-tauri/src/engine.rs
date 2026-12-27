@@ -58,6 +58,14 @@ impl EngineCommand {
         args.extend(tail);
         EngineCommand { program, args, cwd: repo_root.to_path_buf(), stdin_line: Some(token.to_string()) }
     }
+
+    /// Start with the translation model chosen in Settings; empty leaves it to the engine.
+    pub fn with_model(mut self, model: &str) -> EngineCommand {
+        if !model.is_empty() {
+            self.args.extend(["--model".to_string(), model.to_string()]);
+        }
+        self
+    }
 }
 
 pub fn parse_ready_line(line: &str) -> Option<u16> {
@@ -301,6 +309,13 @@ mod tests {
         let now = Instant::now();
         let e = [now - Duration::from_secs(100), now - Duration::from_secs(10)];
         assert!(!restart_allowed(&e, now)); // 2 exits within 5 minutes: stop
+    }
+
+    #[test]
+    fn chosen_model_is_passed_only_when_there_is_one() {
+        let c = EngineCommand::dev(Path::new("/repo"), "tok");
+        assert_eq!(c.clone().with_model(""), c);
+        assert!(c.with_model("gemma4:26b").args.ends_with(&["--model".to_string(), "gemma4:26b".to_string()]));
     }
 
     #[test]

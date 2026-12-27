@@ -117,6 +117,7 @@ npx tauri dev          # uses the repository's .venv to run the engine
 python -m cue.tools bench-asr recording.wav     # can this machine keep up? (real-time factor)
 python -m cue.tools bench-translate             # translation latency and output on the sample sermon
 python -m cue.tools bench-translate --model gemma4:26b   # compare another Ollama model
+python -m cue.tools flame            # flame graph: where Cue's own code spends its time
 python -m cue.tools transcribe recording.wav --translate   # whole pipeline on a recording
 python -m pytest                                   # tests
 ```
@@ -137,6 +138,15 @@ tune the glossary and the speech corrections before going live. You can also set
 Switch live from the `/context` page. The speech model adds about 0.6 s (it works in 560 ms chunks).
 
 ## Translation models
+
+Choose the model in the desktop app under Settings > Display > Translation model. It switches while
+Cue runs; for the command line, set `openai_model` in `config.toml`.
+
+| Choice | Ollama model | |
+|---|---|---|
+| Fast (default) | `cue-gemma4-e4b` | `gemma4:e4b` with drafting off. Cue makes it from `gemma4:e4b` the first time it starts, with no extra download |
+| Standard | `gemma4:e4b` | as published; nearly identical translations |
+| Large | `gemma4:26b` | about 18 GB of memory, slower; `ollama pull gemma4:26b` first |
 
 The default is **Gemma 4 E4B** (`gemma4:e4b`) with its thinking mode switched off
 (`openai_extra = { reasoning_effort = "none" }`). On the sample sermon it matched the much larger
