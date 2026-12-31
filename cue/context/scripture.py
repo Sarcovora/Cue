@@ -167,6 +167,9 @@ _EXPLICIT = [
     # John 3 16 (speech: "John three sixteen")
     re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\s+(?P<ch>{_N})\s+(?P<v1>{_N})\b"
                rf"(?!\s*(?:st|nd|rd|th|%|percent|minutes?|hours?|days?|years?|people|times)\b)", _I),
+    # One hesitation before a complete citation, never a filler plus a lone count.
+    re.compile(rf"(?<![\w])(?P<book>{_alias_pat}),?\s+(?:like|um|uh),?\s+(?P<ch>{_N})\b"
+               rf"(?:\s*:\s*|,?\s+(?:verses?\s+)?)(?P<v1>{_N})\b{_RANGE}{_NOT_A_TIME}{_NOT_A_COUNT}", _I),
     # chapter 3 of John, verse 16
     re.compile(rf"(?<![\w])(?P<chw>chapter)\s+(?P<ch>{_N})\s+(?:of|in)\s+{_B}\b"
                rf"(?:{_VERSE}|{_VERSE_ORD})?", _I),

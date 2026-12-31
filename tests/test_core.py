@@ -412,6 +412,17 @@ def test_refs_any_order(said, key):
     assert _keys(said) == [key]
 
 
+def test_refs_spoken_filler_requires_chapter_and_verse():
+    assert _keys("Romans like ten eight or something") == ["Romans 10:8"]
+    assert _keys("John, like, 3:16-17") == ["John 3:16-17"]
+    assert _keys("Luke um four verse two") == ["Luke 4:2"]
+    prefix = "We read Romans like ten "
+    assert [r.key for r in scan_refs(prefix + "eight", new_from=len(prefix))[0]] == ["Romans 10:8"]
+    for words in ("Romans like ten", "Mark like five minutes", "John like 3 16 people",
+                  "Romans like 10:08 pm", "Romans like seventeen eight", "John likes three sixteen"):
+        assert _keys(words) == [], words
+
+
 def test_refs_any_order_no_false_positives():
     assert _keys("Mark 5 minutes later, John 3 people came") == []
     assert _keys("his job in chapter 3 of the story") == []          # lower-case "job" is not Job

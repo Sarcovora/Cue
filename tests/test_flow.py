@@ -177,6 +177,13 @@ async def test_one_growing_line_per_sentence_that_never_changes():
     assert tr.calls[-1][3][-1] == ("He was waiting for me to open.", snap[0]["out"]["zh"]["text"])
 
 
+async def test_flow_spoken_filler_emits_one_scripture_event():
+    with clean_context(None) as ctx:
+        pipe, hub, q, _ = _setup(ctx)
+        await _play(pipe, _grow("Let's look at Romans like ten eight or something and then continue."))
+    assert [e["ref"] for e in _events(q) if e["type"] == "scripture"] == ["Romans 10:8"]
+
+
 async def test_flow_still_finds_scripture_once():
     with clean_context(None) as ctx:
         pipe, hub, q, _ = _setup(ctx)
