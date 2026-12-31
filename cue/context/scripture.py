@@ -25,14 +25,24 @@ for _en, _aliases, _zh in BOOKS:
     for name in [_en, *_aliases]:
         m = re.match(r"^([123]) (.+)$", name)
         if m:
+            _ALIAS[m.group(1) + m.group(2).lower()] = (_en, _zh)
             for o in _ORDINALS[m.group(1)]:
                 _ALIAS[f"{o} {m.group(2).lower()}"] = (_en, _zh)
         else:
             _ALIAS[name.lower()] = (_en, _zh)
 
-_alias_pat = "|".join(
-    re.escape(a).replace(r"\ ", r"\s+") for a in sorted(_ALIAS, key=len, reverse=True)
-)
+for name, book in list(_ALIAS.items()):
+    if name.endswith("john"):
+        _ALIAS[name.removesuffix("john") + "jn"] = book
+
+
+def _book_pattern(names) -> str:
+    return "|".join(re.escape(a).replace(r"\ ", r"\s+")
+                    for a in sorted(names, key=len, reverse=True))
+
+
+_alias_pat = _book_pattern(_ALIAS)
+_single_pat = _book_pattern(a for a, (en, _) in _ALIAS.items() if CHAPTERS[en] == 1)
 _BOOK_NO = {en: i + 1 for i, (en, _a, _z) in enumerate(BOOKS)}   # 1 = Genesis ... 66 = Revelation
 SITE = "https://www.recoveryversion.com.tw"
 
@@ -76,7 +86,14 @@ def normalize_spelled_numbers(text: str) -> str:
     """'chapter eight verse two' -> 'chapter 8 verse 2'; 'one hundred and nineteen' -> '119';
     'the third chapter' -> 'the 3rd chapter'. Used only for detection, never shown."""
 
+    return _normalize(text, 0)[0]
+
+
+def _normalize(text: str, new_from: int) -> tuple[str, int]:
+    boundary = new_from
+
     def rep(m: re.Match) -> str:
+        nonlocal boundary
         n = 0
         for w in re.split(r"[\s-]+", m.group(0).lower()):
             if w == "hundred":
@@ -86,9 +103,19 @@ def normalize_spelled_numbers(text: str) -> str:
             elif w != "and":
                 n += _WORDVAL[w]
         is_ord = bool(m.group("o") or m.group("ro") or m.group("hth"))
-        return _ordinal(n) if is_ord else str(n)
+        digits = _ordinal(n) if is_ord else str(n)
+        if m.end() <= new_from:
+            boundary += len(digits) - len(m[0])
+        elif m.start() < new_from:
+            # Don't reopen an old chapter when the new words start a count
+            # ("chapter twenty | one day later") rather than completing it.
+            boundary -= new_from - m.start()
+            if not _QUANTITY_GUARD.match(text, m.end()):
+                boundary += len(digits)
+        return digits
 
-    return _NUM_RE.sub(rep, text)
+    normalized = _NUM_RE.sub(rep, text)
+    return normalized, boundary
 
 
 @dataclass(frozen=True)
@@ -148,25 +175,38 @@ class Ref:
 # longest non-overlapping matches win, then follow-ups are resolved against the current passage.
 _N = r"\d{1,3}"
 _B = rf"(?:the\s+book\s+of\s+)?(?P<book>{_alias_pat})"
-_RANGE = (rf"(?:\s*(?:-|–|—|through|thru|to)\s*(?:verses?\s+)?(?P<v2>{_N})\b"
-          rf"|\s*,?\s*and\s+(?P<v2b>{_N})\b(?!\s*:))?")
-_VERSE = rf"(?:\s*:\s*|\s*,?\s+(?:in\s+)?(?:the\s+)?verses?\s+)(?P<v1>{_N})\b{_RANGE}"
-_VERSE_ORD = rf"\s*,?\s+(?:the\s+)?(?P<vo>{_N})(?:st|nd|rd|th)\s+verse"
 _I = re.IGNORECASE
 
-_NOT_A_TIME = r"(?!\s*(?:a\.?m\.?|p\.?m\.?|o'?clock|in\s+the\s+(?:morning|afternoon|evening))\b)"
-_NOT_A_COUNT = (r"(?!\s*(?:st|nd|rd|th|%|percent|seconds?|minutes?|hours?|days?|nights?|mornings?|"
-                r"evenings?|afternoons?|weekends?|weeks?|months?|years?|times?|more|less|other|others|"
-                r"people|saints|brothers|sisters|children|kids|members|meetings?|dollars?|miles?|"
-                r"pages?|chapters|of)\b)")
+_TIME_MARKER = r"(?:a\.?m\.?|p\.?m\.?|o'?clock|in\s+the\s+(?:morning|afternoon|evening))\b"
+# Reject both a single time and the start of a time range ("3 30 to 4 pm").
+_CLOCK_END = r"(?:to|through|thru|[-–—])\s*(?:1[0-2]|0?[1-9])(?:[:.\s]+[0-5]\d)?"
+_NOT_A_TIME = rf"(?!\s*(?:{_CLOCK_END}\s*)?{_TIME_MARKER})"
+_NOT_A_QUANTITY = (
+    r"(?!\s*%)(?!\s*(?:st|nd|rd|th|percent|seconds?|minutes?|hours?|days?|nights?|mornings?|"
+    r"evenings?|afternoons?|weekends?|weeks?|months?|years?|times?|more|less|other|others|"
+    r"people|saints|brothers(?!\s+and\s+sisters\b)|sisters|children|kids|members|meetings?|dollars?|miles?|"
+    r"pages?|chapters|of\s+(?:us|them|you))\b)")
+_QUANTITY_GUARD = re.compile(_NOT_A_TIME + _NOT_A_QUANTITY, _I)
+_NOT_A_COUNT = _NOT_A_QUANTITY + r"(?!\s*of\b)"
+
+# Reject a bad endpoint inside the optional range, not after matching it:
+# otherwise an old verse followed by a new count would be emitted again.
+_numbered = _book_pattern(a for a in _ALIAS if a[0].isdigit())
+_END = rf"(?!(?:{_numbered})\b){_N}\b(?!\s*:|\.\d){_NOT_A_TIME}{_NOT_A_QUANTITY}"
+_RANGE = (rf"(?:\s*(?:(?:-|–|—|through|thru|to)\s*(?:verses?\s+)?|,?\s*and\s+)"
+          rf"(?P<v2>{_END}))?")
+_VERSE = rf"(?:\s*:\s*|\s*[,.]?\s+(?:in\s+)?(?:the\s+)?verses?\s+)(?P<v1>{_N})\b{_RANGE}"
+_VERSE_ORD = rf"\s*,?\s+(?:the\s+)?(?P<vo>{_N})(?:st|nd|rd|th)\s+verse\b"
 
 _EXPLICIT = [
     # John 3:16 | John, chapter 3, verse 16 | John chapter 3 | Psalm 23
     re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\.?,?\s+(?P<chw>chapter\s+)?(?P<ch>{_N})\b"
-               rf"(?:{_VERSE})?", _I),
+               rf"(?:{_VERSE}|{_VERSE_ORD})?", _I),
+    # Single-chapter books need no chapter when the speaker says "verse".
+    re.compile(rf"(?<!\w)(?P<book>{_single_pat})\.?,?\s+verses?\s+(?P<v1>{_N})\b{_RANGE}", _I),
     # John 3 16 (speech: "John three sixteen")
-    re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\s+(?P<ch>{_N})\s+(?P<v1>{_N})\b"
-               rf"(?!\s*(?:st|nd|rd|th|%|percent|minutes?|hours?|days?|years?|people|times)\b)", _I),
+    re.compile(rf"(?<!\w)(?P<book>{_alias_pat})\.?,?\s+(?P<ch>{_N})(?:,?\s+|\.)"
+               rf"(?P<v1>{_N})\b{_RANGE}{_NOT_A_TIME}{_NOT_A_COUNT}", _I),
     # One hesitation before a complete citation, never a filler plus a lone count.
     re.compile(rf"(?<![\w])(?P<book>{_alias_pat}),?\s+(?:like|um|uh),?\s+(?P<ch>{_N})\b"
                rf"(?:\s*:\s*|,?\s+(?:verses?\s+)?)(?P<v1>{_N})\b{_RANGE}{_NOT_A_TIME}{_NOT_A_COUNT}", _I),
@@ -184,16 +224,18 @@ _EXPLICIT = [
     # a whole chapter, said like a citation: "in John 15", "read Romans 8", "from Ephesians 3, …"
     # (a lead-in word, and no counting word after it: "John 3 people" is not a reference)
     re.compile(rf"(?<![\w])(?P<chok>in|from|to|at|read|of)\s+{_B}\.?,?\s+(?P<ch>{_N})\b"
-               rf"{_NOT_A_COUNT}(?!\s*(?::|verses?\b|and\b))", _I),
+               rf"{_NOT_A_COUNT}{_NOT_A_TIME}(?!\s*(?::|\.\d|,?\s*\d|verses?\b|and\b))", _I),
     # ... or ending the sentence: "… is John 15."
-    re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\.?,?\s+(?P<ch>{_N})(?P<chok>)(?=\s*(?:[.!?]|$))", _I),
+    re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\.?,?\s+(?P<ch>{_N})(?P<chok>)(?=\s*(?:\.(?!\d)|[!?]|$))", _I),
     # John says in chapter 3, verse 16 | In Romans, Paul tells us in chapter 8 verse 2
     re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\b(?P<filler>(?:[\s,]+[A-Za-z']+){{1,6}}?)"
                rf"[\s,]+(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE})?", _I),
 ]
 # follow-ups that need the passage already open
 _FOLLOW = [
-    re.compile(rf"(?<![\w])(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE})?", _I),
+    re.compile(rf"(?<!\w)(?P<cho>{_N})(?:st|nd|rd|th)\s+chapter\b(?:{_VERSE}|{_VERSE_ORD})?", _I),
+    re.compile(rf"(?<!\w)(?P<vo>{_N})(?:st|nd|rd|th)\s+verse\b", _I),
+    re.compile(rf"(?<![\w])(?P<chw>chapter)\s+(?P<ch>{_N})\b(?:{_VERSE}|{_VERSE_ORD})?", _I),
     re.compile(rf"(?<![\w])verses?\s+(?P<v1>{_N})\b{_RANGE}", _I),
     # "look at 1:26" in the open book (not a time of day)
     re.compile(rf"(?<![\w:])(?P<ch>{_N})\s*:\s*(?P<v1>{_N})\b{_RANGE}{_NOT_A_TIME}", _I),
@@ -221,8 +263,10 @@ def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool) -> Ref | N
         en, zh = ctx.book, ctx.zh_book
     ch_txt = _g(m, "ch") or _g(m, "ch2") or _g(m, "cho")
     v1_txt = _g(m, "v1") or _g(m, "vo")
-    v2_txt = _g(m, "v2") or _g(m, "v2b")
-    if ch_txt is None:            # "verse 18": stays in the open chapter
+    v2_txt = _g(m, "v2")
+    if ch_txt is None and explicit and CHAPTERS[en] == 1:
+        ch = 1
+    elif ch_txt is None:          # "verse 18": stays in the open chapter
         if ctx is None or ctx.book != en:
             return None
         ch = ctx.chapter
@@ -235,9 +279,11 @@ def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool) -> Ref | N
         return None               # "John 22": no such chapter
     v1 = int(v1_txt) if v1_txt else None
     v2 = int(v2_txt) if v2_txt else None
-    if v1 is not None and v1 < 1:
+    if v1 is not None and not 1 <= v1 <= 176:
         return None
-    if v2 is not None and (v1 is None or v2 <= v1):
+    if _g(m, "v1") and not _QUANTITY_GUARD.match(m.string, m.end("v1")):
+        return None
+    if v2 is not None and (v1 is None or not v1 < v2 <= 176):
         v2 = None
     return Ref(en, zh, ch, v1, v2)
 
@@ -251,9 +297,8 @@ def scan_refs(text: str, ctx: Ref | None = None,
     across phrases ("Romans chapter | eight verse two") is still caught. Only references that
     end in the new text are reported or change the open passage; older text is never re-read
     with a different context."""
-    head = normalize_spelled_numbers(text[:new_from])
-    text = head + normalize_spelled_numbers(text[new_from:])
-    return _scan(text, ctx, len(head))
+    normalized, boundary = _normalize(text, new_from)
+    return _scan(normalized, ctx, boundary)
 
 
 def _scan(text: str, ctx: Ref | None, boundary: int) -> tuple[list[Ref], Ref | None]:
@@ -280,6 +325,10 @@ def _scan(text: str, ctx: Ref | None, boundary: int) -> tuple[list[Ref], Ref | N
             continue                 # already-scanned speech: reported back then
         r = _build(m, ctx, explicit, loose)
         if r is not None:
+            # A discarded endpoint cannot make a previously heard verse new.
+            if (r.v2 is None and _g(m, "v2") and m.end("v2") == end
+                    and m.end("v1") <= boundary):
+                continue
             out.append(r)
             ctx = r
     return out, ctx
