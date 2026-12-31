@@ -16,6 +16,12 @@ function setup() {
   const load = (book, ch) => new Promise((resolve, reject) => loads.push({ book, ch, resolve, reject }));
   return { doc, box, loads, view: offlineView({ box, load, doc }) };
 }
+
+test("resize applies the font size to the reader's own document", () => {
+  const { doc, view } = setup();
+  view.resize("80px");
+  assert.equal(doc.body.style["--scripture-size"], "80px");
+});
 const hits = (box) => box.withClass("hit").map((v) => +v.dataset.verse);
 
 test("the publisher's site is off limits when offline is on, and until the settings are known", () => {

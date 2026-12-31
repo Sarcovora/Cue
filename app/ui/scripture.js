@@ -269,6 +269,22 @@ export function offlineView({ box, load, doc = document }) {
     mark();
   }
 
+  const citationInset = 12;
+
+  function resize(size) {
+    const top = box.scrollTop;
+    const rows = top > 0 ? Array.from(box.children) : [];
+    const cited = rows.find(el => el.classList.contains("hit"));
+    // Follow the citation only if the reader hasn't scrolled away.
+    const anchor = cited && Math.abs(cited.offsetTop - top - citationInset) <= 1
+      ? cited : rows.find(el => el.offsetTop + el.offsetHeight > top);
+    const inset = anchor && top - anchor.offsetTop;
+    // Keep gaps in pixels, but scale progress within a row as its text wraps.
+    const progress = inset > 0 ? inset / anchor.offsetHeight : 0;
+    doc.body.style.setProperty("--scripture-size", size);
+    if (anchor) box.scrollTop = anchor.offsetTop + (inset > 0 ? progress * anchor.offsetHeight : inset);
+  }
+
   /** Mark the cited verses and bring the first one to the top (also after the panel was hidden). */
   function mark() {
     if (!chapter) return;
@@ -279,7 +295,7 @@ export function offlineView({ box, load, doc = document }) {
       el.classList.toggle("hit", hit);
       if (hit) first ||= el;
     }
-    box.scrollTop = first ? Math.max(0, first.offsetTop - 12) : 0;
+    box.scrollTop = first ? Math.max(0, first.offsetTop - citationInset) : 0;
   }
 
   async function show(ref) {
@@ -301,6 +317,7 @@ export function offlineView({ box, load, doc = document }) {
 
   return {
     show,
+    resize,
     scroll: mark,
     dismiss() { dismiss(); },
     clear() { dismiss(); turn++; want = chapter = null; box.replaceChildren(); },

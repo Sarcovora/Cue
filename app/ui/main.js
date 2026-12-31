@@ -214,8 +214,7 @@ const POOL_MAX = 5, PAGE_TIMEOUT_MS = 15000;
 const pool = new Map();               // one exact page per chapter
 let retryPage = null;
 const chapterOf = (url) => url.split("?")[0];
-let refList = [], shownUrl = "";
-let shownRef = "";                    // a range shares its first verse's url
+let refList = [], selectedRef = null;
 
 // Where scripture comes from: "online" (the publisher's pages), "offline" (the database on this
 // computer, Settings > Display) or "" while the settings are not known or damaged. Only "online" may touch
@@ -225,7 +224,7 @@ let rejectedSettings = null; // A redraw is not a fresh confirmation of publishe
 let selection = 0;  // invalidate outstanding publisher checks on navigation, source changes and clear
 const offline = offlineView({ box: $("offline"),
   load: (book, chapter) => invoke("offline_chapter", { book, chapter }) });
-const isShown = (r) => r.ref === shownRef;
+const isShown = (r) => r.ref === selectedRef?.ref; // a range shares its first verse's URL
 
 function applyScripture() {
   $("bigger").disabled = S.text_size >= 128;
@@ -233,21 +232,9 @@ function applyScripture() {
   $("scriptureSmaller").disabled = S.scripture_size <= 16;
   $("scriptureLarger").disabled = S.scripture_size >= 80;
   $("scriptureSizeValue").textContent = S.scripture_size + " px";
-  const box = $("offline");
   const size = S.scripture_size + "px";
   if (size !== lastScriptureSize) {
-    // Keep the reader's place even if they've scrolled away from the cited verse.
-    const top = box.scrollTop;
-    const rows = top > 0 ? Array.from(box.children) : [];
-    // mark() leaves 12px of the previous row visible. Only follow an aligned citation.
-    const cited = rows.find(el => el.classList.contains("hit"));
-    const anchor = cited && Math.abs(cited.offsetTop - top - 12) <= 1
-      ? cited : rows.find(el => el.offsetTop + el.offsetHeight > top);
-    const inset = anchor && top - anchor.offsetTop;
-    // Keep gaps in pixels, but scale progress within a row as its text wraps.
-    const progress = inset > 0 ? inset / anchor.offsetHeight : 0;
-    document.body.style.setProperty("--scripture-size", size);
-    if (anchor) box.scrollTop = anchor.offsetTop + (inset > 0 ? progress * anchor.offsetHeight : inset);
+    offline.resize(size);
     lastScriptureSize = size;
   }
   offline.setNotes(S.scripture_notes, S.scripture_note_style);
@@ -256,7 +243,7 @@ function applyScripture() {
   const next = online ? "online" : offlineAllowed(saved) ? "offline" : "";
   if (next !== source) {
     setSource(next);
-    const cur = refList.find(isShown);
+    const cur = selectedRef;
     if (cur && source) showRef(cur);
   }
   if (S.scripture_panel && !panelWasOpen) { renderSide(); offline.scroll(); }   // no scrolling while hidden
@@ -306,11 +293,11 @@ function makeFrame(url) {
   function failed() {
     if (pool.get(ch) !== slot || slot.timer == null) return;
     dropPage(ch);
-    if (source !== "online" || shownUrl !== url || !f.classList.contains("shown")) return;
+    if (source !== "online" || selectedRef?.url !== url || !f.classList.contains("shown")) return;
     const retry = document.createElement("button");
     retry.textContent = "Page did not load. Try again";
     retry.onclick = () => {
-      if (retry === retryPage && source === "online") showRef(refList.find(isShown));
+      if (retry === retryPage && source === "online") showRef(selectedRef);
     };
     retryPage = retry;
     $("frames").appendChild(retry);
@@ -325,7 +312,7 @@ function makeFrame(url) {
 }
 
 function trimPool() {
-  const shownCh = chapterOf(shownUrl);
+  const shownCh = chapterOf(selectedRef?.url || "");
   const idle = [...pool.entries()].filter(([ch]) => ch !== shownCh).sort((a, b) => a[1].used - b[1].used);
   while (pool.size > POOL_MAX && idle.length) dropPage(idle.shift()[0]);
 }
@@ -362,8 +349,8 @@ async function checkedPages(load, citation = false) {
 
 function showRef(ev, near = []) {
   selection++;
-  if (retryPage || ev.url !== shownUrl) reveal(null); // a redraw may already show the new label
-  shownUrl = ev.url; shownRef = ev.ref;
+  if (retryPage || ev.url !== selectedRef?.url) reveal(null);
+  selectedRef = ev;
   if (!publisherAllowed(sync.confirmed(), !!TAURI)) {
     renderSide();                        // first: the box must be on screen to scroll
     const ref = source === "offline" && parseReference(ev);
@@ -380,7 +367,7 @@ function showRef(ev, near = []) {
 
 // WebKit can report load even for a cross-origin error page.
 $("reloadPage").onclick = () => {
-  const cur = refList.find(isShown);
+  const cur = selectedRef;
   if (!cur || source !== "online") return;
   selection++;
   checkedPages(() => showPage(cur, true));
@@ -402,12 +389,12 @@ function addRef(ev) {
 
 function clearScripture() {
   selection++;
-  refList = []; shownUrl = shownRef = "";
+  refList = []; selectedRef = null;
   clearPages(); offline.clear(); renderSide();
 }
 
 function renderSide() {
-  const cur = refList.find(isShown);
+  const cur = selectedRef;
   $("scriptureSizes").hidden = source !== "offline";
   $("reloadPage").hidden = !cur || source !== "online";
   const curEl = $("curRef"); curEl.textContent = "";

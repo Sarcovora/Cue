@@ -27,7 +27,7 @@ from pathlib import Path
 
 from .chinese import t2s
 from .context.books import BOOKS, CHAPTERS
-from .offline_notes import _Parser, _has_no_acl
+from .offline_notes import EXPECTED, _DAMAGE, _Parser, _has_no_acl
 
 REPO = Path(__file__).resolve().parent.parent
 POSIX = os.name == "posix"     # elsewhere, mode bits don't keep other users out
@@ -45,9 +45,6 @@ MAX_CHAPTER_BYTES = 4 * 1024 * 1024
 MAX_MANIFEST_BYTES = 64 * 1024
 MAX_VERSE = 176
 _KEY = re.compile(r"(.+) (0|[1-9][0-9]{0,2}):(0|[1-9][0-9]{0,2})")
-# control characters other than a line break, lone surrogates, a stray BOM, and the character
-# decoders put in place of bytes they could not read
-_DAMAGE = re.compile("[\x00-\x09\x0b-\x1f\x7f-\x9f\ud800-\udfff\ufeff\ufffd]")
 _HAN = re.compile("[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0003ffff]")
 
 
@@ -440,8 +437,7 @@ def _write_database(root: int, verses: Verses, notes: Notes, headings: Headings)
 def _scan_files(root: int) -> list[Issue]:
     """In the open folder root: exactly the right files and folders, none of them links, and the
     folders private to this user. (Files are checked when they are opened to be read.)"""
-    files = {"manifest.json"} | {_chapter_path(b, c) for b, name in enumerate(_NAMES, 1)
-                                 for c in range(1, CHAPTERS[name] + 1)}
+    files = {"manifest.json"} | {_chapter_path(b, c) for b, c in EXPECTED}
     folders = {"chapters"} | {f"chapters/{b}" for b in range(1, len(BOOKS) + 1)}
     issues: list[Issue] = []
     found: set[str] = set()
