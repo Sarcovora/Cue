@@ -9,9 +9,21 @@ const $ = (id) => document.getElementById(id);
 
 let S = null;   // the settings as the shell last reported them
 
+/** Take the settings the shell sent. Answers and events travel separately and may overtake each
+ * other; each carries every key and a revision that only grows, so an older one is dropped whole. */
+function take(s) {
+  if (S && s.revision < S.revision) return;
+  S = s;
+  render();
+}
+
+/** Save the keys in `p`; rejects when the shell could not. */
+async function save(p) {
+  take(await invoke("update_settings", { patch: p }));
+}
+
 export function patch(p) {
-  return invoke("update_settings", { patch: p }).then((s) => { S = s; render(); return s; })
-    .catch((e) => console.error("update_settings", e));
+  return save(p).catch((e) => console.error("update_settings", e));
 }
 
 // ---------------------------------------------------------------- sections
@@ -59,8 +71,41 @@ function render() {
   sample.textContent = S.script === "hans" ? "这就是神的经纶，" : "這就是神的經綸，";
   $("english").checked = S.show_english;
   $("panel").checked = S.scripture_panel;
+  renderUnload();
   renderers.emit(S);
 }
+
+// Free model memory when Cue quits: nobody sees it happen, so the page says what is really saved.
+let unloadSaving = false;
+let unloadNoted = null;   // the saved value the message under the switch is about
+
+function unloadNote(text, err = false) {
+  $("unloadStatus").textContent = text;
+  $("unloadStatus").classList.toggle("err", err);
+}
+
+function renderUnload() {
+  if (unloadSaving) return;   // the switch keeps the hand's value until the shell answers
+  $("unload").checked = S.unload_on_quit;
+  if (unloadNoted !== null && unloadNoted !== S.unload_on_quit) { unloadNoted = null; unloadNote(""); }
+}
+
+$("unload").onchange = async () => {
+  const box = $("unload");
+  if (unloadSaving) { box.checked = !box.checked; return; }   // one save at a time
+  if (!S) { box.checked = false; return unloadNote("Could not read the saved setting, so it cannot be changed now.", true); }
+  const want = box.checked;
+  unloadSaving = true;
+  unloadNote("Saving…");
+  let error = null;
+  try { await save({ unload_on_quit: want }); }
+  catch (e) { error = e; }
+  unloadSaving = false;
+  unloadNoted = S.unload_on_quit;
+  renderUnload();
+  if (error !== null) unloadNote(`Could not save: ${error?.message ?? error}. Still ${S.unload_on_quit ? "on" : "off"}.`, true);
+  else unloadNote(S.unload_on_quit ? "Saved. Cue will try to free the model's memory when it quits, if the translator is ready." : "Saved. Cue will leave the model loaded when it quits.");
+};
 
 $("theme").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ theme: v }); };
 $("profile").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ profile: v }); };
@@ -77,8 +122,8 @@ $("panel").onchange = () => patch({ scripture_panel: $("panel").checked });
 if (TAURI?.app?.getVersion) TAURI.app.getVersion().then((v) => { $("version").textContent = "Cue " + v; });
 
 // ---------------------------------------------------------------- start
-listen("settings-changed", (s) => { S = s; render(); });
-export const ready = invoke("get_settings").then((s) => { S = s; render(); }).catch(() => {});
+listen("settings-changed", take);
+export const ready = invoke("get_settings").then(take).catch(() => {});
 export const current = () => S;
 show();
 

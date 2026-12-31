@@ -26,6 +26,29 @@ pub enum EngineState {
     Failed { reason: String },
 }
 
+/// What the engine demands, next to the ordinary token, before it frees the model's memory. Only
+/// the shell and the engine know it: the windows have the ordinary token, so they (or a page that
+/// got hold of it) cannot ask for this. A type of its own, printed as `QuitToken(..)` and not
+/// serializable, so it cannot slip into a log line or an event.
+#[derive(Clone, PartialEq)]
+pub struct QuitToken(String);
+
+impl QuitToken {
+    pub fn new() -> QuitToken {
+        QuitToken(new_token())
+    }
+
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for QuitToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("QuitToken(..)")
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct EngineCommand {
     pub program: PathBuf,
@@ -33,6 +56,8 @@ pub struct EngineCommand {
     pub cwd: PathBuf,
     /// Written to the engine's stdin as the first line (the token, docs/protocol.md).
     pub stdin_line: Option<String>,
+    /// Written to the engine's stdin as the second line (with_quit_token).
+    pub quit_token: Option<QuitToken>,
 }
 
 impl EngineCommand {
@@ -56,7 +81,15 @@ impl EngineCommand {
             }
         };
         args.extend(tail);
-        EngineCommand { program, args, cwd: repo_root.to_path_buf(), stdin_line: Some(token.to_string()) }
+        EngineCommand { program, args, cwd: repo_root.to_path_buf(), stdin_line: Some(token.to_string()), quit_token: None }
+    }
+
+    /// Let the engine accept the request to free the model's memory (quit_cleanup.rs): the token
+    /// goes on stdin after the ordinary one, never in argv.
+    pub fn with_quit_token(mut self, token: &QuitToken) -> EngineCommand {
+        self.args.push("--quit-token-stdin".to_string());
+        self.quit_token = Some(token.clone());
+        self
     }
 
     /// Start with the translation model chosen in Settings; empty leaves it to the engine.
@@ -162,9 +195,12 @@ fn run(
                 return;
             }
         };
-        if let (Some(line), Some(stdin)) = (&cmd.stdin_line, child.stdin.as_mut()) {
+        // the token, then the quit token: the engine reads them in this order
+        let lines = [cmd.stdin_line.as_deref(), cmd.quit_token.as_ref().map(QuitToken::expose)];
+        let input: String = lines.into_iter().flatten().map(|line| format!("{line}\n")).collect();
+        if let Some(stdin) = child.stdin.as_mut() {
             use std::io::Write;
-            let _ = stdin.write_all(format!("{line}\n").as_bytes()).and_then(|_| stdin.flush());
+            let _ = stdin.write_all(input.as_bytes()).and_then(|_| stdin.flush());
         }
         // Stdout is read on its own thread for the whole life of the process, so the pipe never
         // fills up; only the ready line matters.
@@ -301,6 +337,7 @@ mod tests {
             args: vec![script.to_string_lossy().into()],
             cwd: cwd.clone(),
             stdin_line: Some("tok".into()),
+            quit_token: None,
         }
     }
 
@@ -360,6 +397,39 @@ mod tests {
         let _sup = EngineSupervisor::start(fake(dir.path(), &format!("{READY}\ntime.sleep(30)")), Duration::from_secs(10), on);
         wait_until(&seen, 10, |v| v.iter().any(is_ready));
         assert_eq!(std::fs::read_to_string(dir.path().join("token.txt")).unwrap(), "tok");
+    }
+
+    #[test]
+    fn quit_token_is_announced_in_argv_but_only_ever_sent_on_stdin() {
+        let quit = QuitToken::new();
+        let plain = EngineCommand::dev(Path::new("/repo"), "tok");
+        assert!(!plain.args.iter().any(|a| a == "--quit-token-stdin")); // dev alone: as before
+        let c = plain.with_quit_token(&quit);
+        for flag in ["--watch-parent", "--token-stdin", "--quit-token-stdin"] {
+            assert_eq!(c.args.iter().filter(|a| *a == flag).count(), 1, "{flag}: {:?}", c.args);
+        }
+        assert!(!c.args.iter().any(|a| a.contains(quit.expose())));
+        assert!(!format!("{c:?}").contains(quit.expose()), "the quit token is printed with the command");
+    }
+
+    #[test]
+    fn the_engine_reads_the_token_and_then_the_quit_token_at_every_start() {
+        let dir = tempfile::tempdir().unwrap();
+        let quit = QuitToken::new();
+        // each run adds a line with what it read after the first line, then crashes
+        let log = dir.path().join("second.txt");
+        let body = format!(
+            "import threading\n\
+             threading.Thread(target=lambda: open({:?}, 'a').write(sys.stdin.readline()), daemon=True).start()\n\
+             {READY}\ntime.sleep(0.5)\nos._exit(3)",
+            log.to_string_lossy());
+        let make = fake(dir.path(), &body);
+        let (q, (seen, on)) = (quit.clone(), collect());
+        let _sup = EngineSupervisor::start(move || make().with_quit_token(&q), Duration::from_secs(10), on);
+        wait_until(&seen, 15, |v| v.iter().any(|s| matches!(s, EngineState::Failed { .. })));
+        assert_eq!(std::fs::read_to_string(dir.path().join("token.txt")).unwrap(), "tok");
+        let second = std::fs::read_to_string(&log).unwrap_or_default();
+        assert_eq!(second, format!("{0}\n{0}\n", quit.expose())); // the start and the restart
     }
 
     #[test]
@@ -460,7 +530,7 @@ mod tests {
         let (seen, on) = collect();
         let p = program.clone();
         let _sup = EngineSupervisor::start(
-            move || EngineCommand { program: p.clone(), args: vec![], cwd: root.clone(), stdin_line: None },
+            move || EngineCommand { program: p.clone(), args: vec![], cwd: root.clone(), stdin_line: None, quit_token: None },
             Duration::from_secs(5), on);
         let v = wait_until(&seen, 5, |v| v.iter().any(|s| matches!(s, EngineState::Failed { .. })));
         let Some(EngineState::Failed { reason }) = v.last() else { panic!("{v:?}") };

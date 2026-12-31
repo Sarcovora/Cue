@@ -56,6 +56,17 @@ class App:
         self.source_name = "idle"
         self.audio_source: AudioASRSource | None = None
         self.pcm = PcmFeed()     # audio pushed by the desktop shell over /audio
+        self.keeper: asyncio.Task | None = None        # keeps the translation model in memory
+        self.quitting: asyncio.Task | None = None      # the one cleanup of this engine's life
+
+    async def quit_cleanup(self) -> bool:
+        """Take the translation model out of memory. Runs once, however often it is asked for, and
+        goes on if the caller leaves."""
+        if not hasattr(self.translator, "release"):    # mock, anthropic
+            return False
+        if self.quitting is None:
+            self.quitting = asyncio.create_task(self.translator.release(self.keeper))
+        return await asyncio.shield(self.quitting)
 
     async def start_source(self, kind: str) -> None:
         await self.stop_source()
@@ -164,6 +175,24 @@ def read_token_line(stream) -> str:
     return stream.readline().decode("utf-8", "replace").strip()
 
 
+def _loopback(host: str) -> bool:
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return host == "localhost"
+
+
+def _quit_token_misuse(a: argparse.Namespace, cfg: Config) -> str:
+    """Why this launch may not have a quit token, or "": only the desktop app's own launch may."""
+    if not (a.token_stdin and a.watch_parent):
+        return "needs --token-stdin and --watch-parent"
+    if cfg.asr != "pcm":
+        return "needs --asr pcm"
+    if not _loopback(cfg.host):
+        return "needs a loopback --host"
+    return ""
+
+
 def _token_ok(cfg: Config, query, headers) -> bool:
     if not cfg.token:
         return True
@@ -171,7 +200,9 @@ def _token_ok(cfg: Config, query, headers) -> bool:
     return secrets.compare_digest(given, cfg.token)
 
 
-def create_app(cfg: Config) -> FastAPI:
+def create_app(cfg: Config, *, quit_token: str | None = None) -> FastAPI:
+    """`quit_token`: the desktop app's own secret for /api/quit-cleanup. It is kept here and not in
+    `cfg`, and allows nothing else. Without one, that request is always refused."""
     state = App(cfg)
 
     @asynccontextmanager
@@ -193,13 +224,12 @@ def create_app(cfg: Config) -> FastAPI:
                     raise
         elif cfg.asr == "replay":
             await state.start_source("demo")
-        keeper = None
         if hasattr(state.translator, "keep_loaded"):
-            keeper = asyncio.create_task(state.translator.keep_loaded())
+            state.keeper = asyncio.create_task(state.translator.keep_loaded())
         print(ready_line(cfg.port), flush=True)
         yield
-        if keeper:
-            keeper.cancel()
+        if state.keeper:
+            state.keeper.cancel()
         await state.stop_source()
 
     app = FastAPI(title="Cue", lifespan=lifespan)
@@ -210,10 +240,15 @@ def create_app(cfg: Config) -> FastAPI:
             return JSONResponse({"detail": "token required"}, status_code=403)
         return await call_next(request)
     # Added after the token check so it wraps it: a CORS preflight carries no token. Only the
-    # desktop app's own windows may read the answers.
+    # desktop app's own windows may read the answers. x-cue-quit-token is left out on purpose: the
+    # shell sends it itself, and no page may.
     app.add_middleware(CORSMiddleware, allow_origins=APP_ORIGINS, allow_methods=["*"],
                        allow_headers=["x-cue-token", "x-admin-token", "content-type"])
     app.state.core = state
+
+    def is_local(request: Request) -> bool:
+        host = request.client.host if request.client else ""
+        return _loopback(host) or host == "testclient"
 
     def admin(request: Request) -> None:
         token = request.headers.get("x-admin-token") or request.query_params.get("token") or ""
@@ -221,13 +256,18 @@ def create_app(cfg: Config) -> FastAPI:
             if token != cfg.admin_token:
                 raise HTTPException(403, "admin token required")
             return
-        host = request.client.host if request.client else ""
-        try:
-            local = ipaddress.ip_address(host).is_loopback
-        except ValueError:
-            local = host in ("localhost", "testclient")
-        if not local:
+        if not is_local(request):
             raise HTTPException(403, "set admin_token in config.toml to edit from other devices")
+
+    def desktop_quit(request: Request) -> None:
+        """Only the desktop app that started this engine: "pcm" is its audio, and it gave both
+        tokens. Both must be in their headers; in the address they are not enough. The admin token
+        plays no part: it is the operator's, and the app does not know it."""
+        def given(header: str, secret: str) -> bool:
+            return secrets.compare_digest((request.headers.get(header) or "").encode(), secret.encode())
+        if not (quit_token and cfg.token and cfg.asr == "pcm" and is_local(request)
+                and given("x-cue-token", cfg.token) and given("x-cue-quit-token", quit_token)):
+            raise HTTPException(403, "only for the desktop app")
 
     # ---------------- pages
     @app.get("/")
@@ -336,6 +376,14 @@ def create_app(cfg: Config) -> FastAPI:
             print(f"[server] model switch failed: {e!r}")
             raise HTTPException(502, "That model could not be loaded.")
         return {"model": cfg.openai_model}
+
+    @app.post("/api/quit-cleanup", dependencies=[Depends(desktop_quit)])
+    async def quit_cleanup():
+        """The desktop app is about to quit and stop this engine. Not for the end of a meeting:
+        nothing is translated afterwards. Answers within a second: 200 if the model's memory was
+        given back, otherwise 503."""
+        unloaded = await state.quit_cleanup()
+        return JSONResponse({"unloaded": unloaded}, status_code=200 if unloaded else 503)
 
     # ---------------- context editing
     edit_lock = asyncio.Lock()
@@ -481,6 +529,8 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--token", help="require this token on every request (set by the desktop app)")
     ap.add_argument("--token-stdin", action="store_true",
                     help="read the token from the first line of stdin (the desktop app sends it)")
+    ap.add_argument("--quit-token-stdin", action="store_true",
+                    help="read the secret for /api/quit-cleanup from the second line of stdin (desktop app only)")
     ap.add_argument("--watch-parent", action="store_true",
                     help="exit when stdin closes (the desktop app holds it open)")
     ap.add_argument("--glossary-edits", help="the file for glossary changes made in the app")
@@ -495,16 +545,23 @@ def main() -> None:
     import sys
 
     import uvicorn
+    if a.quit_token_stdin and (why := _quit_token_misuse(a, cfg)):
+        sys.exit(f"[server] --quit-token-stdin {why}")
     if a.token_stdin:
         cfg.token = read_token_line(sys.stdin.buffer)
         if not cfg.token:
             sys.exit("[server] --token-stdin: no token on stdin")
+    quit_token = None
+    if a.quit_token_stdin:
+        quit_token = read_token_line(sys.stdin.buffer)
+        if not quit_token or quit_token == cfg.token:
+            sys.exit("[server] --quit-token-stdin: no second, different token on stdin")
     if a.watch_parent:
         watch_parent(sys.stdin.buffer, lambda: os._exit(0))
     sock = bind_socket(cfg.host, cfg.port)
     cfg.port = sock.getsockname()[1]          # the real port when 0 was asked for
     print(f"[server] interpreter screen: http://{cfg.host}:{cfg.port}/   context: /context")
-    server = uvicorn.Server(uvicorn.Config(create_app(cfg), log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(create_app(cfg, quit_token=quit_token), log_level="warning"))
     server.run(sockets=[sock])
 
 

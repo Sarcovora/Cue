@@ -139,6 +139,11 @@
         <span class="seg" id="model"></span>
       </div>
       <div class="note" id="modelStatus"></div>
+      <div class="row">
+        <div class="what"><b>Free model memory when Cue quits</b><span>Best effort: it works only if the translator is ready when you quit, and Cue never waits long for it. The local translation model stays installed. Its next use may take longer while it loads again. Other apps that share the model may have to reload it too.</span></div>
+        <label class="switch"><input type="checkbox" id="unload"><i></i></label>
+      </div>
+      <div class="note" id="unloadStatus" role="status"></div>
     </div>
   </section>
 

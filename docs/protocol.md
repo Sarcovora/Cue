@@ -7,7 +7,7 @@ language must honour the same contract, so the shell never needs to know which o
 ## Launch
 
 ```
-<engine> --asr pcm --watch-parent --token-stdin --host 127.0.0.1 --port 0
+<engine> --asr pcm --watch-parent --token-stdin --quit-token-stdin --host 127.0.0.1 --port 0
 ```
 
 - `--port 0`: the engine picks a free local port itself, binds it at once (before loading any
@@ -16,12 +16,21 @@ language must honour the same contract, so the shell never needs to know which o
   secret made for this launch (32 hex characters). It is not passed in argv, where other local
   users could read it. An empty first line stops the engine. (`--token <TOKEN>` still exists for
   the command line.)
+- `--quit-token-stdin`: the second line on stdin is the quit token, another random secret made for
+  this launch, independent of the first (32 hex characters). It allows [the cleanup at
+  quit](#quitting-post-apiquit-cleanup) and nothing else. The engine stops with an error, before
+  opening its port, unless `--token-stdin`, `--watch-parent`, `--asr pcm` and a loopback `--host`
+  are given too. It also stops if the line is empty or the same as the first, or if stdin ends
+  before the line arrives. A line that is merely late is not an error: the engine waits for it, with no time
+  limit and its port still closed, for as long as stdin stays open. Without this flag
+  nothing reads a second line and the cleanup is always refused. There is no way to pass this
+  token in argv or `config.toml`.
 - `--model <ID>` (optional, added at the end): the translation model chosen in Settings > Display. Left out
   when none was chosen; an id the engine does not know is ignored and its own default is used.
 - In development `<engine>` is `.venv/bin/python -m cue.server` (Windows:
   `.venv\Scripts\python.exe -m cue.server`), run from the repository root. The environment variable
   `CUE_ENGINE_CMD` overrides it.
-- `--watch-parent`: after the token line the shell holds the engine's stdin open and writes
+- `--watch-parent`: after the token lines the shell holds the engine's stdin open and writes
   nothing more. When the shell ends for any reason, including a crash, the pipe closes and the
   engine exits at once, so it never keeps a model in memory on its own.
 - Stdout: the ready line, plus log lines, which the shell passes through to its own log. Always UTF-8, on Windows too.
@@ -83,6 +92,30 @@ JSON messages from the engine to the window. Fields as they exist today:
   use (a few seconds, longer for a large one). Phrases go to the current model until then. 400 for
   an unknown model, 502 if it cannot be loaded; both leave the current model in place. The engine
   does not remember the choice: the shell saves it and passes `--model` at the next launch.
+
+## Quitting: `POST /api/quit-cleanup`
+
+On a normal exit only, the shell may ask the engine to take the translation model out of Ollama's
+memory before it stops the engine. This is not for the end of a meeting: work under way is
+cancelled and the engine translates nothing afterwards.
+
+- No body. Both headers are required: `X-Cue-Token: <TOKEN>` and `X-Cue-Quit-Token: <QUIT TOKEN>`.
+  Neither counts in the address (`?token=`).
+- If a model switch is under way, it is stopped (its request answers 502) and the model it had begun to
+  load is taken out of memory too, at the same time as the current one. A switch still waiting its
+  turn never starts, and nothing is downloaded or made at quit.
+- 200 `{"unloaded": true}`: Ollama confirmed it for every model concerned. A new model that has not
+  answered yet is first looked up in Ollama's list of loaded models; if it is not there, there is
+  nothing to give back. 503 `{"unloaded": false}`: at least one was not confirmed (the others may
+  still have been unloaded), or there was nothing Cue may unload (another translator, a model Cue
+  did not use, an Ollama on another computer). The engine answers within a second. The cleanup runs once: asking again
+  returns the same result, and it goes on if the caller leaves. The shell quits either way.
+- 403 and nothing changes: a missing or wrong header, a caller on another computer, an engine
+  whose audio is not `pcm`, or one launched without `--quit-token-stdin`.
+- `admin_token` in `config.toml` is neither needed nor enough here. The quit token opens no other
+  endpoint; those keep their own admin check.
+- The shell sends the quit token only in this request, never to a window or a log. The engine
+  does not log or return it, and cross-origin rules do not let a web page send it.
 
 ## Other HTTP
 

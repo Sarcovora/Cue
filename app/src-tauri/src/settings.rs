@@ -1,7 +1,8 @@
 //! The app's own settings, kept as JSON in the per-OS app data folder (never in the repository).
 
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 const FILE: &str = "settings.json";
 
@@ -30,6 +31,9 @@ pub struct AppSettings {
     /// Translation model chosen in Settings > Display (an id from cue/translate/models.py).
     /// Empty = the engine's own default.
     pub translation_model: String,
+    /// Free the translation model's memory when Cue quits (see quit_cleanup.rs). Off by default:
+    /// other apps may be using the same model.
+    pub unload_on_quit: bool,
     /// The last room calibration, if any (what was measured, what was suggested, when).
     pub calibration: Option<crate::audio::calibrate::Calibration>,
 }
@@ -49,6 +53,7 @@ impl Default for AppSettings {
             sound_cues: true,
             profile: "flow".into(),
             translation_model: String::new(),
+            unload_on_quit: false,
             calibration: None,
         }
     }
@@ -116,10 +121,107 @@ impl AppSettings {
     }
 }
 
+/// The settings as the windows get them. The revision grows by one with every change while Cue
+/// runs (it is never saved), so a window can tell an old answer or event from a newer one.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Revised {
+    #[serde(flatten)]
+    pub settings: AppSettings,
+    pub revision: u64,
+}
+
+/// The current settings and the folder they are saved in.
+pub struct Store {
+    dir: PathBuf,
+    current: Mutex<Revised>,
+}
+
+impl Store {
+    pub fn load(dir: PathBuf) -> Store {
+        let current = Mutex::new(Revised { settings: AppSettings::load(&dir), revision: 0 });
+        Store { dir, current }
+    }
+
+    /// Usable even after a panic elsewhere (the value is only ever replaced whole), so that
+    /// quitting always gets as far as stopping the engine.
+    fn lock(&self) -> MutexGuard<'_, Revised> {
+        self.current.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn revised(&self) -> Revised {
+        self.lock().clone()
+    }
+
+    pub fn get(&self) -> AppSettings {
+        self.revised().settings
+    }
+
+    /// Change the keys in `patch`, save, and `publish` the result. Publishing happens under the
+    /// lock, so changes are published in the order they were made; `publish` must not use the store.
+    pub fn update(&self, patch: &serde_json::Value, publish: impl FnOnce(&Revised)) -> anyhow::Result<Revised> {
+        let mut cur = self.lock();
+        let settings = cur.settings.patched(patch)?;
+        settings.save(&self.dir)?;
+        *cur = Revised { settings, revision: cur.revision + 1 };
+        publish(&cur);
+        Ok(cur.clone())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    #[test]
+    fn changes_are_published_in_the_order_they_were_made() {
+        // two windows save at once; the first one's publishing is slow
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::load(dir.path().to_path_buf());
+        let seen = Mutex::new(Vec::new());
+        let (publishing, first_is_publishing) = mpsc::channel();
+        std::thread::scope(|s| {
+            s.spawn(|| {
+                store.update(&json!({"unload_on_quit": true}), |r| {
+                    publishing.send(()).unwrap();
+                    std::thread::sleep(Duration::from_millis(200));
+                    seen.lock().unwrap().push(r.settings.unload_on_quit);
+                }).unwrap();
+            });
+            first_is_publishing.recv().unwrap();
+            store.update(&json!({"unload_on_quit": false}), |r| seen.lock().unwrap().push(r.settings.unload_on_quit)).unwrap();
+        });
+        // the windows keep what they were told last: it must be what is saved
+        assert_eq!(*seen.lock().unwrap(), [true, false]);
+        assert!(!AppSettings::load(dir.path()).unload_on_quit);
+    }
+
+    #[test]
+    fn every_change_gets_a_higher_revision_next_to_the_plain_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::load(dir.path().to_path_buf());
+        let before = store.revised().revision;
+        let one = store.update(&json!({"text_size": 40}), |_| {}).unwrap();
+        let two = store.update(&json!({"text_size": 41}), |_| {}).unwrap();
+        assert!(before < one.revision && one.revision < two.revision, "{before} {} {}", one.revision, two.revision);
+        let sent = serde_json::to_value(store.revised()).unwrap(); // as the windows see it
+        assert_eq!((&sent["text_size"], &sent["revision"]), (&json!(41), &json!(two.revision)));
+        assert!(!std::fs::read_to_string(dir.path().join(FILE)).unwrap().contains("revision"));
+    }
+
+    #[test]
+    fn a_change_that_cannot_be_saved_is_neither_kept_nor_published() {
+        let dir = tempfile::tempdir().unwrap();
+        let blocked = dir.path().join("a-file");
+        std::fs::write(&blocked, "").unwrap(); // not a folder: saving fails
+        let store = Store::load(blocked);
+        let before = store.revised();
+        let result = store.update(&json!({"unload_on_quit": true}), |r| panic!("published {r:?}"));
+        assert!(result.is_err());
+        assert_eq!(store.revised(), before);
+    }
 
     #[test]
     fn patch_keeps_other_fields() {
@@ -160,6 +262,32 @@ mod tests {
     #[test]
     fn sound_cues_default_on() {
         assert!(AppSettings::default().sound_cues);
+    }
+
+    /// The setting as the windows and settings.json see it.
+    fn unload(s: &AppSettings) -> serde_json::Value {
+        serde_json::to_value(s).unwrap()["unload_on_quit"].clone()
+    }
+
+    #[test]
+    fn a_settings_file_from_before_unload_on_quit_keeps_its_values_and_gets_off() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("settings.json"), r#"{"gain_db": 6.0, "theme": "dark"}"#).unwrap();
+        let s = AppSettings::load(dir.path());
+        assert_eq!((s.gain_db, s.theme.as_str()), (6.0, "dark"));
+        assert_eq!(unload(&s), json!(false));
+    }
+
+    #[test]
+    fn unload_on_quit_is_kept_across_restarts_and_other_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let on = AppSettings::default().patched(&json!({"unload_on_quit": true})).unwrap();
+        on.save(dir.path()).unwrap();
+        let s = AppSettings::load(dir.path());
+        assert_eq!(unload(&s), json!(true));
+        assert_eq!(unload(&s.patched(&json!({"text_size": 40})).unwrap()), json!(true));
+        assert_eq!(unload(&s.patched(&json!({"unload_on_quit": false})).unwrap()), json!(false));
+        assert!(s.patched(&json!({"unload_on_quit": "yes"})).is_err());
     }
 
     #[test]

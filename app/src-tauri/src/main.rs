@@ -4,36 +4,50 @@ mod audio;
 mod glossary_files;
 mod engine;
 mod meeting;
+mod quit_cleanup;
 mod settings;
 
 use audio::{AudioPipeline, InputSource, InputState};
-use engine::{EngineCommand, EngineState, EngineSupervisor};
+use engine::{EngineCommand, EngineState, EngineSupervisor, QuitToken};
 use meeting::{AudioMode, Meeting};
 use serde::Serialize;
-use settings::AppSettings;
-use std::path::PathBuf;
+use settings::{AppSettings, Revised, Store as Settings};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::{Emitter, Manager, RunEvent};
 
 const READY_TIMEOUT: Duration = Duration::from_secs(180); // first model load can take 20 s or more
 
-struct Settings {
-    dir: PathBuf,
-    current: Mutex<AppSettings>,
-}
-
+/// What the windows need to reach the engine. Never the quit token.
 #[derive(Clone, Serialize)]
 struct EngineInfo {
     port: u16,
     token: String,
 }
 
-/// What the window needs to reach the engine; None until the engine is ready.
 struct Engine {
     token: String,
+    /// Known only to this shell and the engine (see QuitToken).
+    quit_token: QuitToken,
+    /// None until the engine is ready.
     info: Mutex<Option<EngineInfo>>,
     supervisor: Mutex<Option<EngineSupervisor>>,
+}
+
+impl Engine {
+    fn new() -> Engine {
+        Engine {
+            token: engine::new_token(),
+            quit_token: QuitToken::new(),
+            info: Mutex::new(None),
+            supervisor: Mutex::new(None),
+        }
+    }
+
+    fn info_at(&self, port: u16) -> EngineInfo {
+        EngineInfo { port, token: self.token.clone() }
+    }
 }
 
 /// The audio path and what decides it, behind ONE lock, so a meeting change, a settings change
@@ -50,6 +64,31 @@ struct AudioCtl {
     noise_db: Option<f32>,
     /// Listen live: the headphone output and the feed the pipeline copies into.
     listen: Option<(audio::play::LiveOut, audio::live::Feed)>,
+    /// Cue is quitting: the audio path stays closed, whatever a late command asks for.
+    quitting: bool,
+}
+
+impl AudioCtl {
+    fn new() -> AudioCtl {
+        AudioCtl {
+            pipeline: None,
+            meeting: Meeting::default(),
+            monitor: false,
+            mode: AudioMode::Off,
+            device: String::new(),
+            noise_db: None,
+            listen: None,
+            quitting: false,
+        }
+    }
+
+    /// What the audio path should do now, given the port of a ready engine.
+    fn wanted(&self, port: Option<u16>) -> AudioMode {
+        if self.quitting {
+            return AudioMode::Off;
+        }
+        meeting::audio_mode(self.meeting.active, port, self.monitor)
+    }
 }
 
 struct Audio {
@@ -62,9 +101,9 @@ struct Audio {
 /// Open, close or keep the audio path to match the meeting, the engine, the settings window and
 /// the chosen input. Called with the AudioCtl lock held.
 fn sync(app: &tauri::AppHandle, ctl: &mut AudioCtl) {
-    let settings = app.state::<Settings>().current.lock().unwrap().clone();
+    let settings = app.state::<Settings>().get();
     let port = app.state::<Engine>().info.lock().unwrap().as_ref().map(|i| i.port);
-    let mode = meeting::audio_mode(ctl.meeting.active, port, ctl.monitor);
+    let mode = ctl.wanted(port);
     let same = mode == ctl.mode && settings.input_device == ctl.device && (mode == AudioMode::Off) == ctl.pipeline.is_none();
     if !same {
         drop(ctl.pipeline.take()); // joins the audio threads (a meeting's ends with trailing silence)
@@ -154,7 +193,7 @@ async fn end_meeting(app: tauri::AppHandle) -> Meeting {
 
 /// The soft chime in the headphones at Start meeting (rising) and End meeting (falling).
 fn sound_cue(app: &tauri::AppHandle, start: bool) {
-    if app.state::<Settings>().current.lock().unwrap().sound_cues {
+    if app.state::<Settings>().get().sound_cues {
         audio::play::play_async(audio::play::chime(start, 48_000), 48_000);
     }
 }
@@ -260,26 +299,21 @@ async fn calibrate_speech(app: tauri::AppHandle) -> Result<audio::calibrate::Cal
 }
 
 #[tauri::command]
-fn get_settings(state: tauri::State<Settings>) -> AppSettings {
-    state.current.lock().unwrap().clone()
+fn get_settings(state: tauri::State<Settings>) -> Revised {
+    state.revised()
 }
 
-/// Change only the keys given; save; apply to the audio path; tell every window.
+/// Change only the keys given; save; tell every window (in the order of the changes, see
+/// Store::update); apply to the audio path.
 #[tauri::command]
-async fn update_settings(app: tauri::AppHandle, patch: serde_json::Value) -> Result<AppSettings, String> {
+async fn update_settings(app: tauri::AppHandle, patch: serde_json::Value) -> Result<Revised, String> {
     let audio = app.state::<Audio>();
     let mut ctl = audio.ctl.lock().unwrap();
-    let new = {
-        let state = app.state::<Settings>();
-        let mut cur = state.current.lock().unwrap();
-        let new = cur.patched(&patch).map_err(|e| e.to_string())?;
-        new.save(&state.dir).map_err(|e| e.to_string())?;
-        *cur = new.clone();
-        new
+    let publish = |new: &Revised| {
+        let _ = app.emit("settings-changed", new);
     };
+    let new = app.state::<Settings>().update(&patch, publish).map_err(|e| e.to_string())?;
     sync(&app, &mut ctl);
-    drop(ctl);
-    let _ = app.emit("settings-changed", &new);
     Ok(new)
 }
 
@@ -323,24 +357,28 @@ fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2).map(PathBuf::from).unwrap_or_default()
 }
 
+fn engine_command(root: &Path, token: &str, quit_token: &QuitToken, model: &str) -> EngineCommand {
+    EngineCommand::dev(root, token).with_quit_token(quit_token).with_model(model)
+}
+
 fn start_engine(app: &tauri::AppHandle) {
     let engine = app.state::<Engine>();
-    let token = engine.token.clone();
+    let (token, quit_token) = (engine.token.clone(), engine.quit_token.clone());
     let root = repo_root();
     let handle = app.clone();
     let settings = app.clone();
     let sup = EngineSupervisor::start(
         move || {
             // read at every (re)start: the model may have been changed since
-            let model = settings.state::<Settings>().current.lock().unwrap().translation_model.clone();
-            EngineCommand::dev(&root, &token).with_model(&model)
+            let model = settings.state::<Settings>().get().translation_model;
+            engine_command(&root, &token, &quit_token, &model)
         },
         READY_TIMEOUT,
         move |st: EngineState| {
             eprintln!("[shell] engine {st:?}");
             let engine = handle.state::<Engine>();
             *engine.info.lock().unwrap() = match &st {
-                EngineState::Ready { port } => Some(EngineInfo { port: *port, token: engine.token.clone() }),
+                EngineState::Ready { port } => Some(engine.info_at(*port)),
                 _ => None,
             };
             let _ = handle.emit("engine-state", &st);
@@ -348,6 +386,33 @@ fn start_engine(app: &tauri::AppHandle) {
         },
     );
     *engine.supervisor.lock().unwrap() = Some(sup);
+}
+
+/// Only for RunEvent::Exit, never for End meeting or an engine restart: Settings > Display > Free
+/// model memory when Cue quits. Best effort: it needs a ready engine; the outcome is logged
+/// (without the tokens) and quitting goes on.
+fn free_model_memory(app: &tauri::AppHandle) {
+    let enabled = app.state::<Settings>().get().unload_on_quit;
+    let engine = app.state::<Engine>();
+    let info = engine.info.lock().ok().and_then(|i| i.clone());
+    let ready = info.as_ref().map(|i| (i.port, i.token.as_str()));
+    if let Some(outcome) = quit_cleanup::on_quit(enabled, ready, &engine.quit_token) {
+        eprintln!("[shell] free model memory: {outcome}");
+    }
+}
+
+/// Quitting, in this order: end the meeting and the monitoring, close the microphone, clean up
+/// while the engine still runs and nothing can open the audio again, stop the engine.
+fn shut_down(ctl: &Mutex<AudioCtl>, cleanup: impl FnOnce(&AudioCtl), stop_engine: impl FnOnce()) {
+    let mut ctl = ctl.lock().unwrap();
+    ctl.quitting = true;
+    ctl.meeting.end();
+    ctl.monitor = false;
+    ctl.mode = AudioMode::Off;
+    drop(ctl.pipeline.take());
+    cleanup(&ctl);
+    drop(ctl); // the supervisor's thread may be waiting for it, and is joined next
+    stop_engine();
 }
 
 /// Start the engine again after it failed (the pill's "Engine stopped" is clickable).
@@ -404,6 +469,132 @@ mod tests {
         assert!(!root.to_string_lossy().contains(".."), "{root:?}");
     }
 
+    /// A microphone that opens and stays silent.
+    struct QuietSource;
+
+    impl InputSource for QuietSource {
+        fn devices(&self) -> Vec<audio::capture::InputDevice> {
+            vec![audio::capture::InputDevice {
+                name: "Synthetic input".into(), channels: 1, sample_rate: 48_000, is_builtin: false, is_default: true,
+            }]
+        }
+        fn open(&self, _: &audio::capture::InputDevice, _: audio::DataFn, _: audio::ErrFn) -> anyhow::Result<audio::StreamGuard> {
+            Ok(Box::new(()))
+        }
+    }
+
+    /// Quit in the middle of a meeting with the Audio page open. Returns the state after it.
+    fn quit_mid_meeting(log: &Arc<Mutex<Vec<&'static str>>>, cleanup: impl FnOnce(&AudioCtl)) -> Mutex<AudioCtl> {
+        let mut ctl = AudioCtl::new();
+        ctl.meeting.start();
+        ctl.monitor = true;
+        ctl.mode = AudioMode::Monitor;
+        let (opened, open) = std::sync::mpsc::channel();
+        let states = log.clone();
+        ctl.pipeline = Some(AudioPipeline::start_with(
+            Arc::new(QuietSource), &AppSettings::default(), None, "synthetic-token".into(), |_| {},
+            move |st| match st {
+                InputState::Listening { .. } => opened.send(()).unwrap(),
+                InputState::Closed => states.lock().unwrap().push("microphone closed"),
+                InputState::NoInput { .. } => {}
+            },
+            Duration::from_millis(50),
+        ));
+        open.recv_timeout(Duration::from_secs(5)).unwrap();
+        let ctl = Mutex::new(ctl);
+        shut_down(
+            &ctl,
+            |c| {
+                log.lock().unwrap().push("cleanup");
+                assert!(ctl.try_lock().is_err(), "a command could change the audio during the cleanup");
+                cleanup(c);
+            },
+            || {
+                assert!(ctl.try_lock().is_ok(), "stopping the engine would wait for its own thread");
+                log.lock().unwrap().push("engine stopped");
+            },
+        );
+        ctl
+    }
+
+    #[test]
+    fn quitting_closes_the_microphone_then_cleans_up_then_stops_the_engine() {
+        let log = Arc::new(Mutex::new(Vec::new()));
+        quit_mid_meeting(&log, |_| {});
+        assert_eq!(*log.lock().unwrap(), ["microphone closed", "cleanup", "engine stopped"]);
+    }
+
+    #[test]
+    fn the_meeting_and_the_monitoring_are_over_before_the_cleanup() {
+        quit_mid_meeting(&Arc::default(), |c| {
+            assert!(!c.meeting.active && !c.meeting.muted, "the meeting is still on");
+            assert!(!c.monitor, "the settings meter still wants the microphone");
+            assert!(c.pipeline.is_none() && c.mode == AudioMode::Off);
+            // an engine-state change that waited for the lock finds nothing to open
+            assert_eq!((c.wanted(Some(5000)), c.wanted(None)), (AudioMode::Off, AudioMode::Off));
+        });
+    }
+
+    #[test]
+    fn a_command_that_waited_for_the_quit_cannot_reopen_the_microphone() {
+        let ctl = quit_mid_meeting(&Arc::default(), |_| {});
+        let mut ctl = ctl.lock().unwrap();
+        ctl.meeting.start(); // Start meeting, clicked just before quitting
+        ctl.monitor = true; // and the Audio page opened
+        assert_eq!((ctl.wanted(Some(5000)), ctl.wanted(None)), (AudioMode::Off, AudioMode::Off));
+    }
+
+    #[test]
+    fn the_engine_is_started_with_the_quit_token_and_the_windows_never_see_it() {
+        let engine = Engine::new();
+        let quit = engine.quit_token.expose();
+        assert_ne!(engine.token, quit);
+        assert_eq!((engine.token.len(), quit.len()), (32, 32));
+        let c = engine_command(Path::new("/repo"), &engine.token, &engine.quit_token, "gemma4:e4b");
+        assert_eq!(c.stdin_line.as_deref(), Some(engine.token.as_str()));
+        assert_eq!(c.quit_token.as_ref(), Some(&engine.quit_token));
+        assert!(c.args.ends_with(&["--model", "gemma4:e4b"].map(String::from)));
+        assert!(!c.args.iter().any(|a| a.contains(quit) || a.contains(&engine.token)));
+        let sent = serde_json::to_string(&engine.info_at(5000)).unwrap();
+        assert!(sent.contains(&engine.token) && !sent.contains(quit), "the windows are told the wrong tokens");
+    }
+
+    /// A source file without its test module, which is the last thing in it or ends at a "}" line.
+    fn shipped(text: &str) -> String {
+        let text = text.replace("\r\n", "\n");
+        let Some(at) = text.find("#[cfg(test)]\nmod tests {") else { return text };
+        let end = at + text[at..].find("\n}\n").expect("end of the test module") + 3;
+        format!("{}{}", &text[..at], &text[end..])
+    }
+
+    #[test]
+    fn only_quitting_asks_for_the_cleanup() {
+        // End meeting, an engine restart or a window must never free the model: other apps may use it
+        fn sources(dir: &Path, found: &mut Vec<(String, String)>) {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    sources(&path, found);
+                } else if path.extension().is_some_and(|e| e == "rs") {
+                    let name = path.file_name().unwrap().to_string_lossy().into_owned();
+                    found.push((name, shipped(&std::fs::read_to_string(&path).unwrap())));
+                }
+            }
+        }
+        let mut files = Vec::new();
+        sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
+        let uses = |what: &str| -> Vec<&str> {
+            files.iter().flat_map(|(name, text)| text.matches(what).map(move |_| name.as_str())).collect()
+        };
+        assert_eq!(uses("/api/quit-cleanup"), ["quit_cleanup.rs"]);
+        assert_eq!(uses("on_quit(").iter().filter(|f| **f != "quit_cleanup.rs").count(), 1);
+        assert_eq!(uses("free_model_memory(").len(), 2, "its definition and one call");
+        assert_eq!(uses("shut_down(").len(), 2, "its definition and one call");
+        let main = &files.iter().find(|(name, _)| name == "main.rs").unwrap().1;
+        let on_exit = &main[main.find("if let RunEvent::Exit = event {").unwrap()..];
+        assert!(on_exit.contains("shut_down(") && on_exit.contains("free_model_memory("));
+    }
+
     #[test]
     fn only_publisher_pages_open() {
         assert!(is_reference_url("https://www.recoveryversion.com.tw/verse/45/8?verse=2"));
@@ -420,25 +611,9 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
-            let current = Mutex::new(AppSettings::load(&dir));
-            app.manage(Settings { dir, current });
-            app.manage(Audio {
-                ctl: Mutex::new(AudioCtl {
-                    pipeline: None,
-                    meeting: Meeting::default(),
-                    monitor: false,
-                    mode: AudioMode::Off,
-                    device: String::new(),
-                    noise_db: None,
-                    listen: None,
-                }),
-                input: Arc::new(Mutex::new(None)),
-            });
-            app.manage(Engine {
-                token: engine::new_token(),
-                info: Mutex::new(None),
-                supervisor: Mutex::new(None),
-            });
+            app.manage(Settings::load(dir));
+            app.manage(Audio { ctl: Mutex::new(AudioCtl::new()), input: Arc::new(Mutex::new(None)) });
+            app.manage(Engine::new());
             start_engine(app.handle());
             Ok(())
         })
@@ -465,11 +640,11 @@ fn main() {
     app.run(|app, event| {
         if let RunEvent::Exit = event {
             // Managed state is not dropped on exit: stop the audio and the engine explicitly.
-            let p = app.state::<Audio>().ctl.lock().unwrap().pipeline.take();
-            drop(p);
-            if let Some(sup) = app.state::<Engine>().supervisor.lock().unwrap().take() {
-                drop(sup);
-            }
+            shut_down(
+                &app.state::<Audio>().ctl,
+                |_| free_model_memory(app),
+                || drop(app.state::<Engine>().supervisor.lock().unwrap().take()),
+            );
         }
     });
 }
