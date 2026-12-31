@@ -6,6 +6,7 @@
   --light-pink: #faa2ca;  --dark-pink: #f28cbb;
   --plum: #382731;
   --ui-pink: #da5893;
+  --note-accent: #ac2366;
   --mid-gray: #808080;
   --light-warn: #d97706;  --dark-warn: #fbbf24;
   --light-error: #dc2626; --dark-error: #f87171;
@@ -28,6 +29,7 @@
     --warn: var(--dark-warn); --error: var(--dark-error);
     --wordmark-stroke: var(--dark-text);
     --panel: #252422;
+    --note-accent: var(--dark-pink);
   }
 }
 :root[data-theme="dark"] {
@@ -35,6 +37,7 @@
   --warn: var(--dark-warn); --error: var(--dark-error);
   --wordmark-stroke: var(--dark-text);
   --panel: #252422;
+  --note-accent: var(--dark-pink);
 }
 :root {
   --ink-2: color-mix(in srgb, var(--text) 60%, transparent);

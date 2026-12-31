@@ -239,7 +239,9 @@ export function offlineView({ box, load, doc = document }) {
       button.addEventListener("mouseenter", () => open(button, label, note, false));
       button.addEventListener("mouseleave", leave);
       button.addEventListener("click", () => open(button, label, note, true));
-      el.append(button);
+      const sup = doc.createElement("sup");
+      sup.append(button);
+      el.append(sup);
     });
   }
 

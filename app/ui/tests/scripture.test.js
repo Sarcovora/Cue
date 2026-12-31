@@ -186,6 +186,8 @@ test("notes default to numbered buttons after heading and verse text, not inline
     assert.equal(two.textContent, "2測試 3-212");
     assert.deepEqual(hits(box), [2]);
     const buttons = box.withClass("note-marker");
+    assert.deepEqual([title, two].map(el => el.children.filter(c => c.tagName === "SUP")
+      .map(sup => sup.children[0].textContent)), [["1"], ["1", "2"]]);
     assert.deepEqual(buttons.map(b => [b.tagName, b.textContent, b.attributes["aria-expanded"]]),
       ["1", "1", "2"].map(n => ["BUTTON", n, "false"]));
     assert.match(buttons[0].attributes["aria-label"], /heading.*1/i);

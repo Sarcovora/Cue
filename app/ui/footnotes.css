@@ -3,22 +3,35 @@
   word-wrap: break-word;
   overflow-wrap: anywhere;
 }
-#offline .note-marker {
+#offline sup {
   vertical-align: super;
-  margin-left: 2px;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0 4px;
-  font: 600 .7em/1.2 var(--font-ui);
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid currentColor;
-  border-radius: 6px;
+  font-size: max(12px, .52em);
+  line-height: 0;
+}
+#offline .note-marker {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  min-width: 1em;
+  padding: 0 .12em;
+  font: 600 1em/1 var(--font-ui);
+  color: var(--note-accent);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+/* Enlarge the pointer target without pushing lines apart. */
+#offline .note-marker::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 24px;
+  transform: translateY(-50%);
 }
 #offline .note-marker:hover, #offline .note-marker[aria-expanded="true"] {
-  color: var(--bg);
-  background: var(--text);
+  text-decoration: underline;
 }
+@media (pointer: coarse) { #offline .note-marker { min-width: 24px; } }
 
 /* Mounted on body, outside #offline's scroll and clipping context. */
 .note-popup {
