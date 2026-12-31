@@ -3,6 +3,12 @@
 `feat/offline-scripture`, based on `067b9ca`. Hold the merge until live acceptance. Keep the
 separate test checkout unchanged. Never commit licensed text, private exports or personal settings.
 
+## Reference evaluation
+
+Run [the silent evaluation](VERSE_EVALUATION.md) before changing reference selection. Phase 1
+measures navigation only. Target a context-ranked passage with one-tap alternatives, without
+an LLM for reference selection. Do not merge the experimental shorthand rules as a shortcut.
+
 ## Offline reader and recognition
 
 See [setup, permissions and spoken examples](OFFLINE_SCRIPTURE.md) and [events](protocol.md).
