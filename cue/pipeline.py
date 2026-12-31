@@ -96,7 +96,7 @@ class _RefStart:
     recent: tuple[str, ...]
     context: Ref | None
     displayed: dict | None
-    citation: tuple[str, float] | None
+    citation: tuple[tuple[str, ...], float] | None
 
 
 @dataclass
@@ -182,7 +182,7 @@ class Pipeline:
         # last few fragments, so a reference split across them ("Romans chapter | 8 verse 2")
         # is still caught
         self.recent_src: deque[str] = deque(maxlen=3)
-        self.last_citation: tuple[str, float] | None = None
+        self.last_citation: tuple[tuple[str, ...], float] | None = None
         self.open_ref: Ref | None = None
         self.preloaded: dict[str, float] = {}   # chapter url -> when the screens were told   # passage open now, for follow-ups like "verse 18"
         self.metrics: deque[dict] = deque(maxlen=200)
@@ -199,7 +199,7 @@ class Pipeline:
         self._before_number: Ref | None = None
         self._pending_ref: _PendingRef | None = None
         self._ref_sid = 0
-        self._ref_keys: list[str] = []
+        self._ref_keys: list[tuple[str, ...]] = []
         self._ref_cuts: list[int] = []
         self._ref_pauses: tuple[int, ...] = ()
 
@@ -383,9 +383,9 @@ class Pipeline:
         for r in refs:
             # Suppress adjacent echoes, not a return after a different passage.
             last = self.last_citation
-            if last is None or last[0] != r.key or now - last[1] > 30:
+            if last is None or last[0] != r.display_key or now - last[1] > 30:
                 new.append(r)
-                self.last_citation = (r.key, now)
+                self.last_citation = (r.display_key, now)
         return new
 
     def _heard(self, src: str, *, publish: bool = True) -> None:
@@ -460,14 +460,15 @@ class Pipeline:
             if ready and self._extendible(src, ready[-1]):
                 self._pending_ref = _PendingRef(ready[-1], sid, self.clock() + .45, end)
                 ready = ready[:-1]
-            self._ref_keys.extend(r.key for r in ready)
+            self._ref_keys.extend(r.display_key for r in ready)
             self._publish_refs(ready, sid)
         return all_refs
 
     @staticmethod
     def _extendible(src: str, ref: Ref) -> bool:
         number = ref.v2 or ref.v1 or ref.chapter
-        if number not in range(20, 100, 10):
+        psalm_prefix = ref.book == "Psalms" and ref.v1 is None and number in (1, 120, 130, 140, 150)
+        if not psalm_prefix and number not in range(20, 100, 10):
             return False
         return bool(re.search(rf"\b{number}\W*$", normalize_spelled_numbers(src)))
 
@@ -484,7 +485,7 @@ class Pipeline:
             if not ready or ready[0] != ref:
                 return
             self._pending_ref = None
-            self._ref_keys.append(ref.key)
+            self._ref_keys.append(ref.display_key)
             self._publish_refs([ref], sid)
 
     def _reset_refs(self) -> None:
@@ -537,7 +538,7 @@ class Pipeline:
             return refs
         # A substitution earlier in the utterance may match the last key.
         # Keep the display when the final mention is still in its old slot.
-        if len(refs) == len(self._ref_keys) and refs[-1].key == self._ref_keys[-1]:
+        if len(refs) == len(self._ref_keys) and refs[-1].display_key == self._ref_keys[-1]:
             return []
 
         # Only navigate beyond the last confirmed mention. An earlier edit
@@ -546,19 +547,25 @@ class Pipeline:
         last = {key: i for i, key in enumerate(self._ref_keys)}
         cursor = pending = 0
         for i, ref in enumerate(refs):
-            if last.get(ref.key, -1) >= cursor:
-                cursor = self._ref_keys.index(ref.key, cursor) + 1
+            if last.get(ref.display_key, -1) >= cursor:
+                cursor = self._ref_keys.index(ref.display_key, cursor) + 1
                 pending = i + 1
         if pending < len(refs):
             return refs[pending:]
         # A shortened final can remove the last mention. Restore the preceding one.
-        return refs[-1:] if self._ref_keys[-1] != refs[-1].key else []
+        return refs[-1:] if self._ref_keys[-1] != refs[-1].display_key else []
+
+    @staticmethod
+    def _passage(r: Ref) -> dict:
+        return {"ref": r.key, "url": r.url, "near": [n.url for n in r.neighbours()],
+                "zh": {"text": r.short(False), "hans": r.short(True)}}
 
     def _publish_refs(self, all_refs: list[Ref], sid: int) -> None:
         for r in self._refs(all_refs):
-            ev = {"type": "scripture", "ref": r.key, "id": sid, "url": r.url,
-                  "near": [n.url for n in r.neighbours()],
-                  "zh": {"text": r.short(False), "hans": r.short(True)}}
+            ev = {"type": "scripture", "id": sid, **self._passage(r)}
+            if r.alternatives:
+                ev["alternatives"] = [alt.key for alt in r.alternatives]
+                ev["choices"] = [self._passage(alt) for alt in r.alternatives]
             if self.scripture is not None and (verse := self.scripture.lookup(r)):
                 ev["verse"] = verse
             self.hub.publish(ev)

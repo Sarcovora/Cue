@@ -80,7 +80,7 @@ JSON messages from the engine to the window. Fields as they exist today:
 | `segment` | `id`, `src` (the English phrase that was committed) |
 | `delta` | `id`, `target`, `text` (translation so far), `done`, `hans` (Simplified, for `zh`), `error?`, `src?` (paces `flow`, `flow-fast`: the line's English so far; both only ever grow) |
 | `partial` | `text` (what is being heard right now, not yet committed) |
-| `scripture` | `ref` (e.g. `Romans 8:2`), `id`, `url` (publisher's page), `near` (chapter URLs either side), `zh: {text, hans}`, `verse?` (only if local verse text is installed) |
+| `scripture` | `ref` (e.g. `Romans 8:2`), `id`, `url` (publisher's page), `near` (chapter URLs either side), `zh: {text, hans}`, `verse?` (only if local verse text is installed). Ambiguous speech also supplies `alternatives` (ranked reference keys excluding the default) and `choices` (matching `{ref, url, near, zh}` objects in order). Show the default immediately. A choice is local to the reader, not a new spoken citation. |
 | `scripture_clear` | No fields. The final transcript withdrew a provisional citation and there is no earlier passage to restore. Clear the scripture panel, not the transcript. A reconnect snapshot with `scripture: null` also means no passage is active. |
 | `scripture_preload` | `urls` (chapters to load before they are cited) |
 | `clear` | (none) |

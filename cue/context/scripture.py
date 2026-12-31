@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ..chinese import t2s, to_cn
@@ -76,6 +76,11 @@ _OREST = rf"(?:{_D}{_S}{_OU}|{_OD}|{_OT}|{_OU})"
 _NUM_RE = re.compile(
     rf"\b(?:(?P<h>{_U}{_S}hundred)(?:{_S}(?:and{_S})?(?:(?P<ro>{_OREST})|(?P<r>{_REST})))?"
     rf"|(?P<hth>{_U}{_S}hundredth)|(?P<o>{_OREST})|(?P<c>{_REST}))\b", re.IGNORECASE)
+# "Psalm one thirty eight" is Psalm 138: Psalm 1 has only six verses. Not across utterances.
+_P = r"[ \t-]+"
+_PSALM_HUNDRED = re.compile(
+    rf"\b(?:psalms?|psa|ps|palms)\b\.?,?\s+(?:chapter\s+)?"
+    rf"(?P<n>one{_P}(?:{_D}(?:{_P}{_U})?|{_T}))\b(?!{_P}{_OU}\b)", re.IGNORECASE)
 
 
 def _ordinal(n: int) -> str:
@@ -98,39 +103,46 @@ def _normalize(text: str, new_from: int, pauses: tuple[int, ...] = ()) -> tuple[
     indices = set(pauses)
     starts = {m.start() for i, m in enumerate(re.finditer(r"\S+", text)) if i in indices} if indices else set()
     boundary = new_from
-
-    def rep(m: re.Match) -> str:
-        nonlocal boundary, offset
+    hundreds = {m.start("n"): m.end("n") for m in _PSALM_HUNDRED.finditer(text)}
+    parts: list[str] = []
+    done = 0
+    while m := _NUM_RE.search(text, done):
+        start = m.start()
+        shorthand = start in hundreds
+        end = hundreds[start] if shorthand else m.end()
+        said = text[start:end]
         n = 0
-        for w in re.split(r"[\s-]+", m.group(0).lower()):
-            if w == "hundred":
-                n = max(n, 1) * 100
-            elif w == "hundredth":
+        for w in re.split(r"[\s-]+", said.lower()):
+            if w in ("hundred", "hundredth"):
                 n = max(n, 1) * 100
             elif w != "and":
                 n += _WORDVAL[w]
-        is_ord = bool(m.group("o") or m.group("ro") or m.group("hth"))
+        if shorthand:
+            n += 99                     # the leading "one" is a hundred
+        is_ord = not shorthand and bool(m["o"] or m["ro"] or m["hth"])
         digits = _ordinal(n) if is_ord else str(n)
-        if 20 < n < 100 and not is_ord and len(m[0].split()) == 2:
-            if (not _QUANTITY_GUARD.match(text, m.end())
-                    and re.search(r"\bchapter\s+$", text[:m.start()], re.I)):
+        spoken_pair = (n % 100 > 20 and n % 10 and len(said.split()) == 3 if shorthand
+                       else 20 < n < 100 and not is_ord and len(said.split()) == 2)
+        if spoken_pair:
+            if (not _QUANTITY_GUARD.match(text, end)
+                    and re.search(r"\bchapter\s+$", text[:start], re.I)):
                 # "chapter twenty one day later": the unit starts a count.
                 digits = f"{n // 10 * 10} {n % 10}"
             else:
-                pairs[m.start() + offset] = m.end() - len(m[0].split()[-1]) in starts
-        offset += len(digits) - len(m[0])
-        if m.end() <= new_from:
-            boundary += len(digits) - len(m[0])
-        elif m.start() < new_from:
+                pairs[start + offset] = end - len(said.split()[-1]) in starts
+        offset += len(digits) - len(said)
+        if end <= new_from:
+            boundary += len(digits) - len(said)
+        elif start < new_from:
             # Don't reopen an old chapter when the new words start a count
             # ("chapter twenty | one day later") rather than completing it.
-            boundary -= new_from - m.start()
-            if not _QUANTITY_GUARD.match(text, m.end()):
+            boundary -= new_from - start
+            if not _QUANTITY_GUARD.match(text, end):
                 boundary += len(digits)
-        return digits
+        parts += text[done:start], digits
+        done = end
 
-    normalized = _NUM_RE.sub(rep, text)
-    return normalized, boundary, pairs
+    return "".join(parts) + text[done:], boundary, pairs
 
 
 @dataclass(frozen=True)
@@ -140,6 +152,8 @@ class Ref:
     chapter: int
     v1: int | None = None
     v2: int | None = None
+    # Other plausible readings of the same words, best first; they never carry their own.
+    alternatives: tuple["Ref", ...] = field(default=(), compare=False)
 
     @property
     def key(self) -> str:
@@ -147,6 +161,11 @@ class Ref:
             return f"{self.book} {self.chapter}"
         tail = f"-{self.v2}" if self.v2 else ""
         return f"{self.book} {self.chapter}:{self.v1}{tail}"
+
+    @property
+    def display_key(self) -> tuple[str, ...]:
+        """A correction can change the buttons without changing the passage."""
+        return (self.key, *(alt.key for alt in self.alternatives))
 
     @property
     def url(self) -> str:
@@ -189,7 +208,9 @@ class Ref:
 # that only make sense with the passage already open. Each pattern below covers one shape; the
 # longest non-overlapping matches win, then follow-ups are resolved against the current passage.
 _N = r"\d{1,3}"
-_B = rf"(?:the\s+book\s+of\s+)?(?P<book>{_alias_pat})"
+# Recognizers write "palms" for "Psalms". It is matched here, but only counts when Psalms is open.
+_cite_pat = _alias_pat + "|palms"
+_B = rf"(?:the\s+book\s+of\s+)?(?P<book>{_cite_pat})"
 _I = re.IGNORECASE
 
 _TIME_MARKER = r"(?:a\.?m\.?|p\.?m\.?|o'?clock|in\s+the\s+(?:morning|afternoon|evening))\b"
@@ -200,7 +221,7 @@ _NOT_A_QUANTITY = (
     r"(?!\s*%)(?!\s*(?:st|nd|rd|th|percent|seconds?|minutes?|hours?|days?|nights?|mornings?|"
     r"evenings?|afternoons?|weekends?|weeks?|months?|years?|times?|more|less|other|others|"
     r"people|saints|brothers(?!\s+and\s+sisters\b)|sisters|children|kids|members|meetings?|dollars?|miles?|"
-    r"pages?|chapters|of\s+(?:us|them|you))\b)")
+    r"pages?|tickets?|chapters|of\s+(?:us|them|you))\b)")
 _QUANTITY_GUARD = re.compile(_NOT_A_TIME + _NOT_A_QUANTITY, _I)
 _NOT_A_COUNT = _NOT_A_QUANTITY + r"(?!\s*of\b)"
 
@@ -213,15 +234,18 @@ _RANGE = (rf"(?:\s*(?:(?:-|–|—|through|thru|to)\s*(?:verses?\s+)?|,?\s*and\s
 _VERSE = rf"(?:\s*:\s*|\s*[,.]?\s+(?:in\s+)?(?:the\s+)?verses?\s+)(?P<v1>{_N})\b{_RANGE}"
 _VERSE_ORD = rf"\s*,?\s+(?:the\s+)?(?P<vo>{_N})(?:st|nd|rd|th)\s+verse\b"
 
+_CHAPTER_REF = re.compile(
+    rf"(?<!\w)(?P<book>{_cite_pat})\.?,?\s+(?P<chw>chapter\s+)?(?P<ch>{_N})\b"
+    rf"(?:{_VERSE}|{_VERSE_ORD})?", _I)
+_SPOKEN_REF = re.compile(
+    rf"(?<!\w)(?P<book>{_cite_pat})\.?,?\s+(?P<ch>{_N})(?:,?\s+(?:(?P<filler>um|uh),?\s+)?|\.)"
+    rf"(?P<v1>{_N})\b{_RANGE}{_NOT_A_TIME}{_NOT_A_COUNT}", _I)
+
 _EXPLICIT = [
-    # John 3:16 | John, chapter 3, verse 16 | John chapter 3 | Psalm 23
-    re.compile(rf"(?<![\w])(?P<book>{_alias_pat})\.?,?\s+(?P<chw>chapter\s+)?(?P<ch>{_N})\b"
-               rf"(?:{_VERSE}|{_VERSE_ORD})?", _I),
+    _SPOKEN_REF,  # John three sixteen. Resolve shared numbers before chapter lists.
+    _CHAPTER_REF,  # John 3:16 | John chapter 3 | Psalm 23
     # Single-chapter books need no chapter when the speaker says "verse".
     re.compile(rf"(?<!\w)(?P<book>{_single_pat})\.?,?\s+verses?\s+(?P<v1>{_N})\b{_RANGE}", _I),
-    # John 3 16 (speech: "John three sixteen")
-    re.compile(rf"(?<!\w)(?P<book>{_alias_pat})\.?,?\s+(?P<ch>{_N})(?:,?\s+|\.)"
-               rf"(?P<v1>{_N})\b{_RANGE}{_NOT_A_TIME}{_NOT_A_COUNT}", _I),
     # One hesitation before a complete citation, never a filler plus a lone count.
     re.compile(rf"(?<![\w])(?P<book>{_alias_pat}),?\s+(?:like|um|uh),?\s+(?P<ch>{_N})\b"
                rf"(?:\s*:\s*|,?\s+(?:verses?\s+)?)(?P<v1>{_N})\b{_RANGE}{_NOT_A_TIME}{_NOT_A_COUNT}", _I),
@@ -234,7 +258,7 @@ _EXPLICIT = [
     # verse 16 of John 3 | verse 16 in chapter 3 of John
     re.compile(rf"(?<![\w])verses?\s+(?P<v1>{_N})\b{_RANGE}\s+(?:of|in|from)\s+"
                rf"(?:(?P<chw>chapter)\s+(?P<ch>{_N})\s+(?:of|in)\s+{_B}"
-               rf"|(?:the\s+book\s+of\s+)?(?P<book2>{_alias_pat})\.?,?\s+(?:chapter\s+)?(?P<ch2>{_N}))\b",
+               rf"|(?:the\s+book\s+of\s+)?(?P<book2>{_cite_pat})\.?,?\s+(?:chapter\s+)?(?P<ch2>{_N}))\b",
                _I),
     # a whole chapter, said like a citation: "in John 15", "read Romans 8", "from Ephesians 3, …"
     # (a lead-in word, and no counting word after it: "John 3 people" is not a reference)
@@ -262,8 +286,94 @@ _DIGIT = re.compile(r"\d")
 _TOO_AMBIGUOUS_ALONE = {"Psalms"}   # "Psalm 23" is a complete citation; "John 3" is not
 
 
+# Between items of one list: "John 3 Mark 4", "John 3, Mark 4 and Luke 5". Not across sentences.
+_LIST_GAP = re.compile(r"[ \t]*,?[ \t]*(?:(?:and[ \t]+then|and|then)[ \t]+)?", _I)
+_AFTER_BOOK = re.compile(rf"(?<!\w)(?:{_cite_pat})[ \t]+$", _I)
+_BOOK_NUMBER = re.compile(r"[123][ \t]+")
+_LIST_LEAD = re.compile(r"\b(?:read|in|from|(?:turn|open|go)\s+to)\s*$", _I)
+
+_Span = tuple[int, int, re.Match, bool, bool]     # start, end, match, explicit, loose
+
+
 def _g(m: re.Match, name: str) -> str | None:
     return m.groupdict().get(name)
+
+
+def _book_said(m: re.Match) -> str:
+    return re.sub(r"\s+", " ", (_g(m, "book") or _g(m, "book2") or "").lower())
+
+
+def _book(said: str) -> tuple[str, str]:
+    return _ALIAS["psalms" if said == "palms" else said]
+
+
+def _bare(m: re.Match) -> bool:
+    """A book and one number, with nothing saying which kind of number it is."""
+    return bool(_g(m, "book") and _g(m, "ch")
+                and not (_g(m, "chw") or _g(m, "v1") or _g(m, "vo")))
+
+
+def _begins(text: str, start: int) -> bool:
+    prefix = text[text.rfind("\n", 0, start) + 1:start].rstrip()
+    return not prefix or prefix.endswith(('.', '!', '?', ':'))
+
+
+def _ends(text: str, end: int) -> bool:
+    return bool(re.match(r"[ \t]*(?:$|\n|[!?]|\.(?!\d))", text[end:]))
+
+
+def _readings(book: tuple[str, str], number: int, verse_first: bool) -> list[Ref]:
+    """What a spoken pair can mean, likeliest first: "John twenty one" is John 21 or 20:1.
+    Readings that do not exist are left out."""
+    en, zh = book
+    tens, unit = number - number % 10, number % 10
+    chapter = [Ref(en, zh, number)] if number <= CHAPTERS[en] else []
+    verse = ([Ref(en, zh, tens, unit)]
+             if tens <= CHAPTERS[en] and unit <= LAST_VERSE[en][tens - 1] else [])
+    return verse + chapter if verse_first else chapter + verse
+
+
+def _runs(text: str, kept: list[_Span]) -> list[list[_Span]]:
+    """Group citations said one after another, with nothing but list words between them."""
+    runs: list[list[_Span]] = []
+    for s in kept:
+        last = runs[-1][-1] if runs else None
+        if last and last[3] and s[3] and _LIST_GAP.fullmatch(text, last[1], s[0]):
+            runs[-1].append(s)
+        else:
+            runs.append([s])
+    return runs
+
+
+def _check_list(text: str, run: list[_Span], ctx: Ref | None,
+                pairs: dict[int, bool]) -> tuple[bool, bool]:
+    """(is this a list of citations, is it a list of counts). "John three Mark four" has no
+    punctuation to vouch for each item, so either the whole sequence is valid or no bare
+    item is: "John three Mark four dollars" is about money."""
+    if len(run) < 2:
+        return False, False
+    _start, end, last, _e, _l = run[-1]
+    if _bare(last) and not _QUANTITY_GUARD.match(text, end):
+        return False, True
+    start, _end, first, _e, _l = run[0]
+    if (_bare(first) and not _g(first, "chok") and _book(_book_said(first))[0] not in _TOO_AMBIGUOUS_ALONE
+            and not _begins(text, start) and not _LIST_LEAD.search(text, 0, start)):
+        return False, False
+    if _bare(last) and not _ends(text, end):
+        return False, False
+    before = ctx.book if ctx else None
+    for _s, _end, m, _e, loose in run:
+        said = _book_said(m)
+        if said == "palms" and before != "Psalms":
+            return False, False
+        before = _book(said)[0]
+        if _bare(m) and m.start("ch") in pairs:
+            valid = bool(_readings(_book(said), int(m["ch"]), False))
+        else:
+            valid = _build(m, None, True, loose, standalone=True) is not None
+        if not valid:
+            return False, False
+    return True, False
 
 
 def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool, *, standalone: bool = False) -> Ref | None:
@@ -271,7 +381,7 @@ def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool, *, standal
     if explicit:
         if loose and not (book_txt[0].isupper() or book_txt[0].isdigit()):
             return None   # "his job in chapter 3": only a capitalized book name counts here
-        en, zh = _ALIAS[re.sub(r"\s+", " ", book_txt.lower())]
+        en, zh = _book(_book_said(m))
     else:
         if ctx is None:
             return None
@@ -315,7 +425,10 @@ def scan_refs(text: str, ctx: Ref | None = None,
     across phrases ("Romans chapter | eight verse two") is still caught. Only references that
     end in the new text are reported or change the open passage; older text is never re-read
     with a different context. A newline marks an utterance boundary without preventing
-    references from spanning it."""
+    references from spanning it.
+
+    pause_before holds the indices of words said after an acoustic pause. When a spoken number
+    has a second plausible reading, the reference carries it in .alternatives."""
     normalized, boundary, pairs = _normalize(text, new_from, pause_before)
     return _scan(normalized, ctx, boundary, pairs)
 
@@ -324,59 +437,99 @@ def _scan(text: str, ctx: Ref | None, boundary: int, pairs: dict[int, bool] | No
     """scan_refs on text whose numbers are already digits; boundary is where the new part starts."""
     if not _DIGIT.search(text):
         return [], ctx               # every pattern needs a number, and most speech has none
-    spans: list[tuple[int, int, re.Match, bool, bool]] = []
-    for i, rx in enumerate(_EXPLICIT):
-        for m in rx.finditer(text):
+    pairs = pairs or {}
+    spans: list[_Span] = []
+    verse_starts: set[int] = set()
+    # Resolve spoken pairs first. Resume at a shared number only if it can
+    # start the next chapter. Otherwise it belongs to the previous verse.
+    for rx in _EXPLICIT:
+        pos = 0
+        while m := rx.search(text, pos):
+            pos = m.end()
+            if _g(m, 'filler') and not (_begins(text, m.start()) or _LIST_LEAD.search(text, 0, m.start())):
+                continue  # "I gave John three, um four apples" is a corrected count.
+            if rx is _SPOKEN_REF and _BOOK_NUMBER.match(text, m.start('v1')):
+                shared = m.start('v1')
+                following = _SPOKEN_REF.match(text, shared) or _CHAPTER_REF.match(text, shared)
+                if following:
+                    # A count disqualifies the list, not just the final item.
+                    if (not _QUANTITY_GUARD.match(text, following.end())
+                            or _build(following, None, True, False, standalone=True)):
+                        pos = shared
+                        continue
+                    verse_starts.add(shared)
             # “John twenty one. Verse three” must resolve the ambiguous number
             # first. Leave the next sentence to the follow-up pattern. Keep
             # unambiguous references spanning cuts ("John three. |Verse 16").
-            if (i == 0 and pairs and m.start("ch") in pairs and not m["chw"] and m["v1"]
+            if (rx is _CHAPTER_REF and m.start("ch") in pairs and not m["chw"] and m["v1"]
                     and re.search(r"[.\n]", text[m.end("ch"):m.start("v1")])):
                 m = rx.match(text, m.start(), m.end("ch")) or m
-            spans.append((m.start(), m.end(), m, True, i == len(_EXPLICIT) - 1))
+            # finditer skips overlapping matches. In "mark 1 John 4:8" the
+            # number starts a longer, explicit reference, not a chapter list.
+            if rx is _CHAPTER_REF and _bare(m) and _BOOK_NUMBER.match(text, m.start("ch")):
+                numbered = rx.match(text, m.start("ch"))
+                if numbered and numbered["v1"] and _build(numbered, None, True, False):
+                    spans.append((numbered.start(), numbered.end(), numbered, True, False))
+            # "John 3 John 4": the 3 is the first John's chapter, not "3 John".
+            number = _BOOK_NUMBER.match(text, m.start())
+            if (number and (m.start() in verse_starts or _AFTER_BOOK.search(text, 0, m.start()))
+                    and (_bare(m) or _build(m, None, True, False, standalone=True) is None)):
+                m = rx.match(text, number.end()) or m
+            spans.append((m.start(), m.end(), m, True, rx is _EXPLICIT[-1]))
     for rx in _FOLLOW:
         for m in rx.finditer(text):
             spans.append((m.start(), m.end(), m, False, False))
     # longest first, explicit before follow-up; keep the ones that don't overlap a kept one
     spans.sort(key=lambda s: (-(s[1] - s[0]), not s[3], s[0]))
-    kept: list[tuple[int, int, re.Match, bool, bool]] = []
+    kept: list[_Span] = []
     for s in spans:
         if all(s[1] <= k[0] or s[0] >= k[1] for k in kept):
             kept.append(s)
     kept.sort(key=lambda s: s[0])
     out: list[Ref] = []
-    for _s, end, m, explicit, loose in kept:
-        if end <= boundary:
-            continue                 # already-scanned speech: reported back then
-        # A name and number alone can be a citation, but ending a sentence
-        # with them ("I gave John three.") is not enough evidence.
-        # A recognizer endpoint counts as punctuation; a translation cut does not.
-        prefix = text[text.rfind("\n", 0, _s) + 1:_s].rstrip()
-        standalone = not prefix or prefix.endswith(('.', '!', '?', ':'))
-        at_end = bool(re.match(r"[ \t]*(?:$|\n|[!?]|\.(?!\d))", text[end:]))
-        # Resolve in spoken order so a previous citation in this same
-        # utterance can supply context. Explicit chapters and verses win.
-        if ((standalone or _g(m, 'chok')) and pairs and explicit and _g(m, "book") and _g(m, "ch") and not _g(m, "chw")
-                and not _g(m, "v1") and not _g(m, "vo") and m.start("ch") in pairs
-                and (at_end or re.match(r"\s*(?:says?|reads?)\b", text[end:], _I))):
-            book, zh = _ALIAS[re.sub(r"\s+", " ", m["book"].lower())]
-            number = int(m["ch"])
-            chapter, unit = number - number % 10, number % 10
-            same = ctx is not None and (ctx.book, ctx.chapter) == (book, chapter)
-            if (chapter <= CHAPTERS[book] and unit <= LAST_VERSE[book][chapter - 1]
-                    and (number > CHAPTERS[book] or pairs[m.start("ch")] or same)):
-                r = Ref(book, zh, chapter, unit)
+    for run in _runs(text, kept):
+        listed, counts = _check_list(text, run, ctx, pairs)
+        for i, (start, end, m, explicit, loose) in enumerate(run):
+            if end <= boundary:
+                continue             # already-scanned speech: reported back then
+            # A name and number alone can be a citation, but ending a sentence
+            # with them ("I gave John three.") is not enough evidence.
+            # A recognizer endpoint counts as punctuation; a translation cut does not.
+            standalone, at_end = _begins(text, start), _ends(text, end)
+            complete = at_end or bool(re.match(r"\s*(?:says?|reads?)\b", text[end:], _I))
+            said = _book_said(m) if explicit else ""
+            bare = explicit and _bare(m)
+            chok = _g(m, "chok")
+            psalm = said and _book(said)[0] in _TOO_AMBIGUOUS_ALONE
+            if counts and bare and not psalm:
+                continue             # "to John three Mark four dollars"
+            if said == "palms":
+                # "He opened his palms": the open passage alone does not make these Psalms.
+                led = start < m.start("book2" if _g(m, "book2") else "book") and (chok or "").lower() != "of"
+                if (ctx is None or ctx.book != "Psalms"
+                        or not (listed or led or standalone and (complete or not bare))):
+                    continue
+            # Resolve in spoken order so a previous citation in this same
+            # utterance can supply context. Explicit chapters and verses win.
+            if (bare and m.start("ch") in pairs and (standalone or chok or psalm or listed)
+                    and (complete or listed or (chok or psalm) and _QUANTITY_GUARD.match(text, end))):
+                book, number, paused = _book(said), int(m["ch"]), pairs[m.start("ch")]
+                same = ctx is not None and (ctx.book, ctx.chapter) == (book[0], number - number % 10)
+                if i and same and ctx.v1 is None:
+                    same = False     # "Genesis twenty, Genesis twenty one" counts chapters
+                r, *others = _readings(book, number, paused or same) or [None]
+                # "Psalm one twenty five" is the usual way to say 125: 120:5 needs evidence.
+                if others and (number < 100 or paused or same):
+                    r = replace(r, alternatives=tuple(others))
             else:
-                r = Ref(book, zh, number) if number <= CHAPTERS[book] else None
-        else:
-            r = _build(m, ctx, explicit, loose, standalone=standalone and at_end)
-        if r is not None:
-            # A discarded endpoint cannot make a previously heard verse new.
-            if (r.v2 is None and _g(m, "v2") and m.end("v2") == end
-                    and m.end("v1") <= boundary):
-                continue
-            out.append(r)
-            ctx = r
+                r = _build(m, ctx, explicit, loose, standalone=listed or standalone and at_end)
+            if r is not None:
+                # A discarded endpoint cannot make a previously heard verse new.
+                if (r.v2 is None and _g(m, "v2") and m.end("v2") == end
+                        and m.end("v1") <= boundary):
+                    continue
+                out.append(r)
+                ctx = r
     return out, ctx
 
 

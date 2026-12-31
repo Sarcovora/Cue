@@ -39,6 +39,46 @@ def test_pause_evidence_survives_previous_text_and_final(stream, prior):
     assert pipe.history[-1].src == 'John twenty one.'
 
 
+def test_ambiguous_snapshot_has_navigable_alternative(stream):
+    pipe, step = stream
+    assert step('John twenty one', final=True) == ['John 21']
+    ev = pipe.hub.snapshot()['scripture']
+    assert ev.get('alternatives') == ['John 20:1']
+    alt, = ev['choices']
+    assert alt['ref'] == 'John 20:1'
+    assert alt['url'].endswith('/verse/43/20?verse=1')
+    assert alt['zh']['text'] and alt['zh']['hans']
+    assert 'choices' not in alt
+
+
+@pytest.mark.parametrize('partial, final, expected', [
+    ('John twenty one.', 'John chapter twenty one.', []),
+    ('John 21.', 'John twenty one.', ['John 20:1']),
+])
+@pytest.mark.parametrize('endpoint', [False, True])
+def test_choice_revision(stream, partial, final, expected, endpoint):
+    pipe, step = stream
+    assert step(partial, final=endpoint) == ['John 21']
+    assert step(final, final=True) == ['John 21']
+    event = pipe.hub.snapshot()['scripture']
+    assert event.get('alternatives', []) == expected
+    assert [choice['ref'] for choice in event.get('choices', [])] == expected
+    assert step(final, final=True) == []
+
+
+def test_hold_second_psalm_prefix(stream):
+    _, step = stream
+    prefix = 'Psalm one thirty eight palms one'
+    assert step(prefix, advance=.7) == ['Psalms 138']
+    assert step(prefix + ' twenty five', final=True) == ['Psalms 125']
+
+
+def test_hold_psalm_shorthand(stream):
+    _, step = stream
+    assert step('Psalm one twenty', advance=.7) == []
+    assert step('Psalm one twenty five', final=True) == ['Psalms 125']
+
+
 def test_fragment_cut_is_not_an_utterance_boundary(stream):
     _, step = stream
     assert step("I gave", advance=.7) == []

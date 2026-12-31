@@ -215,6 +215,8 @@ const pool = new Map();               // one exact page per chapter
 let retryPage = null;
 const chapterOf = (url) => url.split("?")[0];
 let refList = [], selectedRef = null;
+let cited = null;       // the citation being viewed; selectedRef may be one of its alternatives
+let choicesFor = null;  // the citation whose choice buttons are on screen
 
 // Where scripture comes from: "online" (the publisher's pages), "offline" (the database on this
 // computer, Settings > Display) or "" while the settings are not known or damaged. Only "online" may touch
@@ -351,6 +353,7 @@ function showRef(ev, near = []) {
   selection++;
   if (retryPage || ev.url !== selectedRef?.url) reveal(null);
   selectedRef = ev;
+  renderChoices();                      // mark the tap now, not after the settings check
   if (!publisherAllowed(sync.confirmed(), !!TAURI)) {
     renderSide();                        // first: the box must be on screen to scroll
     const ref = source === "offline" && parseReference(ev);
@@ -384,12 +387,48 @@ function showPage(ev, fresh = false) {
 function addRef(ev) {
   if (!ev || !ev.url || !ev.url.startsWith(SITE)) return;
   refList = [ev, ...refList.filter((r) => r.ref !== ev.ref)].slice(0, 30);
+  cited = ev;
   showRef(ev, ev.near || []);
+}
+
+const isPassage = (url) => typeof url === "string" && !!parseReference({ url });
+
+/** The other passages the speech could mean, in the engine's order. One that is not listed in
+ * `alternatives`, has no Chinese label or is not a passage on the publisher's site is left out. */
+function choicesOf(ev) {
+  const { alternatives, choices } = ev || {};
+  if (!Array.isArray(alternatives) || !Array.isArray(choices)) return [];
+  return [...new Set(alternatives)].filter((ref) => ref !== ev.ref).flatMap((ref) => {
+    const c = choices.find((c) => c?.ref === ref && isPassage(c.url) && c.zh?.text && c.zh.hans);
+    return c ? [{ ref, url: c.url, zh: c.zh, near: Array.isArray(c.near) ? c.near.filter(isPassage) : [] }] : [];
+  });
+}
+const sameChoices = (a, b) => JSON.stringify(choicesOf(a)) === JSON.stringify(choicesOf(b));
+
+/** The citation and its alternatives, one tap each. They never enter the history. */
+function renderChoices() {
+  const box = $("choiceButtons");
+  if (choicesFor !== cited) {           // otherwise keep the buttons, and keyboard focus with them
+    choicesFor = cited;
+    const others = choicesOf(cited);
+    box.replaceChildren(...(others.length ? [cited, ...others] : []).map((r) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.onclick = () => showRef(r, r === cited ? [] : r.near);
+      return Object.assign(b, { passage: r });
+    }));
+  }
+  $("choices").hidden = !box.children.length;
+  for (const b of box.children) {
+    b.textContent = refLabel(b.passage);
+    b.classList.toggle("on", isShown(b.passage));
+    b.setAttribute("aria-pressed", String(isShown(b.passage)));
+  }
 }
 
 function clearScripture() {
   selection++;
-  refList = []; selectedRef = null;
+  refList = []; selectedRef = cited = null;
   clearPages(); offline.clear(); renderSide();
 }
 
@@ -410,9 +449,10 @@ function renderSide() {
   for (const r of refList) {
     const b = document.createElement("button");
     b.textContent = refLabel(r); b.classList.toggle("on", isShown(r));
-    b.onclick = () => showRef(r);
+    b.onclick = () => { cited = r; showRef(r); };
     box.appendChild(b);
   }
+  renderChoices();
   $("sideEmpty").style.display = refList.length ? "none" : "";
   $("frames").style.display = refList.length && source === "online" ? "block" : "none";
   $("offline").style.display = refList.length && source === "offline" ? "block" : "none";
@@ -431,7 +471,8 @@ function handle(ev) {
       partialEl.textContent = ev.partial || "";
       // The first entry is the latest engine citation; manual browsing never reorders it.
       if (ev.scripture === null) clearScripture();
-      else if (ev.scripture && (ev.scripture.id !== refList[0]?.id || ev.scripture.ref !== refList[0]?.ref)) {
+      else if (ev.scripture && (ev.scripture.id !== refList[0]?.id || ev.scripture.ref !== refList[0]?.ref ||
+          !sameChoices(ev.scripture, refList[0]))) {
         addRef(ev.scripture);
       }
       markLive(); scrollDown(true);

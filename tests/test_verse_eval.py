@@ -33,9 +33,9 @@ def test_replay_keeps_context_within_trace_only():
     anchor = ev.ASREvent('John 20:4', True)
     for profile in ('natural', 'flow'):
         assert ev.replay(((0, anchor), (800, bare)), profile) == [
-            ev.Move(0, 'John 20:4'), ev.Move(800, 'John 20:1')]
-        assert ev.replay(((0, bare),), profile) == [ev.Move(0, 'John 21')]
-        assert ev.replay(((0, paused),), profile) == [ev.Move(0, 'John 20:1')]
+            ev.Move(0, 'John 20:4'), ev.Move(800, 'John 20:1', ('John 21',))]
+        assert ev.replay(((0, bare),), profile) == [ev.Move(0, 'John 21', ('John 20:1',))]
+        assert ev.replay(((0, paused),), profile) == [ev.Move(0, 'John 20:1', ('John 21',))]
 
 
 def test_replay_runs_timers_and_captures_withdrawal():

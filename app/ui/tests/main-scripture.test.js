@@ -518,6 +518,137 @@ test("rapid citations supersede delayed page and preload checks", async () => {
   assert.equal(w.$("curRef").firstChild.href, latest.url);
 });
 
+// ---------------------------------------------------------------- choices for ambiguous speech
+const choice = (...args) => { const { ref, url, zh, near } = cite(...args); return { ref, url, zh, near }; };
+const either = (primary, ...choices) => ({ ...primary, alternatives: choices.map((c) => c.ref), choices });
+const verse2 = cite("Romans 8:2", 45, 8, 2);
+const verse3 = choice("Romans 8:3", 45, 8, 3, [`${SITE}/verse/45/7`]);
+const buttons = (w) => w.$("choiceButtons").children;
+const labels = (w) => buttons(w).map((b) => b.textContent);
+const pressed = (w) => buttons(w).filter((b) => b.attributes["aria-pressed"] === "true").map((b) => b.textContent);
+const hits = (w) => w.$("offline").withClass("hit").map((v) => v.dataset.verse);
+
+test("choices offline: the primary shows at once; one tap switches and one tap goes back", async () => {
+  const w = await open({ scripture_offline: true }, { chapters });
+  assert.equal(w.$("choices").hidden, true);
+  w.feed(either(verse2, verse3)); await tick();
+  assert.deepEqual(hits(w), ["2"]);
+  assert.equal(w.$("choices").hidden, false);
+  assert.deepEqual(labels(w), ["書 8:2", "書 8:3"]);
+  assert.deepEqual(pressed(w), ["書 8:2"]);
+
+  const [first, second] = buttons(w);
+  second.onclick(); await tick();
+  assert.deepEqual(hits(w), ["3"]);
+  assert.equal(w.$("curRef").textContent, "書 8:3");
+  assert.deepEqual(pressed(w), ["書 8:3"]);
+  assert.deepEqual(w.$("refs").children.map((b) => b.textContent), ["書 8:2"]);   // a choice is not history
+  assert.ok(buttons(w)[0] === first && buttons(w)[1] === second);                 // keyboard focus survives
+
+  w.emit("settings-changed", { ...DEFAULTS, scripture_offline: true, script: "hans" });
+  assert.deepEqual(labels(w), ["书 8:2", "书 8:3"]);
+  assert.deepEqual(hits(w), ["3"]);
+  first.onclick(); await tick();
+  assert.deepEqual(hits(w), ["2"]);
+  assert.deepEqual(pressed(w), ["书 8:2"]);
+  assert.equal(w.doc.frames().length, 0);
+});
+
+test("choices online: a tap is marked at once but loads nothing until the settings are checked", async () => {
+  let read = () => DEFAULTS, answer;
+  const w = await open({}, { chapters, getSettings: () => read() });
+  w.feed(either(verse2, verse3)); await tick();
+  assert.deepEqual(w.doc.frames().map((f) => f.src), [verse2.url]);
+  read = () => new Promise((resolve) => { answer = resolve; });
+  buttons(w)[1].onclick();
+  assert.deepEqual(pressed(w), ["書 8:3"]);
+  assert.equal(w.doc.frames().length, 1);
+  answer(DEFAULTS); await tick();
+  assert.deepEqual(w.doc.frames().map((f) => f.src), [verse2.url, verse3.url, ...verse3.near]);
+  assert.equal(w.$("frames").withClass("shown")[0].src, verse3.url);
+  assert.equal(w.$("curRef").firstChild.href, verse3.url);
+
+  read = () => ({ ...DEFAULTS, scripture_offline: true });     // changed where this window did not hear it
+  buttons(w)[0].onclick(); await tick();
+  assert.equal(w.doc.frames().length, 3);
+  assert.equal(w.$("frames").children.length, 0);
+  assert.deepEqual(hits(w), ["2"]);
+});
+
+test("choices: an unchanged reconnect keeps the manual choice; a new or revised citation does not", async () => {
+  const w = await open({ scripture_offline: true }, { chapters });
+  const reconnect = (scripture) => { w.feed({ type: "snapshot", segments: [], scripture }); return tick(); };
+  const ev = either(verse2, verse3);
+  w.feed(ev); await tick();
+  buttons(w)[1].onclick(); await tick();
+  await reconnect(ev);
+  assert.deepEqual(hits(w), ["3"]);
+  assert.deepEqual(pressed(w), ["書 8:3"]);
+  await reconnect({ ...ev, id: 2 });                           // said again
+  assert.deepEqual(hits(w), ["2"]);
+  assert.deepEqual(pressed(w), ["書 8:2"]);
+  buttons(w)[1].onclick(); await tick();
+  const revised = either(verse2, choice("Romans 8:1", 45, 8, 1));
+  await reconnect({ ...revised, id: 2 });                      // same citation, other alternatives
+  assert.deepEqual(hits(w), ["2"]);
+  assert.deepEqual(labels(w), ["書 8:2", "書 8:1"]);
+});
+
+test("choices belong to one citation: replaced by the next, back with it from history, gone on clear", async () => {
+  for (const clear of [{ type: "scripture_clear" }, { type: "clear" }, { type: "snapshot", segments: [], scripture: null }]) {
+    const w = await open({ scripture_offline: true }, { chapters });
+    w.feed(either(verse2, verse3)); await tick();
+    buttons(w)[1].onclick(); await tick();
+    w.feed({ ...cite("Romans 8:1", 45, 8, 1), id: 2 }); await tick();
+    assert.deepEqual(hits(w), ["1"]);
+    assert.equal(w.$("choices").hidden, true);
+    assert.equal(buttons(w).length, 0);
+    w.$("refs").children[1].onclick(); await tick();
+    assert.equal(w.$("choices").hidden, false);
+    assert.deepEqual(pressed(w), ["書 8:2"]);
+    w.feed(clear);
+    assert.equal(w.$("choices").hidden, true);
+    assert.equal(buttons(w).length, 0);
+    assert.equal(w.$("curRef").textContent, "");
+  }
+});
+
+test("choices: unsafe, unlisted, repeated and malformed ones get no button; the safe one still works", async () => {
+  const w = await open({});
+  const bad = ["javascript:alert(1)", "http://www.recoveryversion.com.tw/verse/45/8", "https://evil.example/verse/45/8",
+    `${SITE}.evil.example/verse/45/8`, `${SITE}@evil.example/verse/45/8`, `${SITE}/verse/../login`, `${SITE}/other`,
+    [verse3.url], null].map((url, i) => ({ ...verse3, ref: `Bad ${i}`, url }));
+  const near = ["https://evil.example/", null, `${SITE}/verse/45/9`];
+  const ev = either(verse2, ...bad, { ...verse3, near }, { ...verse3, ref: "No label", zh: null }, verse2, verse3);
+  ev.choices.push(null, { ...verse3, ref: "Unlisted" });
+  w.feed(ev); await tick();
+  assert.deepEqual(labels(w), ["書 8:2", "書 8:3"]);
+  buttons(w)[1].onclick(); await tick();
+  assert.deepEqual(w.doc.frames().map((f) => f.src), [verse2.url, verse3.url, `${SITE}/verse/45/9`]);
+
+  for (const odd of [{ alternatives: "Romans 8:3", choices: [verse3] }, { alternatives: ["Romans 8:3"], choices: {} },
+    { alternatives: ["Romans 8:3"] }]) {
+    w.feed({ ...verse2, ...odd }); await tick();
+    assert.equal(w.$("curRef").firstChild.href, verse2.url);   // the primary never depends on them
+    assert.equal(w.$("choices").hidden, true);
+  }
+});
+
+test("the choices row is a named group of its own, before the history, and can really be hidden", async () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const [row] = html.match(/<div[^>]*id="choices"[^>]*>/) ?? [""];
+  assert.match(row, /role="group"/);
+  assert.match(row, /\shidden/);
+  const label = /aria-labelledby="([^"]+)"/.exec(row)?.[1];
+  assert.match(html, new RegExp(`id="${label}"[^>]*>[^<]+<`));
+  assert.ok(html.indexOf('id="choiceButtons"') > 0 && html.indexOf('id="choiceButtons"') < html.indexOf('id="refs"'));
+  const css = readFileSync(new URL("../main.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /#choices\s*\{[^}]*display:/);      // would override the hidden attribute
+  const w = await open({ scripture_offline: true }, { chapters });
+  w.feed(either(verse2, verse3)); await tick();
+  assert.ok(buttons(w).length === 2 && buttons(w).every((b) => b.tagName === "BUTTON" && b.type === "button"));
+});
+
 // ---------------------------------------------------------------- settings in trouble
 const settle = async () => { for (let i = 0; i < 5; i++) await tick(); };
 const nothingLoaded = (w) => {

@@ -24,11 +24,17 @@ The suite is synthetic and intentionally uneven. Compare by family, not by a sin
 - `first`: expected sequence matches the first N publications, even if later disturbed. For an empty target, no publication is allowed.
 - `primary`: settled destination matches, including a blank panel for no target. A cleared false jump can pass this but not `exact`.
 - `exact`: every publication in order, including repeats and clears. A skipped middle reference fails even if the last is right.
-- `recoverable`: primary correct or intended destination in the final alternatives. `choices`: correct primary and exactly the expected alternatives, order ignored. The adapter reserves `alternatives` for an array of reference keys on a scripture event. Current events omit it. History and preload URLs do not count. This measures event data, not actual button visibility or click behavior.
+- `recoverable`: primary correct or intended destination in the final alternatives. `choices`: correct primary and exactly the expected alternatives, order ignored. The adapter reads `alternatives` as an array of reference keys. Events without other plausible readings omit it. History and preload URLs do not count. This measures event data, not actual button visibility or click behavior.
 - `wrong_moves` and `wrong_ms`: publications outside the entire expected reference list, and their combined duration. Wrong ordering of otherwise expected passages is caught by `exact`, not counted here. A clear ends exposure. Revisions can count as transient wrong moves even if the earlier hypothesis was reasonable at the time.
 - `p95_ms`: nearest-rank virtual delay to the stable last target from the first update of the final unchanged wording and pause evidence. Earlier display counts as zero. Excludes misses and no-target cases. Check `primary` alongside it. This is not model speed or live microphone latency.
 
 Replay uses Cue’s actual ASR event interface, a virtual 100 ms ticker (ticks before simultaneous updates), and a 1,500 ms tail. It captures Hub events, not pixels. No microphone, audio output, model, network, scripture database, user glossary or translation targets. Real accent/noise performance, interaction tests and device latency require separate checks.
+
+## Contextual choices
+
+The desktop reader opens the first reading automatically. For ambiguous speech, use the buttons above history to switch readings or switch back. A tap changes only the local view, not translation or the engine's interpretation of follow-up speech. Unchanged reconnects preserve the selection. A corrected citation can update the buttons even when the default stays the same.
+
+Against the original scripts, both profiles settled correctly in 400/400 cases and offered the requested alternatives in 137/137. Only 374/400 followed the exact path. There were 26 temporary wrong moves. Keep testing partial speech, corrections and withdrawals independently of final accuracy.
 
 ## Initial baseline
 

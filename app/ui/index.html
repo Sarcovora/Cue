@@ -60,6 +60,11 @@
         <button id="scriptureLarger" aria-label="Larger scripture text" title="Larger scripture text">A+</button>
       </div>
     </div>
+    <!-- only when the speech could mean several passages; the row below is the history -->
+    <div id="choices" role="group" aria-labelledby="choicesLabel" hidden>
+      <span id="choicesLabel" lang="en">Which passage?</span>
+      <div id="choiceButtons"></div>
+    </div>
     <div id="refs"></div>
     <div class="empty" id="sideEmpty">Verses appear here when the speaker cites them.</div>
     <!-- the publisher's own pages (網上聖經恢復本), loaded from their site; Cue comes with no verse
