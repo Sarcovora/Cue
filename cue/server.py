@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import ipaddress
 import json
 import secrets
@@ -304,9 +305,11 @@ def create_app(cfg: Config, *, quit_token: str | None = None) -> FastAPI:
         q = state.hub.subscribe()
         recv = get = None
         try:
+            # Take the snapshot before yielding: new citations already enter q.
+            snapshot = copy.deepcopy(state.hub.snapshot())
             await websocket.send_json({"type": "hello", "targets": cfg.targets,
                                        "profile": cfg.profile, "source": state.source_name})
-            await websocket.send_json(state.hub.snapshot())
+            await websocket.send_json(snapshot)
             recv = asyncio.create_task(websocket.receive_text())
             while True:
                 get = asyncio.create_task(q.get())
@@ -318,9 +321,12 @@ def create_app(cfg: Config, *, quit_token: str | None = None) -> FastAPI:
             pass
         finally:
             state.hub.unsubscribe(q)
-            for t in (recv, get):
-                if t and not t.done():
-                    t.cancel()
+            for task in (recv, get):
+                if task is not None:
+                    if not task.done():
+                        task.cancel()
+                    elif not task.cancelled():
+                        task.exception()  # disconnect may coincide with a failed send
 
     # ---------------- status / control
     @app.get("/api/state")

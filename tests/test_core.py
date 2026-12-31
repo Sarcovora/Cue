@@ -199,6 +199,78 @@ def test_hyphen_insensitive_and_asr_fixes(packs):
     assert ctx.fix_asr("brotherly love") == "brotherly love"
 
 
+def test_scripture_during_websocket_greeting_arrives_once_in_order(packs, monkeypatch):
+    from fastapi import WebSocket
+    from fastapi.testclient import TestClient
+    from cue.server import create_app
+
+    app = create_app(Config(asr="none", translator="mock", packs_dir=str(packs)))
+    hub = app.state.core.hub
+    hub.publish({"type": "segment", "id": 1, "src": "Read"})
+    send = WebSocket.send_json
+
+    async def send_during_greeting(socket, event):
+        if event["type"] == "hello":
+            for ref in ("Romans 10:8", "John 3:16"):
+                hub.publish({"type": "scripture", "ref": ref})
+            for text in ("first", "second"):
+                hub.publish(dict(type="delta", id=1, src="Read more", target="zh", text=text))
+        await send(socket, event)
+
+    monkeypatch.setattr(WebSocket, "send_json", send_during_greeting)
+    with TestClient(app) as client, client.websocket_connect("/ws") as ws:
+        assert ws.receive_json()["type"] == "hello"
+        snapshot = ws.receive_json()
+        assert snapshot["type"] == "snapshot" and snapshot["scripture"] is None
+        assert snapshot["segments"] == [{"id": 1, "src": "Read", "out": {}}]
+        assert [ws.receive_json()["ref"] for _ in range(2)] == ["Romans 10:8", "John 3:16"]
+        assert [ws.receive_json()["text"] for _ in range(2)] == ["first", "second"]
+
+
+async def test_websocket_disconnect_during_failed_send(packs):
+    import asyncio
+    import gc
+    from fastapi import WebSocketDisconnect
+    from cue.server import create_app
+
+    app = create_app(Config(asr="none", translator="mock", packs_dir=str(packs)))
+    hub = app.state.core.hub
+    endpoint = next(r.endpoint for r in app.routes if r.path == "/ws")
+    sending = asyncio.Event()
+    disconnected = asyncio.Event()
+
+    class Socket:
+        query_params = headers = {}
+
+        async def accept(self): pass
+
+        async def receive_text(self):
+            await sending.wait()
+            disconnected.set()
+            raise WebSocketDisconnect()
+
+        async def send_json(self, event):
+            if event["type"] == "hello":
+                hub.publish({"type": "scripture", "ref": "John 3:16"})
+            if event["type"] == "scripture":
+                sending.set()
+                await disconnected.wait()
+                raise RuntimeError("closed")
+
+    loop = asyncio.get_running_loop()
+    previous = loop.get_exception_handler()
+    errors = []
+    loop.set_exception_handler(lambda _, context: errors.append(context["message"]))
+    try:
+        await asyncio.wait_for(endpoint(Socket()), 2)
+        await asyncio.sleep(0)
+        gc.collect()
+        assert disconnected.is_set() and not hub.clients
+        assert not errors
+    finally:
+        loop.set_exception_handler(previous)
+
+
 def test_server_api_and_websocket(packs, monkeypatch):
     from fastapi.testclient import TestClient
     from cue.server import create_app
