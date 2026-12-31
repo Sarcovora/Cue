@@ -2,6 +2,7 @@
 import asyncio
 import json
 import random
+import time
 
 import pytest
 
@@ -30,7 +31,12 @@ class Fake:
         pass
 
     async def stream(self, req):
+        # A coarse event-loop timer can wake early. Honor the delay on
+        # the same high-resolution clock used by the benchmark.
+        deadline = time.perf_counter() + self.delay
         await asyncio.sleep(self.delay)
+        while (remaining := deadline - time.perf_counter()) > 0:
+            await asyncio.sleep(remaining)
         if self.fail_on and self.fail_on in req.new_text:
             raise TimeoutError
         for _ in req.new_text.split():
@@ -80,6 +86,23 @@ def test_a_long_pause_ends_the_utterance_and_so_do_30_seconds(tmp_path):
 def test_too_slow_speech_is_refused(tmp_path):
     with pytest.raises(ValueError):          # fewer than one word per update makes false pauses
         speech.timeline(msg(tmp_path, "a b c").words, wpm=90)
+
+
+async def test_fake_waits_out_an_early_timer(monkeypatch):
+    from types import SimpleNamespace
+
+    now = 0.0
+
+    async def early_once(delay):
+        nonlocal now
+        now += min(delay, 0.048) if now == 0 else delay
+
+    monkeypatch.setattr(time, 'perf_counter', lambda: now)
+    monkeypatch.setattr(asyncio, 'sleep', early_once)
+    stream = Fake(0.05).stream(SimpleNamespace(new_text='one'))
+    assert await anext(stream) == '字'
+    assert now >= 0.05
+    await stream.aclose()
 
 
 # ---------------------------------------------------------------- running
