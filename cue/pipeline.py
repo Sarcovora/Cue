@@ -59,6 +59,8 @@ class Hub:
             self.partial = ev["text"]
         elif t == "scripture":
             self.scripture = ev
+        elif t == "scripture_clear":
+            self.scripture = None
         elif t == "clear":
             self.segments.clear()
             self.order.clear()
@@ -85,6 +87,14 @@ class Seg:
     t_commit: float
     out: dict[str, str] = field(default_factory=dict)
     done: dict[str, bool] = field(default_factory=dict)
+
+
+@dataclass
+class _RefStart:
+    recent: tuple[str, ...]
+    context: Ref | None
+    displayed: dict | None
+    citation: tuple[str, float] | None
 
 
 class _Flow:
@@ -173,6 +183,10 @@ class Pipeline:
     def _new_flow(self) -> None:
         self.flows: list[_Flow] | None = None      # None: phrases are being translated instead
         self._paused = 0.0                         # the last change after which a pause was handled
+        self._ref_start: _RefStart | None = None
+        self._ref_sid = 0
+        self._ref_keys: list[str] = []
+        self._ref_cuts: list[int] = []
 
     def _choose(self) -> None:
         """Follow the pace set, and whether the model can do it, from one update to the next."""
@@ -236,6 +250,7 @@ class Pipeline:
             ticker.cancel()
             for frag in self.seg.finish():
                 self._heard(frag)
+            self._reset_refs()
             for f in self.flows or []:
                 f.kick(stop=True)
             self._publish_partial()
@@ -246,8 +261,13 @@ class Pipeline:
         frags = self.seg.feed(text, self.clock())
         if ev.final:
             frags += self.seg.finish()
+        reconcile = ev.final and self._ref_start is not None
         for f in frags:
-            self._heard(f)
+            self._heard(f, publish=not reconcile)
+        if ev.final:
+            if reconcile:
+                self._final_refs(text)
+            self._reset_refs()
         for f in self.flows or []:
             f.words.feed(text, ev.final)
             f.kick()
@@ -340,14 +360,14 @@ class Pipeline:
                 self.last_citation = (r.key, now)
         return new
 
-    def _heard(self, src: str) -> None:
+    def _heard(self, src: str, *, publish: bool = True) -> None:
         """A phrase is complete: translate it, or in flow (which has its own way) only look for references."""
         if self.flows is None:
-            self._commit(src)
+            self._commit(src, publish=publish)
         elif src.strip():
-            self._find_refs(src.strip(), self.next_id)
+            self._find_refs(src.strip(), self.next_id, publish=publish)
 
-    def _commit(self, src: str) -> None:
+    def _commit(self, src: str, *, publish: bool = True) -> None:
         src = src.strip()
         if not src:
             return
@@ -357,7 +377,7 @@ class Pipeline:
         self.history.append(seg)
         self.hub.publish({"type": "segment", "id": seg.id, "src": src})
 
-        all_refs = self._find_refs(src, seg.id)
+        all_refs = self._find_refs(src, seg.id, publish=publish)
         hits = self.ctx.hits(" ".join([prev[-1].src, src]) if prev else src)
         session = self.ctx.session.block()
         for target in self.cfg.targets:
@@ -370,14 +390,78 @@ class Pipeline:
             self.tasks.add(task)
             task.add_done_callback(self.tasks.discard)
 
-    def _find_refs(self, src: str, sid: int) -> list[Ref]:
+    def _find_refs(self, src: str, sid: int, *, publish: bool = True) -> list[Ref]:
         """Tells the screens about new scripture references. Scans the last few fragments, so that
         "Romans chapter 8 | verse 2" is still caught."""
         old = " ".join(self.recent_src)
         old = old + " " if old else ""
+        if self._ref_start is None:
+            self._ref_start = _RefStart(tuple(self.recent_src), self.open_ref,
+                                        self.hub.scripture, self.last_citation)
+        self._ref_cuts.append(len(src.split()))
+        self._ref_sid = sid
         self.recent_src.append(src)
         all_refs, self.open_ref = scan_refs(old + src, self.open_ref or self._passage_ref(),
                                             new_from=len(old))
+        if publish:
+            self._ref_keys.extend(r.key for r in all_refs)
+            self._publish_refs(all_refs, sid)
+        return all_refs
+
+    def _reset_refs(self) -> None:
+        self._ref_start = None
+        self._ref_cuts.clear()
+        self._ref_keys.clear()
+
+    def _final_refs(self, text: str) -> None:
+        # Translation cannot un-say a committed word. Scripture can use the
+        # recognizer's complete final, including edits behind that cursor.
+        assert self._ref_start is not None
+        before = self._ref_start
+        prior, ctx = before.recent, before.context
+        old = " ".join(prior) + " " if prior else ""
+        words = text.split()
+        refs, self.open_ref = scan_refs(old + " ".join(words), ctx or self._passage_ref(),
+                                        new_from=len(old))
+        self.recent_src.clear()
+        self.recent_src.extend(prior)
+        start = 0
+        for size in self._ref_cuts:
+            if start >= len(words):
+                break
+            self.recent_src.append(" ".join(words[start:start + size]))
+            start += size
+
+        if not refs:
+            # The session passage can supply context without ever being shown.
+            if self.hub.scripture is not before.displayed:
+                self.last_citation = before.citation if before.displayed else None
+                self.hub.publish(before.displayed or {"type": "scripture_clear"})
+            return
+
+        # A substitution earlier in the utterance may match the last key.
+        # Keep the display when the final mention is still in its old slot.
+        if len(refs) == len(self._ref_keys) and refs[-1].key == self._ref_keys[-1]:
+            return
+
+        # Only navigate beyond the last confirmed mention. An earlier edit
+        # must not consume the entire heard iterator searching for a missing
+        # key, then replay later passages. Both cursors move forward only.
+        last = {key: i for i, key in enumerate(self._ref_keys)}
+        cursor = pending = 0
+        for i, ref in enumerate(refs):
+            if last.get(ref.key, -1) >= cursor:
+                cursor = self._ref_keys.index(ref.key, cursor) + 1
+                pending = i + 1
+        if pending < len(refs):
+            self._publish_refs(refs[pending:], self._ref_sid)
+            return
+        # A shortened final can remove the last mention and leave an earlier
+        # passage open. Restore it on screen as well as for follow-ups.
+        if self._ref_keys[-1] != refs[-1].key:
+            self._publish_refs(refs[-1:], self._ref_sid)
+
+    def _publish_refs(self, all_refs: list[Ref], sid: int) -> None:
         for r in self._refs(all_refs):
             ev = {"type": "scripture", "ref": r.key, "id": sid, "url": r.url,
                   "near": [n.url for n in r.neighbours()],
@@ -385,7 +469,6 @@ class Pipeline:
             if self.scripture is not None and (verse := self.scripture.lookup(r)):
                 ev["verse"] = verse
             self.hub.publish(ev)
-        return all_refs
 
     async def _translate(self, seg: Seg, req: TranslateRequest) -> None:
         target = req.target
