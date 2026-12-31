@@ -322,4 +322,6 @@ def test_flowing_is_the_default_pace_everywhere():
     assert Segmenter().profile.name == "flow"
     assert tomllib.loads((root / "config.example.toml").read_text(encoding="utf-8"))["profile"] == "flow"
     main_js = (root / "app/ui/main.js").read_text(encoding="utf-8")
-    assert re.search(r'const S = \{[^}]*profile: "flow" \}', main_js)
+    defaults = re.search(r'const DEFAULTS\s*=\s*\{([^}]*)\}', main_js)
+    assert defaults and re.findall(r'\bprofile\s*:\s*"([^"]+)"', defaults[1]) == ['flow']
+    assert re.search(r'const S\s*=\s*\{\s*\.\.\.DEFAULTS\s*\}', main_js)

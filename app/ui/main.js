@@ -1,6 +1,7 @@
 // Main window: the interpreter's teleprompter (layout A). Talks to the engine's event feed
 // (docs/protocol.md) and to the Rust shell through Tauri commands and events.
 import { sideFraction, barHeight, smooth, pillLabel, lineKey, applySnapshot, pillState as statePill, isQuiet } from "./lib.js";
+import { publisherAllowed, offlineAllowed, parseReference, offlineView, settingsSync, settingsProblem } from "./scripture.js";
 
 const TAURI = window.__TAURI__;
 const invoke = (cmd, args) => (TAURI ? TAURI.core.invoke(cmd, args) : Promise.reject("no shell"));
@@ -8,8 +9,11 @@ const listen = (ev, fn) => (TAURI ? TAURI.event.listen(ev, (e) => fn(e.payload))
 const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- settings
-const S = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, side_width: 0.5, theme: "system",
-  profile: "flow" };
+const DEFAULTS = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, side_width: 0.5, theme: "system",
+  profile: "flow", scripture_offline: false, scripture_notes: false };
+const S = { ...DEFAULTS };   // what is shown: the saved settings with the changes still being saved
+const sync = settingsSync((patch) => invoke("update_settings", { patch }), showSettings);
+let loadFailed = false;
 
 function applySettings() {
   document.body.style.setProperty("--size", S.text_size + "px");
@@ -23,22 +27,44 @@ function applySettings() {
   $("srcBtn").classList.toggle("on", S.show_english);
   $("sideBtn").classList.toggle("on", S.scripture_panel);
   for (const id of nodes.keys()) render(id);
+  applyScripture();
   renderSide();
   renderMeeting();
 }
 
-/** Send only the keys this window changed, so a change made in Settings is never undone. */
-function saveSettings(...keys) {
-  const patch = {};
-  for (const k of keys) patch[k] = S[k];
-  invoke("update_settings", { patch }).catch(() => {});
+/** Change settings from this window: shown at once, and put back if the shell cannot save them.
+ * Only the keys changed here are sent, so a change made in Settings is never undone. */
+function saveSettings(patch) {
+  if (!TAURI) { Object.assign(S, patch); applySettings(); return; }   // a plain browser saves nothing
+  sync.save(patch).catch((e) => console.error("update_settings", e));
 }
 
-function takeSettings(s) {
-  const pace = S.profile;
-  for (const k of Object.keys(S)) if (k in s) S[k] = s[k];
+function showSettings() {
+  const pace = S.profile, shown = sync.shown();
+  for (const k of Object.keys(DEFAULTS)) S[k] = k in shown ? shown[k] : DEFAULTS[k];
   applySettings();
+  renderNotice();
   if (S.profile !== pace) sendProfile();
+}
+
+/** Trouble with the settings, in a bar under the controls, with the one thing to do about it. */
+function renderNotice() {
+  const p = settingsProblem({ settings: sync.confirmed(), loadFailed, saveFailed: sync.failed() });
+  $("notice").hidden = !p;
+  if (!p) return;
+  $("noticeText").textContent = p.text;
+  const [label, act] = {
+    damaged: ["Open Settings", () => invoke("open_settings", { section: "display" }).catch((e) => console.error(e))],
+    load: ["Try again", () => { sync.dismiss(); loadSettings(); }],
+    save: ["OK", () => sync.dismiss()],
+  }[p.kind];
+  $("noticeBtn").textContent = label;
+  $("noticeBtn").onclick = act;
+}
+
+function loadSettings() {
+  invoke("get_settings").then((s) => { loadFailed = false; sync.take(s); },
+    () => { loadFailed = !!TAURI; showSettings(); });
 }
 
 /** The engine keeps the translation pace (Settings > Display) only while it runs: send it on
@@ -49,7 +75,7 @@ function sendProfile() {
     { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ profile: S.profile }) }).catch(() => {});
 }
-listen("settings-changed", takeSettings);
+listen("settings-changed", (s) => sync.take(s));
 
 // ---------------------------------------------------------------- recording pill
 const pill = { engine: "loading", reason: "", input: null, builtin: false, bars: new Array(9).fill(0),
@@ -188,6 +214,48 @@ const POOL_MAX = 5, READY_MS = 900;   // their page needs ~2.5 s; keep chapters 
 const pool = new Map();               // chapter url -> {frame, url, used}
 const chapterOf = (url) => url.split("?")[0];
 let refList = [], shownUrl = "";
+let shownRef = "";                    // offline: which reference (a range shares its first verse's url)
+
+// Where scripture comes from: "online" (the publisher's pages), "offline" (the database on this
+// computer, Settings > Display) or "" while the settings are not known or damaged. Only "online" may touch
+// the publisher's site in any way.
+let source = "";
+let rejectedSettings = null; // A redraw is not a fresh confirmation of publisher access.
+let selection = 0;  // invalidate outstanding publisher checks on navigation, source changes and clear
+const offline = offlineView({ box: $("offline"),
+  load: (book, chapter) => invoke("offline_chapter", { book, chapter }) });
+const isShown = (r) => (source === "offline" ? r.ref === shownRef : r.url === shownUrl);
+
+function applyScripture() {
+  offline.setNotes(S.scripture_notes);
+  const saved = sync.confirmed();
+  const online = publisherAllowed(saved, !!TAURI) && (!TAURI || saved !== rejectedSettings);
+  const next = online ? "online" : offlineAllowed(saved) ? "offline" : "";
+  if (next !== source) {
+    setSource(next);
+    const cur = refList.find((r) => r.ref === shownRef);
+    if (cur && source) showRef(cur);
+  }
+  if (S.scripture_panel && !panelWasOpen) { renderSide(); offline.scroll(); }   // no scrolling while hidden
+  panelWasOpen = S.scripture_panel;
+}
+
+function setSource(next) {
+  if (next !== source) {
+    selection++;
+    source = next;
+    pool.clear(); $("frames").replaceChildren();      // also a page still loading beside the shown one
+    offline.clear();
+    preconnect?.remove(); preconnect = null;
+    if (source === "online") {
+      preconnect = document.createElement("link");
+      preconnect.rel = "preconnect"; preconnect.href = new URL(SITE).origin;
+      document.head.appendChild(preconnect);
+    }
+    renderSide();
+  }
+}
+let panelWasOpen = false, preconnect = null;
 
 function refLabel(ev) { return S.script === "hans" ? ev.zh.hans : ev.zh.text; }
 
@@ -208,7 +276,7 @@ function trimPool() {
 }
 
 function preload(url) {
-  if (!S.scripture_panel || !url || !url.startsWith(SITE)) return;
+  if (source !== "online" || !S.scripture_panel || !url || !url.startsWith(SITE)) return;
   const ch = chapterOf(url), slot = pool.get(ch);
   if (slot) { slot.used = Date.now(); return; }
   pool.set(ch, makeFrame(url)); trimPool();
@@ -216,17 +284,42 @@ function preload(url) {
 
 function reveal(slot) { for (const s of pool.values()) s.frame.classList.toggle("shown", s === slot); }
 
-function showRef(ev) {
-  shownUrl = ev.url;
+async function checkedPages(load) {
+  const mine = selection;
+  const current = () => mine === selection;
+  const ok = !TAURI || await sync.checkPublisher(() => invoke("get_settings"), current);
+  if (!current()) return;
+  if (!ok) { rejectedSettings = sync.confirmed(); setSource(""); return; }
+  rejectedSettings = null;
+  if (!source) setSource("online");
+  load();
+}
+
+function showRef(ev, near = []) {
+  selection++;
+  shownUrl = ev.url; shownRef = ev.ref;
+  if (!publisherAllowed(sync.confirmed(), !!TAURI)) {
+    renderSide();                        // first: the box must be on screen to scroll
+    const ref = source === "offline" && parseReference(ev);
+    if (ref) offline.show(ref); else offline.clear();
+    return;
+  }
+  checkedPages(() => {
+    showPage(ev);
+    near.forEach(preload);
+  });
+}
+
+function showPage(ev) {
   const ch = chapterOf(ev.url);
   let slot = pool.get(ch);
   if (!slot) { slot = makeFrame(ev.url); pool.set(ch, slot); }
   else if (slot.url !== ev.url) {        // chapter ready: show it now, swap in the exact verse later
     const next = makeFrame(ev.url);
     next.frame.addEventListener("load", () => setTimeout(() => {
-      if (pool.get(ch) !== slot || chapterOf(shownUrl) !== ch) { next.frame.remove(); return; }
+      if (pool.get(ch) !== slot || shownUrl !== ev.url) { next.frame.remove(); return; }
       pool.set(ch, next); slot.frame.remove();
-      if (shownUrl === ev.url) reveal(next);
+      reveal(next);
     }, READY_MS));
   }
   slot.used = Date.now(); reveal(slot); trimPool(); renderSide();
@@ -235,13 +328,14 @@ function showRef(ev) {
 function addRef(ev) {
   if (!ev || !ev.url || !ev.url.startsWith(SITE)) return;
   refList = [ev, ...refList.filter((r) => r.ref !== ev.ref)].slice(0, 30);
-  showRef(ev);
+  showRef(ev, ev.near || []);
 }
 
 function renderSide() {
-  const cur = refList.find((r) => r.url === shownUrl);
+  const cur = refList.find(isShown);
   const curEl = $("curRef"); curEl.textContent = "";
-  if (cur) {
+  if (cur && source !== "online") curEl.textContent = refLabel(cur);
+  else if (cur) {
     const a = document.createElement("a");
     a.href = cur.url; a.target = "_blank"; a.rel = "noopener noreferrer";
     if (TAURI) a.onclick = (e) => { e.preventDefault(); invoke("open_reference", { url: cur.url }).catch(() => {}); };
@@ -251,12 +345,13 @@ function renderSide() {
   const box = $("refs"); box.textContent = "";
   for (const r of refList) {
     const b = document.createElement("button");
-    b.textContent = refLabel(r); b.classList.toggle("on", r.url === shownUrl);
+    b.textContent = refLabel(r); b.classList.toggle("on", isShown(r));
     b.onclick = () => showRef(r);
     box.appendChild(b);
   }
   $("sideEmpty").style.display = refList.length ? "none" : "";
-  $("frames").style.display = refList.length ? "block" : "none";
+  $("frames").style.display = refList.length && source === "online" ? "block" : "none";
+  $("offline").style.display = refList.length && source === "offline" ? "block" : "none";
 }
 
 // ---------------------------------------------------------------- engine events
@@ -285,11 +380,16 @@ function handle(ev) {
       break;
     }
     case "partial": partialEl.textContent = ev.text; break;
-    case "scripture": addRef(ev); (ev.near || []).forEach(preload); break;
-    case "scripture_preload": (ev.urls || []).forEach(preload); break;
+    case "scripture": addRef(ev); break;
+    case "scripture_preload":
+      if (source === "online" && S.scripture_panel && ev.urls?.length) {
+        checkedPages(() => ev.urls.forEach(preload));
+      }
+      break;
     case "clear":
-      feed.textContent = ""; nodes.clear(); segs.clear(); order = []; refList = []; shownUrl = "";
-      for (const s of pool.values()) s.frame.remove();
+      feed.textContent = ""; nodes.clear(); segs.clear(); order = []; refList = []; shownUrl = shownRef = "";
+      offline.clear();
+      selection++; $("frames").replaceChildren();
       pool.clear(); renderSide(); partialEl.textContent = ""; break;
   }
   if (stick) scrollDown(true);
@@ -320,10 +420,10 @@ async function connect() {
 
 // ---------------------------------------------------------------- controls
 document.querySelectorAll("#scriptSel button").forEach((b) =>
-  (b.onclick = () => { S.script = b.dataset.s; applySettings(); saveSettings("script"); }));
-$("smaller").onclick = () => { S.text_size = Math.max(16, S.text_size - 3); applySettings(); saveSettings("text_size"); };
-$("bigger").onclick = () => { S.text_size = Math.min(80, S.text_size + 3); applySettings(); saveSettings("text_size"); };
-$("srcBtn").onclick = () => { S.show_english = !S.show_english; applySettings(); saveSettings("show_english"); };
+  (b.onclick = () => saveSettings({ script: b.dataset.s })));
+$("smaller").onclick = () => saveSettings({ text_size: Math.max(16, S.text_size - 3) });
+$("bigger").onclick = () => saveSettings({ text_size: Math.min(80, S.text_size + 3) });
+$("srcBtn").onclick = () => saveSettings({ show_english: !S.show_english });
 $("meetBtn").onclick = async () => {
   const b = $("meetBtn"); b.disabled = true;
   try {
@@ -340,10 +440,10 @@ $("muteBtn").onclick = async () => {
   try { takeMeeting(await invoke("set_muted", { muted: !meeting.muted })); } catch {}
   renderMeeting();
 };
-$("sideBtn").onclick = () => { S.scripture_panel = !S.scripture_panel; applySettings(); saveSettings("scripture_panel"); };
+$("sideBtn").onclick = () => saveSettings({ scripture_panel: !S.scripture_panel });
 $("gear").onclick = () => invoke("open_settings", { section: null }).catch((e) => console.error(e));
 
-invoke("get_settings").then(takeSettings).catch(() => applySettings());
+loadSettings();
 invoke("meeting_state").then(takeMeeting).catch(() => {});
 renderMeeting();
 connect();
@@ -356,15 +456,16 @@ $("divider").addEventListener("pointerdown", (e) => {
   div.setPointerCapture(e.pointerId);
   div.classList.add("drag");
   document.body.classList.add("dragging");
+  let width = S.side_width;   // its own value: settings that arrive during the drag do not replace it
   const move = (ev) => {
-    S.side_width = sideFraction(ev.clientX, $("wrap").clientWidth);
-    document.body.style.setProperty("--side", S.side_width);
+    width = sideFraction(ev.clientX, $("wrap").clientWidth);
+    document.body.style.setProperty("--side", width);
   };
   const up = () => {
     div.removeEventListener("pointermove", move);
     div.classList.remove("drag");
     document.body.classList.remove("dragging");
-    saveSettings("side_width");
+    saveSettings({ side_width: width });
   };
   div.addEventListener("pointermove", move);
   div.addEventListener("pointerup", up, { once: true });

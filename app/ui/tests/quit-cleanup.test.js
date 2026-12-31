@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const SAVED = { theme: "system", script: "hant", profile: "flow", text_size: 34, show_english: true,
-  scripture_panel: true, unload_on_quit: false, revision: 0 };
+  scripture_panel: true, scripture_offline: false, scripture_notes: false, unload_on_quit: false, revision: 0 };
 
 function element() {
   const classes = new Set();
@@ -31,6 +31,7 @@ async function open(saved = SAVED, getSettings = () => Promise.resolve({ ...save
   globalThis.location = { hash: "#display" };
   globalThis.window = { addEventListener() {}, __TAURI__: {
     core: { invoke: (cmd, args) => (cmd === "get_settings" ? getSettings(events)
+      : cmd === "offline_scripture_status" ? Promise.reject("not-installed")
       : new Promise((resolve, reject) => calls.push({ cmd, args, resolve, reject }))) },
     event: { listen: (name, fn) => { events[name] = (payload) => fn({ payload }); } },
   } };
@@ -100,9 +101,13 @@ test("a late answer to another setting does not undo the switch", async () => {
   const w = await open();
   w.mod.patch({ text_size: 40 });
   w.click();
-  w.calls[1].resolve({ ...SAVED, text_size: 40, unload_on_quit: true, revision: 2 });
+  assert.equal(w.calls.length, 1); // shared queue: the quit patch waits for the size answer
+  w.changed({ ...SAVED, text_size: 40, unload_on_quit: true, revision: 2 });
+  w.calls[0].resolve({ ...SAVED, text_size: 40, revision: 1 });
   await settle();
-  w.calls[0].resolve({ ...SAVED, text_size: 40, revision: 1 }); // answered first, delivered last
+  assert.equal(w.mod.current().unload_on_quit, true);
+  assert.deepEqual(w.calls[1].args.patch, { unload_on_quit: true });
+  w.calls[1].resolve({ ...SAVED, text_size: 40, unload_on_quit: true, revision: 3 });
   await settle();
   assert.equal(w.box.checked, true);
   assert.equal(w.mod.current().text_size, 40);

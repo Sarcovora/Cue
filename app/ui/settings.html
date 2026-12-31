@@ -6,6 +6,11 @@
 <title>Cue settings</title>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="settings.css">
+<style>
+  /* a switch that cannot be used now */
+  .switch input:disabled { cursor: default; }
+  .switch input:disabled + i { opacity: .45; }
+</style>
 </head>
 <body>
 <!-- icons: Lucide (ISC license, lucide.dev) -->
@@ -29,6 +34,17 @@
 </nav>
 
 <main>
+  <!-- trouble with the settings themselves, on every page -->
+  <div class="g-offline" id="settingsProblem" role="alert" hidden>
+    <div id="problemTitle"></div>
+    <div id="problemText"></div>
+    <div id="problemRecover" hidden>
+      <span>Choosing starts again with the default settings, so check the input, gain and noise gate under Audio. The old file is kept beside the new one, with "damaged" in its name.</span>
+      <div class="actions"><button id="recoverOnline">Use the publisher's pages</button><button id="recoverOffline">Use offline scripture</button></div>
+    </div>
+    <div class="actions"><button id="problemRetry" hidden>Try again</button><button id="problemOk" hidden>OK</button></div>
+  </div>
+
   <!-- ------------------------------------------------------------ Audio -->
   <section id="audio" hidden>
     <h1>Audio</h1>
@@ -127,6 +143,16 @@
       <div class="row">
         <div class="what"><b>Scripture panel</b><span>The publisher's page for each verse the speaker cites.</span></div>
         <label class="switch"><input type="checkbox" id="panel"><i></i></label>
+      </div>
+      <div class="row">
+        <div class="what"><b>Offline scripture (繁體)</b><span>Show the whole chapter from a copy on this computer. The publisher's pages are then never loaded. Turn on only on a computer approved to hold the text.</span></div>
+        <label class="switch"><input type="checkbox" id="offline" aria-label="Offline scripture" aria-describedby="offlinePending" disabled><i></i></label>
+      </div>
+      <div class="note" id="offlinePending" role="status"></div>
+      <div class="note" id="offlineStatus" role="status"></div>
+      <div class="row">
+        <div class="what"><b>Show notes</b><span>The offline copy's notes, under each verse.</span></div>
+        <label class="switch"><input type="checkbox" id="offlineNotes"><i></i></label>
       </div>
     </div>
     <div class="card">
@@ -260,7 +286,7 @@
       <div class="row"><div class="what"><b>Code</b><span>MIT license</span></div></div>
       <div class="row"><div class="what"><b>Speech model</b><span>Nemotron Speech Streaming (NVIDIA Open Model License)</span></div></div>
       <div class="row"><div class="what"><b>Translation</b><span>Gemma 4 (Gemma Terms of Use)</span></div></div>
-      <div class="row"><div class="what"><b>Recovery Version</b><span>Recovery Version text belongs to Living Stream Ministry. Cue does not store it; references open the publisher's site.</span></div></div>
+      <div class="row"><div class="what"><b>Recovery Version</b><span>Recovery Version text belongs to Living Stream Ministry. Cue does not come with it; references open the publisher's site, unless offline scripture is turned on for an approved copy on this computer.</span></div></div>
     </div>
   </section>
 </main>

@@ -5,13 +5,14 @@ mod glossary_files;
 mod engine;
 mod meeting;
 mod quit_cleanup;
+mod scripture;
 mod settings;
 
 use audio::{AudioPipeline, InputSource, InputState};
 use engine::{EngineCommand, EngineState, EngineSupervisor, QuitToken};
 use meeting::{AudioMode, Meeting};
 use serde::Serialize;
-use settings::{AppSettings, Revised, Store as Settings};
+use settings::{AppSettings, Settings, View};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -299,17 +300,17 @@ async fn calibrate_speech(app: tauri::AppHandle) -> Result<audio::calibrate::Cal
 }
 
 #[tauri::command]
-fn get_settings(state: tauri::State<Settings>) -> Revised {
-    state.revised()
+fn get_settings(state: tauri::State<Settings>) -> View {
+    state.view()
 }
 
 /// Change only the keys given; save; tell every window (in the order of the changes, see
-/// Store::update); apply to the audio path.
+/// Settings::update); apply to the audio path.
 #[tauri::command]
-async fn update_settings(app: tauri::AppHandle, patch: serde_json::Value) -> Result<Revised, String> {
+async fn update_settings(app: tauri::AppHandle, patch: serde_json::Value) -> Result<View, String> {
     let audio = app.state::<Audio>();
     let mut ctl = audio.ctl.lock().unwrap();
-    let publish = |new: &Revised| {
+    let publish = |new: &View| {
         let _ = app.emit("settings-changed", new);
     };
     let new = app.state::<Settings>().update(&patch, publish).map_err(|e| e.to_string())?;
@@ -441,12 +442,38 @@ async fn open_settings(app: tauri::AppHandle, section: Option<String>) -> Result
         .map_err(|e| e.to_string())
 }
 
+/// The offline scripture database's one place, whether or not it is there.
+fn scripture_dir(app: &tauri::AppHandle) -> Result<PathBuf, scripture::Problem> {
+    app.path().app_config_dir().map(|d| d.join(scripture::DIR)).map_err(|_| scripture::Problem::NotInstalled)
+}
+
+/// Settings > Display: is there a usable offline database? Counts only, no text. Not looked at
+/// while the settings are damaged.
+#[tauri::command]
+async fn offline_scripture_status(app: tauri::AppHandle) -> Result<scripture::Summary, scripture::Problem> {
+    if app.state::<Settings>().lock().is_damaged() {
+        return Err(scripture::Problem::Off);
+    }
+    scripture::summary(&scripture_dir(&app)?)
+}
+
+/// One chapter for the scripture panel, straight to the window that asked: it never passes through
+/// the engine or an event. Refused unless offline scripture is turned on.
+#[tauri::command]
+async fn offline_chapter(app: tauri::AppHandle, book: u32, chapter: u32) -> Result<scripture::Chapter, scripture::Problem> {
+    let enabled = app.state::<Settings>().lock().offline_allowed();
+    scripture::read_chapter(&scripture_dir(&app)?, enabled, book, chapter)
+}
+
 /// The scripture panel's link: the publisher's page in the system browser.
 #[tauri::command]
 fn open_reference(app: tauri::AppHandle, url: String) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
     if !is_reference_url(&url) {
         return Err("not a Recovery Version page".into());
+    }
+    if !app.state::<Settings>().lock().publisher_allowed() {
+        return Err("the publisher's pages are turned off".into());
     }
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
@@ -633,7 +660,7 @@ fn main() {
             get_settings, update_settings, engine_info, list_inputs, get_input_state, set_monitor,
             calibrate_noise, calibrate_speech, start_listen, stop_listen, listen_state, open_settings, open_reference,
             meeting_state, start_meeting, end_meeting, set_muted, restart_engine,
-            export_glossary, import_glossary
+            export_glossary, import_glossary, offline_scripture_status, offline_chapter
         ])
         .build(tauri::generate_context!())
         .expect("error while building Cue");

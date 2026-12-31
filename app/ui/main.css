@@ -113,3 +113,11 @@ body.dragging #frames iframe { pointer-events: none; }
    To the left, because a page that scrolls itself to a verse cannot scroll the panel that way. */
 #frames iframe { position: absolute; top: 0; left: -200%; width: 100%; height: 100%; border: 0; visibility: hidden; }
 #frames iframe.shown { left: 0; visibility: visible; }
+/* offline scripture: position is for the verses' offsetTop, which the scrolling uses */
+#offline { flex: 1; min-height: 0; position: relative; display: none; overflow-y: auto; margin: 0 12px 12px; padding: 8px;
+  border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--bg);
+  font-family: var(--font-hant); font-size: 20px; line-height: 1.6; }
+#offline .verse { padding: 4px 8px; border-radius: var(--radius-chip); overflow-wrap: anywhere; }
+#offline .verse.hit { background: var(--pink-soft); }
+#offline .no { margin-right: 8px; font-size: 13px; color: var(--ink-3); }
+#offline .vnote { margin: 4px 0 4px 20px; font-size: 15px; color: var(--ink-2); white-space: pre-line; }

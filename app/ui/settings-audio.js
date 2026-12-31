@@ -1,7 +1,7 @@
 // Settings > Audio: input, level meter with the gate drawn on it, gain, noise gate, room
 // calibration, sound cues and Listen live. While this page shows, the shell keeps the input
 // open for the meter (monitor mode); nothing is sent to the engine outside a meeting.
-import { patch, onRender, whenShown, current } from "./settings.js";
+import { patch, onRender, whenShown, current, shown } from "./settings.js";
 import { sortInputs, meterPos, meterGradient, ratingText, fmtDb, fmtDbfs } from "./lib.js";
 
 const TAURI = window.__TAURI__;
@@ -30,7 +30,8 @@ async function refreshInputs() {
 }
 
 function renderInputs() {
-  const S = current(); if (!S) return;
+  if (!current()) return;
+  const S = shown();                            // also a choice still being saved
   const sel = $("input");
   if (document.activeElement === sel) return;   // never rebuild under an open picker
   sel.textContent = "";
@@ -41,7 +42,15 @@ function renderInputs() {
   sel.value = S.input_device;
 }
 
-$("input").onchange = () => patch({ input_device: $("input").value });
+/** Save a control's value. When that fails the control goes back even while it has the focus, which
+ * otherwise keeps the hand's value; a newer change still being saved stays. */
+async function put(id, key, value, show = () => {}) {
+  if (await patch({ [key]: value }) || !(key in shown())) return;
+  $(id).value = shown()[key];
+  show($(id).value);
+}
+
+$("input").onchange = () => put("input", "input_device", $("input").value);
 window.addEventListener("focus", () => { if (monitoring) refreshInputs(); });
 
 function showInputState(st) {
@@ -78,8 +87,8 @@ listen("audio-level", (lv) => {
 function showGain(v) { $("gainVal").textContent = fmtDb(+v); }
 function showGate(v) { $("gateVal").textContent = fmtDbfs(+v); $("gateMark").style.left = meterPos(+v) + "%"; }
 
-$("gain").oninput = () => { showGain($("gain").value); patch({ gain_db: +$("gain").value }); };
-$("gate").oninput = () => { showGate($("gate").value); patch({ gate_db: +$("gate").value }); };
+$("gain").oninput = () => { showGain($("gain").value); put("gain", "gain_db", +$("gain").value, showGain); };
+$("gate").oninput = () => { showGate($("gate").value); put("gate", "gate_db", +$("gate").value, showGate); };
 
 onRender((S) => {
   // a slider being dragged keeps the hand's value, not an older answer from the shell
@@ -146,8 +155,12 @@ $("calSpeech").onclick = async () => {
 $("calUse").onclick = async () => {
   if (!suggestion) return;
   const c = suggestion;
-  await patch({ gain_db: c.gain_db, gate_db: c.gate_db, calibration: c });
+  if (!(await patch({ gain_db: c.gain_db, gate_db: c.gate_db, calibration: c }))) {
+    fail($("calStatus"), "Not saved. The measurement is still here to try again.");
+    return;
+  }
   $("calResult").hidden = true; suggestion = null;
+  $("calStatus").classList.remove("err");
   $("calStatus").textContent = "Saved.";
 };
 $("calCancel").onclick = () => { $("calResult").hidden = true; suggestion = null; $("calStatus").textContent = ""; };

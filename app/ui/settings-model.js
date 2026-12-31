@@ -8,6 +8,8 @@ const TAURI = window.__TAURI__;
 const $ = (id) => document.getElementById(id);
 let state = { model: null, choices: [] };
 let loading = "";      // the id being loaded
+let unsaved = "";      // live, but not saved for the next start
+let refreshTurn = 0;
 
 function render(note = "") {
   $("model").replaceChildren(...modelButtons(state, loading).map((m) => {
@@ -19,25 +21,34 @@ function render(note = "") {
     b.title = m.title;
     return b;
   }));
-  $("modelStatus").textContent = note;
+  $("modelStatus").textContent = note || (unsaved && unsaved === state.model
+    ? "This model is in use but was not saved for next time. Click it again to retry saving." : "");
 }
 
 async function refresh() {
   if (loading) return;
-  if (!(await engineReady())) return render("Available once the translator has started.");
-  try { state = await api("GET", "/api/model"); render(); }
-  catch { render("Available once the translator has started."); }
+  const mine = ++refreshTurn;
+  const ready = await engineReady();
+  if (mine !== refreshTurn) return;
+  const next = ready ? await api("GET", "/api/model").catch(() => null) : null;
+  if (mine !== refreshTurn) return;
+  if (!next) return render("Available once the translator has started.");
+  state = next;
+  render();
 }
 
 $("model").onclick = async (e) => {
   const id = e.target.dataset?.v;
-  if (!id || loading || id === state.model) return;
+  const retry = id === state.model;
+  if (!id || loading || (retry && id !== unsaved)) return;
+  ++refreshTurn; // a pending GET predates this choice
   loading = id;
-  render("Loading the model. Translation continues with the current one.");
+  render(retry ? "Saving the model choice…" : "Loading the model. Translation continues with the current one.");
   let note = "";
   try {
-    state.model = (await api("POST", "/api/model", { model: id })).model;
-    await patch({ translation_model: state.model });
+    if (!retry) state.model = (await api("POST", "/api/model", { model: id })).model;
+    const saved = await patch({ translation_model: state.model });
+    unsaved = saved ? "" : state.model;
   } catch (err) {
     note = `${err.message} Still using the current model.`;
   }

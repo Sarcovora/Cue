@@ -2,7 +2,8 @@
 // down (Bad) or fix (Edit). The engine owns the lists (/api/review/*); kept terms go through the
 // same glossary save as Settings > Glossary. Footnote pairs can show the publisher's verse page
 // beside the card: a frame of their site, never copied text.
-import { whenShown } from "./settings.js";
+import { whenShown, onRender, current, checkPublisher } from "./settings.js";
+import { publisherAllowed, offlineAllowed } from "./scripture.js";
 import { api, engineReady } from "./settings-glossary.js";
 import { reviewAction, groupLabel, foundText, undoCalls, rejectsOriginal, findDuplicate } from "./lib.js";
 
@@ -67,6 +68,7 @@ function setLeft(delta) {
 // ---------------------------------------------------------------- card
 function render() {
   const item = queue[0];
+  side = side && pagesAllowed();
   $("rCard").hidden = !item;
   $("rActions").hidden = !item;
   $("rDone").hidden = !!item;
@@ -91,11 +93,41 @@ function render() {
   showSide(side && item.refs.length > 0);
 }
 
-function showSide(on) {
+/** With offline scripture on, the publisher's page is not loaded here either. */
+const pagesAllowed = () => publisherAllowed(current(), !!TAURI);
+
+let pageTurn = 0;
+function applyPages() {
+  const ok = pagesAllowed();
+  $("rWhere").disabled = !ok;
+  $("rWhere").title = ok ? "" : offlineAllowed(current())
+    ? "Not available while offline scripture is on (Settings > Display)."
+    : "Not available until Cue's settings can be read.";
+  if (ok) return;
+  closePage();
+}
+
+function closePage() {
+  side = false;
+  $("rWhere").firstChild.textContent = "Show where it's used ";
+  showSide(false);
+  if ($("rFrame").src) $("rFrame").src = "about:blank";     // hiding alone would leave the page loaded
+}
+applyPages();             // also when the settings never arrive
+onRender(applyPages);
+
+async function showSide(on) {
+  const mine = ++pageTurn;
   const item = queue[0];
-  $("rSide").hidden = !on;
-  $("rBody").classList.toggle("with-side", on);
-  if (!on || !item) return;
+  $("rSide").hidden = true;
+  $("rBody").classList.toggle("with-side", false);
+  if (!on || !item || !pagesAllowed()) return;
+  const active = () => mine === pageTurn && item === queue[0];
+  const ok = !TAURI || await checkPublisher(active);
+  if (!active()) return;
+  if (!ok || !pagesAllowed()) return closePage();
+  $("rSide").hidden = false;
+  $("rBody").classList.toggle("with-side", true);
   const ref = item.refs[refIdx];
   if ($("rFrame").src !== ref.url) $("rFrame").src = ref.url;
   $("rRef").textContent = `${ref.label} · ${refIdx + 1} of ${item.refs.length}`;
