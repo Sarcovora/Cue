@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import statistics
 import time
 from collections import deque
@@ -11,7 +12,8 @@ from typing import AsyncIterator
 from .asr.sources import ASREvent
 from .chinese import tw2sp
 from .config import Config
-from .context.scripture import Ref, ScriptureStore, preload_chapters, scan_refs
+from .context.scripture import (Ref, ScriptureStore, normalize_spelled_numbers,
+                                preload_chapters, scan_refs)
 from .context.store import ContextStore
 from .flow import MIN_WORDS, Agreement, FlowWords
 from .segmenter import PROFILES, Segmenter, is_sentence_end
@@ -97,6 +99,14 @@ class _RefStart:
     citation: tuple[str, float] | None
 
 
+@dataclass
+class _PendingRef:
+    ref: Ref
+    sid: int
+    deadline: float
+    end: int
+
+
 class _Flow:
     """The open sentence of one target language (pace "flow", see cue/flow.py)."""
 
@@ -104,6 +114,7 @@ class _Flow:
         self.pipe, self.target = pipe, target
         self.lines = lines                # sentence number -> its line on screen, for all languages
         self.words = FlowWords()
+        self.ref_context = pipe.open_ref  # navigation can be several sentences ahead
         self.index = 0                    # of the open sentence
         self.open()
         self.dirty = self.pause = self.stop = False
@@ -137,7 +148,8 @@ class _Flow:
         ended = close and is_sentence_end(text.split()[-1])
         error = None
         try:
-            more = await pipe.translator.draft(pipe.flow_request(self, text), self.agree.shown, ended)
+            req = pipe.flow_request(self, text, close=close)
+            more = await pipe.translator.draft(req, self.agree.shown, ended)
             self.agree.update(self.agree.shown + more, ended, pause or close)
         except asyncio.CancelledError:
             raise
@@ -184,9 +196,12 @@ class Pipeline:
         self.flows: list[_Flow] | None = None      # None: phrases are being translated instead
         self._paused = 0.0                         # the last change after which a pause was handled
         self._ref_start: _RefStart | None = None
+        self._before_number: Ref | None = None
+        self._pending_ref: _PendingRef | None = None
         self._ref_sid = 0
         self._ref_keys: list[str] = []
         self._ref_cuts: list[int] = []
+        self._ref_pauses: tuple[int, ...] = ()
 
     def _choose(self) -> None:
         """Follow the pace set, and whether the model can do it, from one update to the next."""
@@ -203,10 +218,15 @@ class Pipeline:
             for src in self.seg.finish_words():
                 self._find_refs(src, self.next_id)
 
-    def flow_request(self, f: _Flow, text: str) -> TranslateRequest:
+    def flow_request(self, f: _Flow, text: str, *, close: bool = False) -> TranslateRequest:
         recent = [(s.src, s.out[f.target]) for s in list(self.history)
                   if s.done.get(f.target) and s.out.get(f.target)][-self.cfg.history_pairs:]
-        refs = scan_refs(text, self.open_ref or self._passage_ref())[0] if f.target == "zh" else []
+        refs = []
+        if f.target == "zh":
+            refs, context = scan_refs(f.words.reference_text(text), f.ref_context or self._passage_ref(),
+                                      pause_before=f.words.pause_before)
+            if close and refs:  # drafts re-read the sentence from its original context
+                f.ref_context = context
         return TranslateRequest(target=f.target, new_text=text, recent=recent, hits=self.ctx.hits(text),
                                 ref_hints=[f"{r.key} → {r.zh(False)}" for r in refs],
                                 session_block=self.ctx.session.block())
@@ -248,9 +268,7 @@ class Pipeline:
                 self.on_asr(ev)
         finally:
             ticker.cancel()
-            for frag in self.seg.finish():
-                self._heard(frag)
-            self._reset_refs()
+            self._finish_utterance(" ".join(self.seg.words), [])
             for f in self.flows or []:
                 f.kick(stop=True)
             self._publish_partial()
@@ -258,22 +276,30 @@ class Pipeline:
     def on_asr(self, ev: ASREvent) -> None:
         self._choose()
         text = self.ctx.fix_asr(ev.text)
+        # Word positions belong to this hypothesis, not the previous update.
+        pauses = ev.pause_before if text.split() == ev.text.split() else ()
+        self._ref_pauses = pauses
         frags = self.seg.feed(text, self.clock())
         if ev.final:
-            frags += self.seg.finish()
-        reconcile = ev.final and self._ref_start is not None
-        for f in frags:
-            self._heard(f, publish=not reconcile)
-        if ev.final:
-            if reconcile:
-                self._final_refs(text)
-            self._reset_refs()
+            self._finish_utterance(text, frags)
+        else:
+            for frag in frags:
+                self._heard(frag)
         for f in self.flows or []:
-            f.words.feed(text, ev.final)
+            f.words.feed(text, ev.final, pauses)
             f.kick()
         self._publish_partial()
 
+    def _finish_utterance(self, text: str, frags: list[str]) -> None:
+        # Even a final-only update can contain several translation cuts.
+        for frag in frags + self.seg.finish():
+            self._heard(frag, publish=False)
+        if self._ref_start is not None:
+            self._final_refs(text)
+        self._reset_refs()
+
     async def drain(self) -> None:
+        self._release_ref()
         while self.tasks:
             await asyncio.gather(*list(self.tasks), return_exceptions=True)
             await asyncio.sleep(0)      # finished tasks leave the set in a callback: let it run
@@ -305,6 +331,8 @@ class Pipeline:
         for frag in self.seg.tick(self.clock()):
             self._heard(frag)
             self._publish_partial()
+        if self._pending_ref and self.clock() >= self._pending_ref.deadline:
+            self._release_ref()
         since = self.seg.last_change
         if self.flows and since != self._paused and self.clock() - since >= self.seg.profile.silence_ms / 1000:
             self._paused = since                # show everything said, once per pause
@@ -393,44 +421,106 @@ class Pipeline:
     def _find_refs(self, src: str, sid: int, *, publish: bool = True) -> list[Ref]:
         """Tells the screens about new scripture references. Scans the last few fragments, so that
         "Romans chapter 8 | verse 2" is still caught."""
-        old = " ".join(self.recent_src)
-        old = old + " " if old else ""
         if self._ref_start is None:
             self._ref_start = _RefStart(tuple(self.recent_src), self.open_ref,
                                         self.hub.scripture, self.last_citation)
-        self._ref_cuts.append(len(src.split()))
+        start = self._ref_cuts[-1] if self._ref_cuts else 0
+        end = start + len(src.split())
+        self._ref_cuts.append(end)
         self._ref_sid = sid
+        if not publish and self.flows is not None:
+            return []  # Flow finals use the whole utterance; only phrase translation needs hints.
+        old = " ".join(self.recent_src)
+        if old:
+            old += " " if start else "\n"
+        offset = len(old.split()) - start
+        current = context = self.open_ref or self._passage_ref()
+        # A split number cannot supply its own preceding chapter context.
+        if (start and context and context.v1 is None and self.recent_src
+                and self._extendible(self.recent_src[-1], context)
+                and re.fullmatch(r"[1-9]\W*", normalize_spelled_numbers(src.split()[0]))):
+            context = self._before_number
         self.recent_src.append(src)
-        all_refs, self.open_ref = scan_refs(old + src, self.open_ref or self._passage_ref(),
-                                            new_from=len(old))
+        all_refs, after = scan_refs(old + src, context, new_from=len(old),
+                                    pause_before=self._pauses_at(offset))
+        self._before_number = all_refs[-2] if len(all_refs) > 1 else context
+        self.open_ref = after if all_refs else current
         if publish:
-            self._ref_keys.extend(r.key for r in all_refs)
-            self._publish_refs(all_refs, sid)
+            ready = all_refs
+            if pending := self._pending_ref:
+                # A cut may bisect a spoken number. Re-read the committed prefix.
+                refs, self.open_ref = self._utterance_refs(self.seg.words[:end])
+                ready = self._unheard_refs(refs)
+                if ready and ready[0] == pending.ref and self._unit_follows(pending):
+                    # Mixed ASR forms ("20 one") may still be awaiting a rewrite.
+                    ready = ready[1:]
+                    if not ready:
+                        return all_refs
+                self._pending_ref = None
+            if ready and self._extendible(src, ready[-1]):
+                self._pending_ref = _PendingRef(ready[-1], sid, self.clock() + .45, end)
+                ready = ready[:-1]
+            self._ref_keys.extend(r.key for r in ready)
+            self._publish_refs(ready, sid)
         return all_refs
 
+    @staticmethod
+    def _extendible(src: str, ref: Ref) -> bool:
+        number = ref.v2 or ref.v1 or ref.chapter
+        if number not in range(20, 100, 10):
+            return False
+        return bool(re.search(rf"\b{number}\W*$", normalize_spelled_numbers(src)))
+
+    def _unit_follows(self, pending: _PendingRef) -> bool:
+        following = self.seg.words[pending.end:pending.end + 1]
+        return bool(following and re.fullmatch(r"[1-9]\W*", normalize_spelled_numbers(following[0])))
+
+    def _release_ref(self) -> None:
+        if self._pending_ref and not self._unit_follows(self._pending_ref):
+            ref, sid = self._pending_ref.ref, self._pending_ref.sid
+            # Even an uncommitted tail can disprove a tentative number.
+            refs, _ = self._utterance_refs(self.seg.words)
+            ready = self._unheard_refs(refs)
+            if not ready or ready[0] != ref:
+                return
+            self._pending_ref = None
+            self._ref_keys.append(ref.key)
+            self._publish_refs([ref], sid)
+
     def _reset_refs(self) -> None:
+        self._before_number = None
+        self._ref_pauses = ()
+        self._pending_ref = None
         self._ref_start = None
         self._ref_cuts.clear()
         self._ref_keys.clear()
+
+    def _pauses_at(self, offset: int) -> tuple[int, ...]:
+        return tuple(i + offset for i in self._ref_pauses if i + offset >= 0)
+
+    def _utterance_refs(self, words: list[str]) -> tuple[list[Ref], Ref | None]:
+        assert self._ref_start is not None
+        prior = self._ref_start.recent
+        old = " ".join(prior) + "\n" if prior else ""
+        return scan_refs(old + " ".join(words), self._ref_start.context or self._passage_ref(),
+                         new_from=len(old), pause_before=self._pauses_at(len(old.split())))
 
     def _final_refs(self, text: str) -> None:
         # Translation cannot un-say a committed word. Scripture can use the
         # recognizer's complete final, including edits behind that cursor.
         assert self._ref_start is not None
         before = self._ref_start
-        prior, ctx = before.recent, before.context
-        old = " ".join(prior) + " " if prior else ""
+        prior = before.recent
         words = text.split()
-        refs, self.open_ref = scan_refs(old + " ".join(words), ctx or self._passage_ref(),
-                                        new_from=len(old))
+        refs, self.open_ref = self._utterance_refs(words)
         self.recent_src.clear()
         self.recent_src.extend(prior)
         start = 0
-        for size in self._ref_cuts:
+        for end in self._ref_cuts:
             if start >= len(words):
                 break
-            self.recent_src.append(" ".join(words[start:start + size]))
-            start += size
+            self.recent_src.append(" ".join(words[start:end]))
+            start = end
 
         if not refs:
             # The session passage can supply context without ever being shown.
@@ -439,10 +529,16 @@ class Pipeline:
                 self.hub.publish(before.displayed or {"type": "scripture_clear"})
             return
 
+        self._publish_refs(self._unheard_refs(refs), self._ref_sid)
+
+    def _unheard_refs(self, refs: list[Ref]) -> list[Ref]:
+        """Match mentions, not fragment counts: a chapter can become a verse."""
+        if not refs or not self._ref_keys:
+            return refs
         # A substitution earlier in the utterance may match the last key.
         # Keep the display when the final mention is still in its old slot.
         if len(refs) == len(self._ref_keys) and refs[-1].key == self._ref_keys[-1]:
-            return
+            return []
 
         # Only navigate beyond the last confirmed mention. An earlier edit
         # must not consume the entire heard iterator searching for a missing
@@ -454,12 +550,9 @@ class Pipeline:
                 cursor = self._ref_keys.index(ref.key, cursor) + 1
                 pending = i + 1
         if pending < len(refs):
-            self._publish_refs(refs[pending:], self._ref_sid)
-            return
-        # A shortened final can remove the last mention and leave an earlier
-        # passage open. Restore it on screen as well as for follow-ups.
-        if self._ref_keys[-1] != refs[-1].key:
-            self._publish_refs(refs[-1:], self._ref_sid)
+            return refs[pending:]
+        # A shortened final can remove the last mention. Restore the preceding one.
+        return refs[-1:] if self._ref_keys[-1] != refs[-1].key else []
 
     def _publish_refs(self, all_refs: list[Ref], sid: int) -> None:
         for r in self._refs(all_refs):

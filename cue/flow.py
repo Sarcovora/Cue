@@ -112,14 +112,33 @@ class FlowWords:
         self._words: list[str] = []      # the current utterance
         self._taken = 0                  # its words already used
 
-    def feed(self, text: str, final: bool) -> None:
+        self.pause_before: tuple[int, ...] = ()  # indexed in pending, like the words they qualify
+        self._endpoints: list[int] = []
+
+    def feed(self, text: str, final: bool, pause_before: tuple[int, ...] = ()) -> None:
         self._words = text.split()
         self._taken = min(self._taken, len(self._words))
+        carry = len(self._carry)
+        self.pause_before = tuple(i for i in self.pause_before if i < carry) + tuple(
+            carry + i - self._taken for i in pause_before if self._taken <= i < len(self._words))
         if final:
             self._carry += self._words[self._taken:]
+            if len(self._carry) > carry:
+                self._endpoints.append(len(self._carry))
             self._words, self._taken = [], 0
 
+    def reference_text(self, text: str) -> str:
+        """Keep recognizer boundaries for citations without changing the translation input."""
+        words = text.split()
+        for end in self._endpoints:
+            if end >= len(words):
+                break
+            words[end] = "\n" + words[end]
+        return " ".join(words)
+
     def start_at(self, words: list[str], taken: int) -> None:
+        self.pause_before = ()
+        self._endpoints.clear()
         self._carry, self._words, self._taken = [], list(words), min(taken, len(words))
 
     @property
@@ -147,6 +166,8 @@ class FlowWords:
     def close(self, count: int | None = None) -> None:
         """Go on to the next sentence."""
         n = self._end() if count is None else count
+        self.pause_before = tuple(i - n for i in self.pause_before if i >= n)
+        self._endpoints = [i - n for i in self._endpoints if i > n]
         old = min(n, len(self._carry))
         self._carry = self._carry[old:]
         self._taken += n - old
