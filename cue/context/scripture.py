@@ -12,6 +12,7 @@ from pathlib import Path
 
 from ..chinese import t2s, to_cn
 from .books import BOOKS, CHAPTERS
+from .verse_limits import LAST_VERSE
 
 _ORDINALS = {
     "1": ["1", "1st", "first", "i"],
@@ -89,11 +90,17 @@ def normalize_spelled_numbers(text: str) -> str:
     return _normalize(text, 0)[0]
 
 
-def _normalize(text: str, new_from: int) -> tuple[str, int]:
+def _normalize(text: str, new_from: int, pauses: tuple[int, ...] = ()) -> tuple[str, int, dict[int, bool]]:
+    # Preserve the difference between spoken "twenty one" and written 21.
+    # Keys are offsets in normalized text; values mark acoustic pauses.
+    pairs: dict[int, bool] = {}
+    offset = 0
+    indices = set(pauses)
+    starts = {m.start() for i, m in enumerate(re.finditer(r"\S+", text)) if i in indices} if indices else set()
     boundary = new_from
 
     def rep(m: re.Match) -> str:
-        nonlocal boundary
+        nonlocal boundary, offset
         n = 0
         for w in re.split(r"[\s-]+", m.group(0).lower()):
             if w == "hundred":
@@ -104,6 +111,14 @@ def _normalize(text: str, new_from: int) -> tuple[str, int]:
                 n += _WORDVAL[w]
         is_ord = bool(m.group("o") or m.group("ro") or m.group("hth"))
         digits = _ordinal(n) if is_ord else str(n)
+        if 20 < n < 100 and not is_ord and len(m[0].split()) == 2:
+            if (not _QUANTITY_GUARD.match(text, m.end())
+                    and re.search(r"\bchapter\s+$", text[:m.start()], re.I)):
+                # "chapter twenty one day later": the unit starts a count.
+                digits = f"{n // 10 * 10} {n % 10}"
+            else:
+                pairs[m.start() + offset] = m.end() - len(m[0].split()[-1]) in starts
+        offset += len(digits) - len(m[0])
         if m.end() <= new_from:
             boundary += len(digits) - len(m[0])
         elif m.start() < new_from:
@@ -115,7 +130,7 @@ def _normalize(text: str, new_from: int) -> tuple[str, int]:
         return digits
 
     normalized = _NUM_RE.sub(rep, text)
-    return normalized, boundary
+    return normalized, boundary, pairs
 
 
 @dataclass(frozen=True)
@@ -251,7 +266,7 @@ def _g(m: re.Match, name: str) -> str | None:
     return m.groupdict().get(name)
 
 
-def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool) -> Ref | None:
+def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool, *, standalone: bool = False) -> Ref | None:
     book_txt = _g(m, "book") or _g(m, "book2")
     if explicit:
         if loose and not (book_txt[0].isupper() or book_txt[0].isdigit()):
@@ -272,42 +287,52 @@ def _build(m: re.Match, ctx: Ref | None, explicit: bool, loose: bool) -> Ref | N
         ch = ctx.chapter
     else:
         ch = int(ch_txt)
-    if (explicit and v1_txt is None and not _g(m, "chw") and _g(m, "chok") is None
-            and en not in _TOO_AMBIGUOUS_ALONE):
-        return None               # "John 3 people": need "chapter", a verse, or citation wording
+    if explicit and v1_txt is None and not _g(m, "chw"):
+        if not _QUANTITY_GUARD.match(m.string, m.end()):
+            return None
+        if not standalone and _g(m, "chok") is None and en not in _TOO_AMBIGUOUS_ALONE:
+            return None
     if not 1 <= ch <= CHAPTERS[en]:
         return None               # "John 22": no such chapter
     v1 = int(v1_txt) if v1_txt else None
     v2 = int(v2_txt) if v2_txt else None
-    if v1 is not None and not 1 <= v1 <= 176:
+    limit = LAST_VERSE[en][ch - 1]
+    if v1 is not None and not 1 <= v1 <= limit:
         return None
     if _g(m, "v1") and not _QUANTITY_GUARD.match(m.string, m.end("v1")):
         return None
-    if v2 is not None and (v1 is None or not v1 < v2 <= 176):
+    if v2 is not None and (v1 is None or not v1 < v2 <= limit):
         v2 = None
     return Ref(en, zh, ch, v1, v2)
 
 
 def scan_refs(text: str, ctx: Ref | None = None,
-              new_from: int = 0) -> tuple[list[Ref], Ref | None]:
+              new_from: int = 0, *, pause_before: tuple[int, ...] = ()) -> tuple[list[Ref], Ref | None]:
     """All references in text, in order, plus the passage that is "open" afterwards. ctx is the
     passage open before the new text, used for follow-ups like "verse 18" or "chapter 4".
 
     text[:new_from] is speech that was already scanned, included only so that a reference split
     across phrases ("Romans chapter | eight verse two") is still caught. Only references that
     end in the new text are reported or change the open passage; older text is never re-read
-    with a different context."""
-    normalized, boundary = _normalize(text, new_from)
-    return _scan(normalized, ctx, boundary)
+    with a different context. A newline marks an utterance boundary without preventing
+    references from spanning it."""
+    normalized, boundary, pairs = _normalize(text, new_from, pause_before)
+    return _scan(normalized, ctx, boundary, pairs)
 
 
-def _scan(text: str, ctx: Ref | None, boundary: int) -> tuple[list[Ref], Ref | None]:
+def _scan(text: str, ctx: Ref | None, boundary: int, pairs: dict[int, bool] | None = None) -> tuple[list[Ref], Ref | None]:
     """scan_refs on text whose numbers are already digits; boundary is where the new part starts."""
     if not _DIGIT.search(text):
         return [], ctx               # every pattern needs a number, and most speech has none
     spans: list[tuple[int, int, re.Match, bool, bool]] = []
     for i, rx in enumerate(_EXPLICIT):
         for m in rx.finditer(text):
+            # “John twenty one. Verse three” must resolve the ambiguous number
+            # first. Leave the next sentence to the follow-up pattern. Keep
+            # unambiguous references spanning cuts ("John three. |Verse 16").
+            if (i == 0 and pairs and m.start("ch") in pairs and not m["chw"] and m["v1"]
+                    and re.search(r"[.\n]", text[m.end("ch"):m.start("v1")])):
+                m = rx.match(text, m.start(), m.end("ch")) or m
             spans.append((m.start(), m.end(), m, True, i == len(_EXPLICIT) - 1))
     for rx in _FOLLOW:
         for m in rx.finditer(text):
@@ -323,7 +348,28 @@ def _scan(text: str, ctx: Ref | None, boundary: int) -> tuple[list[Ref], Ref | N
     for _s, end, m, explicit, loose in kept:
         if end <= boundary:
             continue                 # already-scanned speech: reported back then
-        r = _build(m, ctx, explicit, loose)
+        # A name and number alone can be a citation, but ending a sentence
+        # with them ("I gave John three.") is not enough evidence.
+        # A recognizer endpoint counts as punctuation; a translation cut does not.
+        prefix = text[text.rfind("\n", 0, _s) + 1:_s].rstrip()
+        standalone = not prefix or prefix.endswith(('.', '!', '?', ':'))
+        at_end = bool(re.match(r"[ \t]*(?:$|\n|[!?]|\.(?!\d))", text[end:]))
+        # Resolve in spoken order so a previous citation in this same
+        # utterance can supply context. Explicit chapters and verses win.
+        if ((standalone or _g(m, 'chok')) and pairs and explicit and _g(m, "book") and _g(m, "ch") and not _g(m, "chw")
+                and not _g(m, "v1") and not _g(m, "vo") and m.start("ch") in pairs
+                and (at_end or re.match(r"\s*(?:says?|reads?)\b", text[end:], _I))):
+            book, zh = _ALIAS[re.sub(r"\s+", " ", m["book"].lower())]
+            number = int(m["ch"])
+            chapter, unit = number - number % 10, number % 10
+            same = ctx is not None and (ctx.book, ctx.chapter) == (book, chapter)
+            if (chapter <= CHAPTERS[book] and unit <= LAST_VERSE[book][chapter - 1]
+                    and (number > CHAPTERS[book] or pairs[m.start("ch")] or same)):
+                r = Ref(book, zh, chapter, unit)
+            else:
+                r = Ref(book, zh, number) if number <= CHAPTERS[book] else None
+        else:
+            r = _build(m, ctx, explicit, loose, standalone=standalone and at_end)
         if r is not None:
             # A discarded endpoint cannot make a previously heard verse new.
             if (r.v2 is None and _g(m, "v2") and m.end("v2") == end
