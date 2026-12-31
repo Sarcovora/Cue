@@ -420,7 +420,7 @@ mod tests {
         let log = dir.path().join("second.txt");
         let body = format!(
             "import threading\n\
-             threading.Thread(target=lambda: open({:?}, 'a').write(sys.stdin.readline()), daemon=True).start()\n\
+             threading.Thread(target=lambda: open({:?}, 'a', newline='').write(sys.stdin.readline()), daemon=True).start()\n\
              {READY}\ntime.sleep(0.5)\nos._exit(3)",
             log.to_string_lossy());
         let make = fake(dir.path(), &body);
@@ -429,7 +429,7 @@ mod tests {
         wait_until(&seen, 15, |v| v.iter().any(|s| matches!(s, EngineState::Failed { .. })));
         assert_eq!(std::fs::read_to_string(dir.path().join("token.txt")).unwrap(), "tok");
         let second = std::fs::read_to_string(&log).unwrap_or_default();
-        assert_eq!(second, format!("{0}\n{0}\n", quit.expose())); // the start and the restart
+        assert!(second == format!("{0}\n{0}\n", quit.expose()), "expected one quit token per start");
     }
 
     #[test]
