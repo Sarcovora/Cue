@@ -312,3 +312,12 @@ test("translation model buttons: current one lit, missing one explains itself, a
   s.choices[1].installed = true;
   assert.deepEqual(modelButtons(s, "b").map((x) => [x.label, x.disabled]), [["Fast", true], ["Large…", true]]);
 });
+
+test("preloaded scripture pages wait outside the panel, not only hidden", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const css = await readFile(new URL("../main.css", import.meta.url), "utf8");
+  const rule = (sel) => css.split("\n").find((l) => l.startsWith(sel + " {")) || "";
+  assert.match(rule("#frames iframe"), /left: -200%/);
+  assert.match(rule("#frames iframe.shown"), /left: 0;/);
+  assert.match(css, /#frames \{[^}]*overflow: hidden/);
+});

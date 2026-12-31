@@ -109,5 +109,7 @@ body.dragging #frames iframe { pointer-events: none; }
 #side .empty { color: var(--ink-3); padding: 16px 14px; font-size: 15px; line-height: 1.6; }
 #frames { flex: 1; position: relative; display: none; margin: 0 12px 12px; border-radius: var(--radius-card);
   overflow: hidden; border: 1px solid var(--line); background: #fff; }
-#frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; }
-#frames iframe.shown { visibility: visible; }
+/* Preloaded chapters wait outside the panel: macOS sometimes kept drawing hidden pages over the shown one.
+   To the left, because a page that scrolls itself to a verse cannot scroll the panel that way. */
+#frames iframe { position: absolute; top: 0; left: -200%; width: 100%; height: 100%; border: 0; visibility: hidden; }
+#frames iframe.shown { left: 0; visibility: visible; }
