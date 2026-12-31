@@ -59,6 +59,114 @@ test("online, the default: the publisher's pages load and are preloaded as befor
   assert.ok(!w.calls.some((c) => c.cmd === "offline_chapter"));
 });
 
+const fire = (frame, type) => (frame.listeners[type] || []).forEach(listener => listener());
+
+test("Reload page remains available after load and checks settings before replacing the selected frame", async () => {
+  let read = () => DEFAULTS, answer;
+  const w = await open({}, { chapters, getSettings: () => read() });
+  const reload = w.$("reloadPage");
+  assert.equal(reload.hidden, true);
+  w.feed(romans); await tick();
+  const [first, ...neighbors] = w.doc.frames();
+  assert.equal(reload.hidden, false);
+  fire(first, "load"); // even a cross-origin error page can fire load
+  assert.equal(reload.hidden, false);
+  read = () => new Promise(resolve => { answer = resolve; });
+  reload.onclick(); await tick();
+  assert.deepEqual(w.$("frames").withClass("shown"), [first]);
+  assert.equal(w.doc.frames().length, 3);
+  answer(DEFAULTS); await tick();
+  assert.equal(first.isConnected, false);
+  assert.deepEqual(w.$("frames").children.map(f => f.src), [...romans.near, romans.url]);
+  assert.ok(neighbors.every(f => f.isConnected));
+  assert.deepEqual(w.$("frames").withClass("shown"), [w.doc.frames()[3]]);
+  read = () => ({ ...DEFAULTS, scripture_offline: true });
+  reload.onclick(); await tick();
+  assert.equal(w.doc.frames().length, 4);
+  assert.equal(reload.hidden, true);
+  assert.match(w.$("offline").textContent, /測試乙/);
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /<button[^>]*id="reloadPage"[^>]*hidden[^>]*>Reload page<\/button>/);
+});
+
+test("pending reload cannot restore an old selection or leave its link during navigation", async () => {
+  let read = () => DEFAULTS;
+  const w = await open({}, { getSettings: () => read() });
+  w.feed(cite("Romans 8:2", 45, 8, 2)); await tick();
+  const held = [];
+  read = () => new Promise(resolve => held.push(resolve));
+  w.$("reloadPage").onclick();
+  const next = cite("Romans 8:3", 45, 8, 3);
+  w.feed(next);
+  assert.notEqual(w.$("curRef").firstChild?.href, romans.url);
+  held[1](DEFAULTS); await tick();
+  held[0](DEFAULTS); await tick();
+  assert.deepEqual(w.doc.frames().map(f => f.src), [romans.url, next.url]);
+  assert.equal(w.$("curRef").firstChild.href, next.url);
+  read = () => null;
+  w.$("reloadPage").onclick(); await tick();
+  assert.equal(w.$("reloadPage").hidden, true);
+  assert.equal(w.$("frames").children.length, 0);
+  assert.equal(w.doc.frames().length, 2);
+});
+
+test("publisher error never leaves the old verse under a new label; retry checks settings", async () => {
+  let saved = { ...DEFAULTS, revision: 1 };
+  const w = await open({}, { chapters, getSettings: () => saved });
+  w.feed(cite("Romans 8:2", 45, 8, 2)); await tick();
+  fire(w.doc.frames()[0], "load");
+  const next = cite("Romans 8:3", 45, 8, 3);
+  w.feed(next); await tick();
+  const target = w.doc.frames().at(-1);
+  assert.equal(target.src, next.url);
+  assert.equal(w.$("curRef").firstChild.href, next.url);
+  fire(target, "error");
+  assert.equal(w.$("frames").withClass("shown").length, 0);
+  const retry = w.$("frames").firstChild;
+  assert.match(retry.textContent, /try again/i);
+  saved = { ...saved, revision: 2, scripture_offline: true };
+  retry.onclick(); await tick();
+  fire(target, "load");
+  assert.equal(w.doc.frames().length, 2);
+  assert.equal(w.$("frames").children.length, 0);
+  assert.deepEqual(w.$("offline").withClass("hit").map(v => v.dataset.verse), ["3"]);
+});
+
+test("a page failing during a repeated citation cannot leave a stale retry", async () => {
+  let read = () => DEFAULTS, answer;
+  const w = await open({}, { getSettings: () => read() });
+  const verse = cite("Romans 8:2", 45, 8, 2);
+  w.feed(verse); await tick();
+  read = () => new Promise(resolve => { answer = resolve; });
+  w.feed(verse);
+  fire(w.doc.frames()[0], "error");
+  answer(DEFAULTS); await tick();
+  assert.equal(w.$("frames").children.length, 1);
+  assert.equal(w.$("frames").firstChild.src, verse.url);
+});
+
+test("publisher timeout permits a fresh page; late events cannot replace it", async t => {
+  const w = await open({});
+  const timers = [];
+  t.mock.method(globalThis, "setTimeout", (fn, ms) => { timers.push({ fn, ms }); return timers.length; });
+  const verse = cite("Romans 8:3", 45, 8, 3);
+  w.feed(verse); await tick();
+  const first = w.doc.frames()[0];
+  assert.ok(timers.some(timer => timer.ms > 0 && timer.ms <= 60000));
+  timers[0].fn();
+  assert.equal(first.isConnected, false);
+  w.$("frames").firstChild.onclick(); await tick();
+  const second = w.doc.frames()[1];
+  assert.equal(second.src, verse.url);
+  fire(second, "load");
+  fire(first, "load"); fire(first, "error");
+  for (const timer of timers) timer.fn();
+  assert.deepEqual(w.$("frames").withClass("shown"), [second]);
+  w.feed({ type: "clear" });
+  fire(second, "error");
+  assert.equal(w.$("frames").children.length, 0);
+});
+
 test("offline: the chapter comes from this computer and nothing of the publisher's is loaded", async () => {
   const w = await open({ scripture_offline: true }, { chapters });
   w.feed(romans);
@@ -111,6 +219,68 @@ test("turning offline on removes every page of the publisher's, and off brings t
   await tick();
   assert.deepEqual(w.$("frames").children.map((f) => f.src), [`${SITE}/verse/45/8?verse=3`]);
   assert.equal(w.$("offline").textContent, "");
+});
+
+test("scripture_clear cancels a pending reload and clears history without touching transcript", async () => {
+  let read = () => DEFAULTS, answer;
+  const w = await open({}, { getSettings: () => read() });
+  w.feed({ type: "segment", id: 1, src: "synthetic line" });
+  w.feed({ type: "partial", text: "in progress" });
+  w.feed(romans); await tick();
+  w.feed(cite("Romans 8:3", 45, 8, 3)); await tick();
+  const count = w.doc.frames().length;
+  read = () => new Promise(resolve => { answer = resolve; });
+  w.$("reloadPage").onclick();
+  w.feed({ type: "scripture_clear" });
+  answer(DEFAULTS); await tick();
+  assert.equal(w.$("refs").children.length, 0);
+  assert.equal(w.$("curRef").textContent, "");
+  assert.equal(w.$("reloadPage").hidden, true);
+  assert.equal(w.$("frames").children.length, 0);
+  assert.equal(w.doc.frames().length, count);
+  assert.match(w.$("feed").textContent, /synthetic line/);
+  assert.equal(w.$("partial").textContent, "in progress");
+});
+
+test("snapshot clears offline scripture only for explicit null, not an omitted field", async () => {
+  const w = await open({ scripture_offline: true }, { chapters });
+  w.feed(romans); await tick();
+  w.feed({ type: "snapshot", segments: [] });
+  assert.match(w.$("offline").textContent, /測試乙/);
+  w.feed({ type: "snapshot", segments: [], scripture: null });
+  assert.equal(w.$("offline").textContent, "");
+  assert.equal(w.$("curRef").textContent, "");
+  assert.equal(w.$("refs").children.length, 0);
+});
+
+test("reconnect follows a new citation of a known verse but not an unchanged snapshot", async () => {
+  const w = await open({ scripture_offline: true }, { chapters });
+  const snapshot = id => w.feed({ type: "snapshot", segments: [], scripture: { ...romans, id } });
+  const hits = () => w.$("offline").withClass("hit").map(v => v.dataset.verse);
+  w.feed(romans);
+  w.feed({ ...cite("Romans 8:3", 45, 8, 3), id: 2 });
+  await tick();
+  assert.deepEqual(hits(), ["3"]);
+  snapshot(3); await tick();
+  assert.deepEqual(hits(), ["2"]);
+  assert.equal(w.$("refs").children.length, 2);
+  w.$("refs").children[1].onclick(); await tick();
+  snapshot(3); await tick();
+  assert.deepEqual(hits(), ["3"]);
+  snapshot(4); await tick();
+  assert.deepEqual(hits(), ["2"]);
+});
+
+test("online range and single verse share a page but only the selected reference is active", async () => {
+  const w = await open({});
+  w.feed(cite("Romans 8:2", 45, 8, 2)); await tick();
+  w.feed({ ...cite("Romans 8:2-3", 45, 8, 2), zh: { text: "書 8:2-3" } }); await tick();
+  const active = () => w.$("refs").withClass("on").map(b => b.textContent);
+  assert.deepEqual(active(), ["書 8:2-3"]);
+  w.$("refs").children[1].onclick(); await tick();
+  assert.deepEqual(active(), ["書 8:2"]);
+  assert.equal(w.$("curRef").textContent, "書 8:2 ↗");
+  assert.equal(w.doc.frames().length, 1);
 });
 
 test("offline: two references that start at the same verse are told apart", async () => {
@@ -281,6 +451,50 @@ test("an unrelated pending save cannot reconnect after a failed source check", a
   reject("not saved");
   await tick();
   assert.equal(pending, 0);
+  nothingLoaded(w);
+});
+
+test("a failed preload does not strand a pending citation or authorize a stale page", async () => {
+  const online = { ...DEFAULTS, revision: 1 };
+  for (const result of [online, { ...online, revision: 2, scripture_offline: true }, null]) {
+    const held = [];
+    let read = () => online;
+    const w = await open({}, { chapters, getSettings: () => read() });
+    read = () => new Promise((resolve, reject) => held.push({ resolve, reject }));
+    w.feed(romans);
+    w.feed({ type: "scripture_preload", urls: [`${SITE}/verse/19/3`] });
+    assert.equal(held.length, 2);
+    held[1].reject(Error("unavailable")); await tick();
+    nothingLoaded(w);
+    held[0].resolve(online); await tick();
+    nothingLoaded(w);
+    assert.equal(held.length, 3, "recheck after the failed preload");
+    held[2].resolve(result); await tick();
+    if (result === online) {
+      assert.deepEqual(w.doc.frames().map(f => f.src), [romans.url, ...romans.near]);
+    } else {
+      assert.equal(w.doc.frames().length, 0);
+      assert.equal(w.preconnects().length, 0);
+      if (result) assert.match(w.$("offline").textContent, /測試乙/);
+      else nothingLoaded(w);
+    }
+  }
+});
+
+test("a superseded retry cannot restore the older citation after access was revoked", async () => {
+  const online = { ...DEFAULTS, revision: 1 };
+  const held = [];
+  let read = () => online;
+  const w = await open({}, { getSettings: () => read() });
+  read = () => new Promise(resolve => held.push(resolve));
+  w.feed({ type: "scripture_preload", urls: romans.near });
+  held[0](null); await tick();
+  nothingLoaded(w);
+  w.feed(romans);
+  w.feed(cite("Psalm 3", 19, 3));
+  held[1](online); await tick();
+  assert.equal(held.length, 3);
+  held[2](null); await tick();
   nothingLoaded(w);
 });
 

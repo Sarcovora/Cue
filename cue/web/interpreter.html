@@ -319,13 +319,17 @@ function handle(ev) {
       if (!targets.includes(S.lang)) S.lang = targets[0];
       buildLangSel(); applySettings();
       break;
-    case "snapshot":
+    case "snapshot": {
+      const previous = scripture;
       feed.textContent = ""; nodes.clear(); segs.clear();
       for (const s of ev.segments) { segs.set(s.id, { src: s.src, out: s.out || {} }); render(s.id); }
       partialEl.textContent = ev.partial || "";
-      scripture = ev.scripture || null; renderScripture(); markLive(); scrollDown(true);
-      if (scripture && !refList.some(r => r.ref === scripture.ref)) addRef(scripture);
+      if (ev.scripture !== undefined) scripture = ev.scripture;
+      renderScripture(); markLive(); scrollDown(true);
+      if (scripture && (previous?.id !== scripture.id || previous?.ref !== scripture.ref)) addRef(scripture);
+      if (ev.scripture === null && refList.length) clearScripture();
       return;
+    }
     case "segment":
       segs.set(ev.id, { src: ev.src, out: {} }); render(ev.id); markLive();
       break;
@@ -342,14 +346,19 @@ function handle(ev) {
       (ev.near || []).forEach(preload);          // chapters either side, for "the next chapter"
       break;
     case "scripture_preload": (ev.urls || []).forEach(preload); break;
+    case "scripture_clear": clearScripture(); break;
     case "clear":
-      feed.textContent = ""; nodes.clear(); segs.clear(); scripture = null;
-      refList = []; shownUrl = "";
-      for (const slot of pool.values()) slot.frame.remove();
-      pool.clear();
-      renderScripture(); renderSide(); partialEl.textContent = ""; break;
+      feed.textContent = ""; nodes.clear(); segs.clear(); partialEl.textContent = "";
+      clearScripture(); break;
   }
   if (stick) scrollDown(true);
+}
+
+function clearScripture() {
+  scripture = null; refList = []; shownUrl = "";
+  pool.clear();
+  document.getElementById("frames").replaceChildren();
+  renderScripture(); renderSide();
 }
 
 // ---------- latency readout ----------

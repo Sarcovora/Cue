@@ -210,11 +210,12 @@ const scrollDown = (force) => { if (force || nearBottom()) feed.scrollTop = feed
 
 // ---------------------------------------------------------------- 經文 panel with preloaded pages
 const SITE = "https://www.recoveryversion.com.tw/";
-const POOL_MAX = 5, READY_MS = 900;   // their page needs ~2.5 s; keep chapters loaded ahead
-const pool = new Map();               // chapter url -> {frame, url, used}
+const POOL_MAX = 5, PAGE_TIMEOUT_MS = 15000;
+const pool = new Map();               // one exact page per chapter
+let retryPage = null;
 const chapterOf = (url) => url.split("?")[0];
 let refList = [], shownUrl = "";
-let shownRef = "";                    // offline: which reference (a range shares its first verse's url)
+let shownRef = "";                    // a range shares its first verse's url
 
 // Where scripture comes from: "online" (the publisher's pages), "offline" (the database on this
 // computer, Settings > Display) or "" while the settings are not known or damaged. Only "online" may touch
@@ -224,7 +225,7 @@ let rejectedSettings = null; // A redraw is not a fresh confirmation of publishe
 let selection = 0;  // invalidate outstanding publisher checks on navigation, source changes and clear
 const offline = offlineView({ box: $("offline"),
   load: (book, chapter) => invoke("offline_chapter", { book, chapter }) });
-const isShown = (r) => (source === "offline" ? r.ref === shownRef : r.url === shownUrl);
+const isShown = (r) => r.ref === shownRef;
 
 function applyScripture() {
   $("bigger").disabled = S.text_size >= 128;
@@ -255,7 +256,7 @@ function applyScripture() {
   const next = online ? "online" : offlineAllowed(saved) ? "offline" : "";
   if (next !== source) {
     setSource(next);
-    const cur = refList.find((r) => r.ref === shownRef);
+    const cur = refList.find(isShown);
     if (cur && source) showRef(cur);
   }
   if (S.scripture_panel && !panelWasOpen) { renderSide(); offline.scroll(); }   // no scrolling while hidden
@@ -267,7 +268,7 @@ function setSource(next) {
   if (next !== source) {
     selection++;
     source = next;
-    pool.clear(); $("frames").replaceChildren();      // also a page still loading beside the shown one
+    clearPages();
     offline.clear();
     preconnect?.remove(); preconnect = null;
     if (source === "online") {
@@ -282,11 +283,42 @@ let panelWasOpen = false, preconnect = null, lastScriptureSize = "";
 
 function refLabel(ev) { return S.script === "hans" ? ev.zh.hans : ev.zh.text; }
 
+function dropPage(ch) {
+  const slot = pool.get(ch);
+  clearTimeout(slot.timer);
+  slot.timer = null;
+  slot.frame.remove();
+  pool.delete(ch);
+}
+
+function clearPages() {
+  for (const ch of pool.keys()) dropPage(ch);
+  retryPage?.remove(); retryPage = null;
+}
+
 function makeFrame(url) {
+  const ch = chapterOf(url);
   const f = document.createElement("iframe");
   f.title = "聖經恢復本"; f.referrerPolicy = "no-referrer";
   f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
   const slot = { frame: f, url, used: Date.now() };
+  pool.set(ch, slot);
+  function failed() {
+    if (pool.get(ch) !== slot || slot.timer == null) return;
+    dropPage(ch);
+    if (source !== "online" || shownUrl !== url || !f.classList.contains("shown")) return;
+    const retry = document.createElement("button");
+    retry.textContent = "Page did not load. Try again";
+    retry.onclick = () => {
+      if (retry === retryPage && source === "online") showRef(refList.find(isShown));
+    };
+    retryPage = retry;
+    $("frames").appendChild(retry);
+  }
+  f.addEventListener("error", failed);
+  f.addEventListener("load", () => { clearTimeout(slot.timer); slot.timer = null; });
+  slot.timer = setTimeout(failed, PAGE_TIMEOUT_MS);
+  slot.timer.unref?.(); // synthetic DOM tests need not wait for publisher timeouts
   f.src = url;
   $("frames").appendChild(f);
   return slot;
@@ -295,23 +327,33 @@ function makeFrame(url) {
 function trimPool() {
   const shownCh = chapterOf(shownUrl);
   const idle = [...pool.entries()].filter(([ch]) => ch !== shownCh).sort((a, b) => a[1].used - b[1].used);
-  while (pool.size > POOL_MAX && idle.length) { const [ch, s] = idle.shift(); s.frame.remove(); pool.delete(ch); }
+  while (pool.size > POOL_MAX && idle.length) dropPage(idle.shift()[0]);
 }
 
 function preload(url) {
   if (source !== "online" || !S.scripture_panel || !url || !url.startsWith(SITE)) return;
   const ch = chapterOf(url), slot = pool.get(ch);
   if (slot) { slot.used = Date.now(); return; }
-  pool.set(ch, makeFrame(url)); trimPool();
+  makeFrame(url); trimPool();
 }
 
-function reveal(slot) { for (const s of pool.values()) s.frame.classList.toggle("shown", s === slot); }
+function reveal(slot) {
+  retryPage?.remove(); retryPage = null;
+  for (const s of pool.values()) s.frame.classList.toggle("shown", s === slot);
+}
 
-async function checkedPages(load) {
-  const mine = selection;
+async function checkedPages(load, citation = false) {
+  const mine = selection, wasOnline = source === "online";
   const current = () => mine === selection;
   const ok = !TAURI || await sync.checkPublisher(() => invoke("get_settings"), current);
-  if (!current()) return;
+  if (!current()) {
+    // A concurrent preload can revoke access without changing the requested verse.
+    // Never use the old reply: require a fresh check, once, only for that citation.
+    if (citation && wasOnline && selection === mine + 1 && !source && rejectedSettings === sync.confirmed()) {
+      return checkedPages(load);
+    }
+    return;
+  }
   if (!ok) { rejectedSettings = sync.confirmed(); setSource(""); return; }
   rejectedSettings = null;
   if (!source) setSource("online");
@@ -320,6 +362,7 @@ async function checkedPages(load) {
 
 function showRef(ev, near = []) {
   selection++;
+  if (retryPage || ev.url !== shownUrl) reveal(null); // a redraw may already show the new label
   shownUrl = ev.url; shownRef = ev.ref;
   if (!publisherAllowed(sync.confirmed(), !!TAURI)) {
     renderSide();                        // first: the box must be on screen to scroll
@@ -327,24 +370,27 @@ function showRef(ev, near = []) {
     if (ref) offline.show(ref); else offline.clear();
     return;
   }
+  // Remove the old link while native settings are being checked.
+  $("curRef").textContent = refLabel(ev);
   checkedPages(() => {
     showPage(ev);
     near.forEach(preload);
-  });
+  }, true);
 }
 
-function showPage(ev) {
+// WebKit can report load even for a cross-origin error page.
+$("reloadPage").onclick = () => {
+  const cur = refList.find(isShown);
+  if (!cur || source !== "online") return;
+  selection++;
+  checkedPages(() => showPage(cur, true));
+};
+
+function showPage(ev, fresh = false) {
   const ch = chapterOf(ev.url);
-  let slot = pool.get(ch);
-  if (!slot) { slot = makeFrame(ev.url); pool.set(ch, slot); }
-  else if (slot.url !== ev.url) {        // chapter ready: show it now, swap in the exact verse later
-    const next = makeFrame(ev.url);
-    next.frame.addEventListener("load", () => setTimeout(() => {
-      if (pool.get(ch) !== slot || shownUrl !== ev.url) { next.frame.remove(); return; }
-      pool.set(ch, next); slot.frame.remove();
-      reveal(next);
-    }, READY_MS));
-  }
+  // Never present another verse as a placeholder, even in the right chapter.
+  if (pool.has(ch) && (fresh || pool.get(ch).url !== ev.url)) dropPage(ch);
+  const slot = pool.get(ch) || makeFrame(ev.url);
   slot.used = Date.now(); reveal(slot); trimPool(); renderSide();
 }
 
@@ -354,9 +400,16 @@ function addRef(ev) {
   showRef(ev, ev.near || []);
 }
 
+function clearScripture() {
+  selection++;
+  refList = []; shownUrl = shownRef = "";
+  clearPages(); offline.clear(); renderSide();
+}
+
 function renderSide() {
   const cur = refList.find(isShown);
   $("scriptureSizes").hidden = source !== "offline";
+  $("reloadPage").hidden = !cur || source !== "online";
   const curEl = $("curRef"); curEl.textContent = "";
   if (cur && source !== "online") curEl.textContent = refLabel(cur);
   else if (cur) {
@@ -389,7 +442,11 @@ function handle(ev) {
       for (const [k, el] of nodes) if (!segs.has(k)) { el.remove(); nodes.delete(k); }
       for (const k of order) render(k);
       partialEl.textContent = ev.partial || "";
-      if (ev.scripture && !refList.some((r) => r.ref === ev.scripture.ref)) addRef(ev.scripture);
+      // The first entry is the latest engine citation; manual browsing never reorders it.
+      if (ev.scripture === null) clearScripture();
+      else if (ev.scripture && (ev.scripture.id !== refList[0]?.id || ev.scripture.ref !== refList[0]?.ref)) {
+        addRef(ev.scripture);
+      }
       markLive(); scrollDown(true);
       return;
     case "segment": {
@@ -410,11 +467,10 @@ function handle(ev) {
         checkedPages(() => ev.urls.forEach(preload));
       }
       break;
+    case "scripture_clear": clearScripture(); return;
     case "clear":
-      feed.textContent = ""; nodes.clear(); segs.clear(); order = []; refList = []; shownUrl = shownRef = "";
-      offline.clear();
-      selection++; $("frames").replaceChildren();
-      pool.clear(); renderSide(); partialEl.textContent = ""; break;
+      feed.textContent = ""; nodes.clear(); segs.clear(); order = [];
+      clearScripture(); partialEl.textContent = ""; break;
   }
   if (stick) scrollDown(true);
 }
