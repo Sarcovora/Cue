@@ -160,7 +160,7 @@ class Pipeline:
         # last few fragments, so a reference split across them ("Romans chapter | 8 verse 2")
         # is still caught
         self.recent_src: deque[str] = deque(maxlen=3)
-        self.recent_refs: dict[str, float] = {}
+        self.last_citation: tuple[str, float] | None = None
         self.open_ref: Ref | None = None
         self.preloaded: dict[str, float] = {}   # chapter url -> when the screens were told   # passage open now, for follow-ups like "verse 18"
         self.metrics: deque[dict] = deque(maxlen=200)
@@ -222,7 +222,7 @@ class Pipeline:
         self._new_flow()
         self.history.clear()
         self.recent_src.clear()
-        self.recent_refs.clear()
+        self.last_citation = None
         self.open_ref = None
         self.preloaded.clear()
         self.hub.publish({"type": "clear"})
@@ -333,9 +333,11 @@ class Pipeline:
         now = self.clock()
         new = []
         for r in refs:
-            if now - self.recent_refs.get(r.key, -1e9) > 30:
+            # Suppress adjacent echoes, not a return after a different passage.
+            last = self.last_citation
+            if last is None or last[0] != r.key or now - last[1] > 30:
                 new.append(r)
-            self.recent_refs[r.key] = now
+                self.last_citation = (r.key, now)
         return new
 
     def _heard(self, src: str) -> None:

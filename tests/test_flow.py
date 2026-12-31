@@ -184,6 +184,24 @@ async def test_flow_spoken_filler_emits_one_scripture_event():
     assert [e["ref"] for e in _events(q) if e["type"] == "scripture"] == ["Romans 10:8"]
 
 
+async def test_flow_returns_to_a_previous_verse_without_repeating_adjacent_mentions():
+    with clean_context(None) as ctx:
+        pipe, hub, q, _ = _setup(ctx)
+        await _play(pipe, _grow("Read Romans 10:8, Romans 10:8, then John 3:16 and back to Romans 10:8."))
+    assert [e["ref"] for e in _events(q) if e["type"] == "scripture"] == [
+        "Romans 10:8", "John 3:16", "Romans 10:8"]
+
+
+def test_suppressed_echo_does_not_extend_citation_cooldown():
+    with clean_context(None) as ctx:
+        pipe, hub, q, _ = _setup(ctx)
+        pipe.clock = iter([0, 20, 31]).__next__
+        for sid in (1, 2, 3):
+            pipe._find_refs("Romans 10:8.", sid)
+    assert [e["id"] for e in _events(q) if e["type"] == "scripture"] == [1, 3]
+    assert hub.snapshot()["scripture"]["id"] == 3
+
+
 async def test_flow_still_finds_scripture_once():
     with clean_context(None) as ctx:
         pipe, hub, q, _ = _setup(ctx)
