@@ -3,11 +3,13 @@ current utterance, plus a `final` flag when the utterance ends (a pause)."""
 from __future__ import annotations
 
 import asyncio
+import math
 import queue
 import re
 import threading
 import time
 import wave
+from bisect import bisect_right
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +25,7 @@ CHUNK_S = 0.16
 class ASREvent:
     text: str
     final: bool = False
+    pause_before: tuple[int, ...] = ()  # indices in text.split(), not recognizer tokens
 
 
 # ---------------------------------------------------------------- text replay (no audio)
@@ -59,6 +62,42 @@ def _pick(d: Path, stem: str) -> str:
     return str(c[0])
 
 
+class _Energy:
+    """One activity flag per 20 ms, on the recognizer clock. Never retain PCM."""
+    frame = SR // 50
+
+    def __init__(self, priming_samples: int):
+        self.active: deque[bool | None] = deque(maxlen=60 * 50)
+        self.frames = priming_samples // self.frame
+        self.count = 0
+        self.power = 0.0
+
+    def add(self, pcm: np.ndarray) -> None:
+        # Carry only the sum of squares across arbitrary input chunk boundaries.
+        while len(pcm):
+            part = pcm[:self.frame - self.count]
+            self.power += float(np.dot(part, part))
+            self.count += len(part)
+            pcm = pcm[len(part):]
+            if self.count == self.frame:
+                valid = math.isfinite(self.power)
+                self.active.append(self.power > self.frame * 0.005 ** 2 if valid else None)
+                self.frames += 1
+                self.count = 0
+                self.power = 0.0
+
+    def gaps(self):
+        # Require activity on both sides of >= 400 ms of uninterrupted quiet.
+        last = None
+        for i, active in enumerate(self.active, self.frames - len(self.active)):
+            if active is None:
+                last = None
+            elif active:
+                if last is not None and i - last > 20:
+                    yield (last + 1) / 50, i / 50
+                last = i
+
+
 class SherpaEngine:
     """Nemotron Speech Streaming (cache-aware FastConformer RNN-T) exported to ONNX, run with
     sherpa-onnx. CPU by default; works on macOS (Intel/Apple Silicon), Windows and Linux."""
@@ -82,6 +121,7 @@ class SherpaEngine:
         return (r if isinstance(r, str) else getattr(r, "text", "")).strip()
 
     def accept(self, pcm: np.ndarray) -> str:
+        self.energy.add(pcm)
         self.stream.accept_waveform(SR, pcm)
         while self.rec.is_ready(self.stream):
             self.rec.decode_stream(self.stream)
@@ -97,7 +137,50 @@ class SherpaEngine:
     def reset(self) -> None:
         """Start again, with a little silence: without it the first word is often lost."""
         self.stream = self.rec.create_stream()
-        self.stream.accept_waveform(SR, np.zeros(int(0.6 * SR), dtype=np.float32))
+        prime = np.zeros(int(0.6 * SR), dtype=np.float32)
+        self.energy = _Energy(len(prime))
+        self.stream.accept_waveform(SR, prime)
+
+    def pauses(self, full: str, first: int, stop: int) -> tuple[int, ...]:
+        """Match SentencePiece word starts to real speech resumptions, never flush padding."""
+        try:
+            gaps = iter(self.energy.gaps())
+            gap = next(gaps, None)
+            if gap is None:
+                return ()
+            pieces = self.rec.tokens(self.stream)
+            times = self.rec.timestamps(self.stream)
+            if len(pieces) != len(times) or not all(pieces):
+                return ()
+            previous = 0.0
+            for timestamp in times:
+                if not previous <= timestamp <= (self.energy.frames + 1) / 50:
+                    return ()
+                previous = timestamp
+            if list(pieces) == full.split():
+                pieces = [" " + piece for piece in pieces]
+            offsets = []
+            pos = 0
+            for piece in pieces:
+                offsets.append(pos)
+                pos += len(piece)
+            decoded = "".join(pieces).replace("▁", " ")
+            words = list(re.finditer(r"\S+", decoded))
+            if [w.group() for w in words] != full.split():
+                return ()
+            found = []
+            for index in range(max(1, first), min(stop, len(words))):
+                prev = times[bisect_right(offsets, words[index - 1].end() - 1) - 1]
+                onset = times[bisect_right(offsets, words[index].start()) - 1]
+                while gap and (gap[0] < prev or onset - gap[1] > 0.20):
+                    gap = next(gaps, None)
+                if gap is None:
+                    break
+                if abs(onset - gap[1]) <= 0.20:
+                    found.append(index - first)
+            return tuple(found)
+        except Exception:  # Optional recognizer metadata must never interrupt speech or leak text.
+            return ()
 
 
 # ---------------------------------------------------------------- audio inputs
@@ -218,6 +301,16 @@ class AudioASRSource:
         used = 0               # how much of it belongs to utterances that ended
         last_text = ""
         busy = 0.0
+
+        def emit(text, final=False):
+            timing = getattr(self.engine, "pauses", None)
+            pauses = ()
+            if timing and (not used or used < len(full) and full[used].isspace()):
+                first = len(full[:used].split())
+                stop = first + len(text.split())
+                pauses = timing(full, first, stop)
+            put(ASREvent(text, final, pauses))
+
         try:
             for chunk in self.chunks_factory(self.stop):
                 if self.stop.is_set():
@@ -231,25 +324,26 @@ class AudioASRSource:
                     if not last_text:
                         utt_start = audio_t
                     last_text, last_change = text, audio_t
-                    put(ASREvent(text))
+                    emit(text)
                 quiet = audio_t - last_change
                 if last_text and quiet >= self.endpoint_s:
-                    put(ASREvent(last_text, final=True))
+                    emit(last_text, final=True)
                     last_text, used = "", len(full)
                     if audio_t - started >= self.restart_s:
                         self.engine.reset()
                         full, used, started = "", 0, audio_t
                 elif " " in last_text and audio_t - utt_start >= self.max_utt_s:
                     end = full.rindex(" ")          # the last word may still be growing: it starts the next one
-                    put(ASREvent(full[used:end].strip(), final=True))
+                    emit(full[used:end].strip(), final=True)
                     used, utt_start, last_text = end, audio_t, full[end:].strip()
-                    put(ASREvent(last_text))
+                    emit(last_text)
                 if audio_t > 0:
                     self.rtf = busy / audio_t
             if last_text or not self.stop.is_set():
-                final = self.engine.flush()[used:].strip()
+                full = self.engine.flush()
+                final = full[used:].strip()
                 if final:
-                    put(ASREvent(final, final=True))
+                    emit(final, final=True)
                 self.engine.reset()
         except Exception as e:  # surface errors instead of dying silently
             print(f"[asr] worker error: {e!r}")
