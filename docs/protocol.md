@@ -85,6 +85,12 @@ JSON messages from the engine to the window. Fields as they exist today:
 | `scripture_preload` | `urls` (chapters to load before they are cited) |
 | `clear` | (none) |
 
+A later `scripture` event can refine a chapter to a verse or restore a previous passage after a
+correction. Do not deduplicate by segment ID alone. On reconnect, preserve manual navigation if the
+latest citation is unchanged. A missing `scripture` field is not an explicit null. Desktop offline
+chapters and notes come from the native reader, not the WebSocket `verse` field. Speech timing
+used to resolve references stays inside the engine.
+
 ## Translation model
 
 - `GET /api/model`: `{model, choices: [{id, name, pull, installed}]}`. `pull` is the Ollama model to

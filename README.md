@@ -28,9 +28,9 @@ hall mic ─► Nemotron streaming ASR ─► segmenter ─► local translator 
 * **Context**: a starter glossary for the Lord's recovery (召會, 神的經綸, 禱讀, 申言, Recovery
   Version book names, Watchman Nee / Witness Lee titles…), per-meeting notes, quick terms, and
   corrections for words the recognizer mishears. Everything can be edited at `/context`.
-* **Scripture**: references are detected however they are said ("Romans 8:2", "chapter eight of
+* **Scripture**: Cue recognizes several ways to cite a passage ("Romans 8:2", "chapter eight of
   Romans, verse two", "verse 2 of Romans 8", "Paul says in chapter 8…", or a follow-up like "verse
-  6" once a passage is open). They appear on screen at once as 羅馬書 8:2, are fed to the
+  6" once a passage is open). Recognized references appear on screen as 羅馬書 8:2, are fed to the
   translator as 羅馬書八章二節, and open in the 經文 sidebar (see below).
 * **Traditional and Simplified**: the translator writes Taiwan Traditional; Simplified is converted
   instantly (OpenCC, Taiwan to mainland phrasing, plus your own overrides). Each interpreter picks
@@ -116,12 +116,10 @@ an `admin_token` in `config.toml`, then open `http://<this computer's IP>:8765/`
   clears the screen from last time. The round microphone button at the bottom mutes during a
   meeting (for singing or announcements): Cue then hears silence, so the phrase in progress still
   finishes, and the pill reads "Muted".
-* **Scripture** (經文 in the browser version) opens the scripture sidebar: the cited passage on the publisher's own site
-  (網上聖經恢復本, recoveryversion.com.tw), with the cited verse highlighted, and a list of every
-  reference cited in this meeting. Cue copies no verse text; the page comes straight from their site,
-  so the sidebar needs internet. Their page takes about 2.5 s to load, so Cue loads chapters ahead
-  of time: as soon as a book and chapter are heard (before the verse number), and the chapters
-  either side of each cited one.
+* **Scripture** (經文 in the browser) opens the passage and recent citations. By default Cue loads
+  the publisher's website and preloads likely chapters. If the desktop page stalls, select **Reload page**.
+  On an authorized computer, the desktop app can instead use the
+  [offline Traditional Chinese reader](docs/OFFLINE_SCRIPTURE.md#reading-and-spoken-references).
 
 ## Desktop app (in development)
 
@@ -221,8 +219,8 @@ next phrase.
 
 ### Recovery Version verse text
 
-Not included, because the text is copyrighted. The 經文 sidebar shows it from the publisher's own
-site instead. If the church has permission to keep the text locally, see
+Not included, because the text is copyrighted. For authorized desktop chapter reading and footnotes, see
+[offline scripture](docs/OFFLINE_SCRIPTURE.md). For separate inline verse text, see
 `packs/user/scripture/README.md`; verses then also appear inline on the interpreter screen.
 
 ## Known limits / next steps
@@ -257,7 +255,7 @@ Cue downloads these at setup; they are not part of this repository and each has 
   [Handy](https://handy.computer) (MIT).
 
 The Recovery Version text is copyrighted by Living Stream Ministry and is not included. The 經文
-sidebar shows the publisher's own website (網上聖經恢復本, recoveryversion.com.tw).
+sidebar defaults to the publisher's website (網上聖經恢復本, recoveryversion.com.tw).
 
 ## License
 

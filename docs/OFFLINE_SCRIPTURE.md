@@ -7,6 +7,25 @@ The desktop app (Tauri) has an optional reader for that folder. It is off by def
 separately on each approved device. Importing does not turn it on. Without it, Cue links to the
 publisher's site. The tests use made-up text; no scripture text ships with Cue.
 
+## Reading and spoken references
+
+After verifying the local copy, open **Settings → Display**. Enable **Scripture panel** and
+**Offline scripture (繁體)**. Wait for the saved choice. A missing or damaged chapter should show a
+local error, not open a website. Turning offline mode off restores publisher pages and preloading.
+This choice applies to the desktop reader, not the separate browser client or inline verse packs.
+
+- Adjust **Offline scripture size** (16–80 px) independently of translation text. Resizing should
+  keep your place. **Show footnotes** starts off. Hover over a raised number or tab to it and
+  press Enter or Space. Choose **Inline under each verse** to read notes without opening a popup.
+- For the clearest result, say “John chapter twenty one” or “John twenty verse one.” By itself,
+  “John twenty one” usually means John 21. With John 20 already open, or a clear pause before
+  “one” in aligned speech, Cue can choose John 20:1. Written `21` is not split. Recognition can
+  lose the pause or change the words. Use explicit wording when the distinction matters.
+- Cue checks chapter and verse bounds. It briefly holds a tentative trailing number such as
+  “twenty” (about 450 ms after the phrase commits) to hear a possible “one.” Translation does not
+  wait for the panel. The final transcript can correct or withdraw a citation without changing
+  committed translation. Repeating a passage after another one brings it back.
+
 ## Permission
 
 Do not assume any device, source or use is approved. Neither Cue nor possession of a cache grants
