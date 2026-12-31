@@ -45,3 +45,10 @@
   --pink-soft: color-mix(in srgb, var(--pink) 20%, transparent);
   --pink-pick: color-mix(in srgb, var(--pink) 80%, transparent);
 }
+/* Windows (WebView2) draws scrollbars and select lists itself, white unless told the page is dark.
+   Apple's WebKit, which knows this font keyword, is left as it is. */
+@supports not (font: -apple-system-body) {
+  :root { color-scheme: light dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+}

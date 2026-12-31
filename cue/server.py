@@ -24,6 +24,7 @@ import numpy as np
 from .asr.sources import (AudioASRSource, PcmFeed, ReplaySource, SherpaEngine, mic_chunks,
                           pcm_chunks, wav_chunks)
 from .config import ROOT, Config, load_config
+from .console import utf8_output
 from .context.scripture import ScriptureStore
 from .chinese import script_forms
 from .context.store import ContextStore, DuplicateEnglish
@@ -109,13 +110,36 @@ def ready_line(port: int) -> str:
     return "CUE_ENGINE_READY " + json.dumps({"port": port, "version": __version__})
 
 
-def watch_parent(stream, on_eof) -> "threading.Thread":
+def _pipe_peek(stream):
+    """On Windows, a function that raises OSError once the other end of the pipe `stream` is closed.
+    None elsewhere, and when the stream is not a pipe."""
+    try:
+        import _winapi
+        import msvcrt
+        handle = msvcrt.get_osfhandle(stream.fileno())
+        peek = lambda: _winapi.PeekNamedPipe(handle, 0)
+        peek()
+    except BrokenPipeError:
+        return peek                       # already closed: the first look says so
+    except (ImportError, OSError, ValueError):
+        return None
+    return peek
+
+
+def watch_parent(stream, on_eof, peek=None, every: float = 0.5) -> "threading.Thread":
     """Call on_eof when `stream` (the engine's stdin, held open by the desktop shell) closes:
-    that happens however the shell ends, even a crash, so the engine never outlives it."""
+    that happens however the shell ends, even a crash, so the engine never outlives it. On Windows a read that waits on
+    stdin blocks everything else that looks at stdin, such as a DLL being loaded (the speech
+    recognizer): there the pipe is looked at twice a second instead."""
     import threading
+    import time
+    peek = peek or _pipe_peek(stream)
 
     def run():
         try:
+            while peek:
+                peek()
+                time.sleep(every)
             while stream.read(1024):
                 pass
         except (OSError, ValueError):
@@ -314,6 +338,26 @@ def create_app(cfg: Config) -> FastAPI:
         return {"model": cfg.openai_model}
 
     # ---------------- context editing
+    edit_lock = asyncio.Lock()
+
+    async def edit(operation, *args):
+        async with edit_lock:
+            draft = state.ctx.edit_snapshot()
+            worker = asyncio.get_running_loop().run_in_executor(None, operation, draft, *args)
+            # A cancelled request cannot stop a file replacement. Keep the lock until
+            # it finishes and publish a successful save before propagating cancellation.
+            cancelled = None
+            while not worker.done():
+                try:
+                    await asyncio.wait([worker])
+                except asyncio.CancelledError as exc:
+                    cancelled = exc
+            result = worker.result()
+            state.ctx.publish(draft)
+            if cancelled is not None:
+                raise cancelled
+            return result
+
     @app.get("/api/context/glossary")
     async def glossary():
         return {"entries": state.ctx.list_entries()}
@@ -321,7 +365,7 @@ def create_app(cfg: Config) -> FastAPI:
     @app.post("/api/context/glossary", dependencies=[Depends(admin)])
     async def upsert(body: dict = Body(...)):
         try:
-            e = state.ctx.upsert(body)
+            e = await edit(ContextStore.upsert, body)
         except DuplicateEnglish as ex:
             raise HTTPException(400, {"message": str(ex), "existing_id": ex.existing_id})
         except ValueError as ex:
@@ -345,42 +389,42 @@ def create_app(cfg: Config) -> FastAPI:
     @app.post("/api/context/glossary/import", dependencies=[Depends(admin)])
     async def glossary_import(body: dict = Body(...)):
         try:
-            return import_apply(state.ctx, str(body.get("text") or ""), dict(body.get("keep") or {}))
+            return await edit(import_apply, str(body.get("text") or ""), dict(body.get("keep") or {}))
         except NotAGlossary as ex:
             raise HTTPException(400, str(ex))
 
     @app.delete("/api/context/glossary/{eid}", dependencies=[Depends(admin)])
     async def delete(eid: str):
         try:
-            return {"result": state.ctx.delete(eid)}
+            return {"result": await edit(ContextStore.delete, eid)}
         except KeyError:
             raise HTTPException(404, "no such entry")
 
     # ---------------- review: suggested terms waiting for an interpreter
-    def _review():
+    def _review(ctx):
         from .context.review import Review
-        return Review(state.ctx, state.ctx.base_dir.parent)
+        return Review(ctx, ctx.base_dir.parent)
 
     @app.get("/api/review/sources", dependencies=[Depends(admin)])
     async def review_sources():
-        return {"sources": await asyncio.to_thread(lambda: _review().sources())}
+        return {"sources": await asyncio.to_thread(_review(state.ctx.edit_snapshot()).sources)}
 
     @app.get("/api/review/queue", dependencies=[Depends(admin)])
     async def review_queue(source: str = ""):
         try:
-            return {"items": await asyncio.to_thread(_review().queue, source)}
+            return {"items": await asyncio.to_thread(_review(state.ctx.edit_snapshot()).queue, source)}
         except KeyError:
             raise HTTPException(404, "no such list of suggestions")
 
     @app.post("/api/review/reject", dependencies=[Depends(admin)])
     async def review_reject(body: dict = Body(...)):
-        await asyncio.to_thread(_review().reject, str(body.get("en", "")), str(body.get("zh", "")),
-                                str(body.get("source", "")))
+        await edit(lambda ctx: _review(ctx).reject(str(body.get("en", "")), str(body.get("zh", "")),
+                                                 str(body.get("source", ""))))
         return {"ok": True}
 
     @app.post("/api/review/unreject", dependencies=[Depends(admin)])
     async def review_unreject(body: dict = Body(...)):
-        await asyncio.to_thread(_review().unreject, str(body.get("en", "")), str(body.get("zh", "")))
+        await edit(lambda ctx: _review(ctx).unreject(str(body.get("en", "")), str(body.get("zh", ""))))
         return {"ok": True}
 
     @app.get("/api/context/session")
@@ -391,19 +435,19 @@ def create_app(cfg: Config) -> FastAPI:
     @app.put("/api/context/session", dependencies=[Depends(admin)])
     async def put_session(body: dict = Body(...)):
         from dataclasses import asdict
-        return asdict(state.ctx.set_session(body))
+        return asdict(await edit(ContextStore.set_session, body))
 
     @app.get("/api/context/asr_fixes")
     async def get_fixes():
-        return {"text": state.ctx.user_asr_fixes()}
+        return {"text": await asyncio.to_thread(state.ctx.edit_snapshot().user_asr_fixes)}
 
     @app.put("/api/context/asr_fixes", dependencies=[Depends(admin)])
     async def put_fixes(body: dict = Body(...)):
-        return {"rules": state.ctx.set_user_asr_fixes(str(body.get("text", "")))}
+        return {"rules": await edit(ContextStore.set_user_asr_fixes, str(body.get("text", "")))}
 
     @app.post("/api/context/reload", dependencies=[Depends(admin)])
     async def reload_ctx():
-        state.ctx.reload()
+        await edit(ContextStore.reload)
         state.scripture.reload()
         return {"entries": len(state.ctx.entries), "scripture_text": state.scripture.available}
 
@@ -444,6 +488,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    utf8_output()
     a = _parser().parse_args()
     cfg = config_from_args()
     import os

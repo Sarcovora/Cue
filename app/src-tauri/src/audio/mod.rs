@@ -159,6 +159,10 @@ impl Drop for AudioPipeline {
     }
 }
 
+fn no_input(reason: String) -> InputState {
+    InputState::NoInput { reason: capture::no_input_reason(reason, cfg!(windows)) }
+}
+
 fn capture_loop(
     source: Arc<dyn InputSource>,
     wanted: String,
@@ -184,7 +188,7 @@ fn capture_loop(
     while !stop.load(Ordering::SeqCst) {
         let devices = source.devices();
         let Some(i) = capture::pick_device(&devices, &wanted) else {
-            report(InputState::NoInput { reason: format!("input {wanted:?} is not connected") });
+            report(no_input(format!("input {wanted:?} is not connected")));
             wait(retry);
             continue;
         };
@@ -202,7 +206,7 @@ fn capture_loop(
         let guard = match source.open(&dev, data, err) {
             Ok(g) => g,
             Err(e) => {
-                report(InputState::NoInput { reason: e.to_string() });
+                report(no_input(e.to_string()));
                 wait(retry);
                 continue;
             }
@@ -225,7 +229,7 @@ fn capture_loop(
         drop(guard);
         let reason = failed.lock().unwrap().take();
         if let Some(reason) = reason {
-            report(InputState::NoInput { reason });
+            report(no_input(reason));
             wait(retry);
         }
     }

@@ -8,6 +8,7 @@ import random
 import time
 from pathlib import Path
 
+from cue.console import utf8_output
 from cue.context.store import ContextStore  # noqa: F401  (fails early outside the repository)
 from cue.translate.backends import make_translator
 from cue.translate.models import DEFAULT
@@ -104,6 +105,7 @@ def show_score(a) -> None:
 
 
 def main() -> None:
+    utf8_output()
     ap = argparse.ArgumentParser(prog="python -m bench")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check", help="list the messages and look for quoted verses")

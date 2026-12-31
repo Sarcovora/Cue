@@ -319,7 +319,8 @@ async fn import_glossary(app: tauri::AppHandle) -> Result<Option<String>, String
 
 /// The repository root in development builds (release packaging is a later plan).
 fn repo_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap_or_default()
+    // not canonicalize(): on Windows it gives a \\?\ path, which Python mishandles
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2).map(PathBuf::from).unwrap_or_default()
 }
 
 fn start_engine(app: &tauri::AppHandle) {
@@ -393,6 +394,15 @@ fn is_reference_url(url: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn repo_root_is_a_plain_path() {
+        let root = repo_root();
+        assert!(root.join("cue").join("server.py").is_file(), "{root:?}");
+        // Path::canonicalize gives \\?\C:\... on Windows, which Python and other programs mishandle
+        assert!(!root.to_string_lossy().starts_with(r"\\?\"), "{root:?}");
+        assert!(!root.to_string_lossy().contains(".."), "{root:?}");
+    }
 
     #[test]
     fn only_publisher_pages_open() {

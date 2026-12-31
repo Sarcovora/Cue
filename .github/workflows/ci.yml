@@ -12,8 +12,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
@@ -29,18 +29,34 @@ jobs:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: app/src-tauri
       - run: cargo test --manifest-path app/src-tauri/Cargo.toml
+      # Nobody develops on Windows every day: build the real app there, as the installer would,
+      # and check that its window opens and reaches a (stand-in) engine.
+      - uses: actions/setup-node@v6
+        if: runner.os == 'Windows'
+        with:
+          node-version: "22"
+      - name: Build the app
+        if: runner.os == 'Windows'
+        working-directory: app
+        run: |
+          npm ci
+          npx tauri build --debug --no-bundle
+      - name: Start the app
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        run: python app/tests/smoke.py app/src-tauri/target/debug/cue-app.exe
 
   app-ui:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: node --test "app/ui/tests/*.test.js"

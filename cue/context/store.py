@@ -16,6 +16,8 @@ import os
 import re
 import shutil
 import tempfile
+import time
+from copy import copy
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
@@ -147,12 +149,27 @@ class Session:
         return out
 
 
+def replace_file(tmp: str | Path, path: Path) -> None:
+    """os.replace, trying again for a moment: Windows refuses while another program (antivirus, an
+    editor) or thread has either file open."""
+    try:
+        for wait in (0.01, 0.02, 0.04, 0.08):
+            try:
+                return os.replace(tmp, path)
+            except PermissionError:
+                time.sleep(wait)
+        os.replace(tmp, path)
+    except OSError:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
 def _atomic_write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    os.replace(tmp, path)
+    replace_file(tmp, path)
 
 
 def _bible_entries() -> list[Entry]:
@@ -356,6 +373,18 @@ class ContextStore:
         return sorted(out, key=lambda x: len(x[0]), reverse=True)
 
     # ---------- editing ----------
+    def edit_snapshot(self) -> ContextStore:
+        """Copy on write: edits replace entries, session, and derived indexes wholesale.
+        Only the user mapping itself is changed in place by upsert/delete.
+        """
+        draft = copy(self)
+        draft.user_entries = self.user_entries.copy()
+        return draft
+
+    def publish(self, draft: ContextStore) -> None:
+        """Keep the store identity held by the pipeline and translator."""
+        self.__dict__.update(vars(draft))
+
     def origin(self, e: Entry) -> str:
         """built_in | added | changed | turned_off | this_meeting, as the Glossary page shows it."""
         if e.layer == "session":

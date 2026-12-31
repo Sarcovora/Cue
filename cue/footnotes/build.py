@@ -90,7 +90,7 @@ def write_terms(results: list[dict], store: ContextStore, own_ids: set[str], pat
             parts.append(f"# confirmed in {r.get('confirm', 0)} of {r.get('chapters', 0)} chapters\n{body}")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text("".join(parts) if out else HEADER + "[]\n", "utf-8")
+    tmp.write_text("".join(parts) if out else HEADER + "[]\n", "utf-8", newline="\n")
     os.replace(tmp, path)
     return len(out)
 

@@ -24,7 +24,7 @@ language must honour the same contract, so the shell never needs to know which o
 - `--watch-parent`: after the token line the shell holds the engine's stdin open and writes
   nothing more. When the shell ends for any reason, including a crash, the pipe closes and the
   engine exits at once, so it never keeps a model in memory on its own.
-- Stdout: the ready line, plus log lines, which the shell passes through to its own log.
+- Stdout: the ready line, plus log lines, which the shell passes through to its own log. Always UTF-8, on Windows too.
 
 ## Ready
 

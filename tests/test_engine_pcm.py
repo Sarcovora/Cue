@@ -142,7 +142,7 @@ def test_launched_like_the_shell_reports_a_real_port_and_requires_the_token(tmp_
     p = subprocess.Popen(
         [sys.executable, "-m", "cue.server", "--asr", "none", "--translator", "mock",
          "--watch-parent", "--token-stdin", "--host", "127.0.0.1", "--port", "0"],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
     try:
         p.stdin.write("t0k3n\n"); p.stdin.flush()
         for line in p.stdout:

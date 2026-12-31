@@ -10,11 +10,11 @@ from cue.footnotes.english import Note, candidates, read_notes
 def make_vault(root: Path, lines: list[str], abbrev: str = "Rom.", order: int = 45,
                chapter: int = 8) -> Path:
     (root / ".rcv").mkdir(parents=True, exist_ok=True)
-    (root / ".rcv" / "books.json").write_text(json.dumps([{"abbrev": abbrev, "order": order}]))
+    (root / ".rcv" / "books.json").write_text(json.dumps([{"abbrev": abbrev, "order": order}]), "utf-8")
     folder = root / "Romans"
     folder.mkdir(exist_ok=True)
     head = f'---\ntitle: "{abbrev} {chapter} (notes)"\n---\n'
-    (folder / f"{abbrev} {chapter} (notes).md").write_text(head + "\n".join(lines) + "\n")
+    (folder / f"{abbrev} {chapter} (notes).md").write_text(head + "\n".join(lines) + "\n", "utf-8")
     return root
 
 

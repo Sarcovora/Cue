@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import sys
 from typing import AsyncIterator, Protocol
 
 from ..config import Config
@@ -75,6 +76,15 @@ class AnthropicTranslator:
             )
 
 
+def local_url(url: str, platform: str = "") -> str:
+    """On Windows, "localhost" as 127.0.0.1. It means ::1 first, where Ollama does not listen, and
+    Windows takes 2 s to say so: every new connection (each phrase after a 5 s pause) would wait
+    250 ms before the other address is tried. Other systems refuse at once."""
+    if (platform or sys.platform) != "win32":
+        return url
+    return re.sub(r"^(https?://)localhost(?=[:/]|$)", r"\g<1>127.0.0.1", url, flags=re.IGNORECASE)
+
+
 class OpenAICompatTranslator:
     """Any OpenAI-compatible /chat/completions server: Ollama, LM Studio, llama.cpp server,
     mlx-lm server, vLLM, or a hosted API. Use an instruct (non-thinking) model."""
@@ -90,7 +100,7 @@ class OpenAICompatTranslator:
         self.flow = _CachedSystem(ctx, flow_system)
         self._raw = True               # until the server turns out not to be Ollama
         self.client = httpx.AsyncClient(
-            base_url=cfg.openai_base_url.rstrip("/"),
+            base_url=local_url(cfg.openai_base_url).rstrip("/"),
             headers={"Authorization": f"Bearer {cfg.openai_api_key}"},
             timeout=cfg.request_timeout_s,
         )
@@ -178,7 +188,7 @@ class OpenAICompatTranslator:
     # ---- choosing the model (Settings > Display) ----
     @property
     def _root(self) -> str:
-        return self.cfg.openai_base_url.rstrip("/").removesuffix("/v1")
+        return local_url(self.cfg.openai_base_url).rstrip("/").removesuffix("/v1")
 
     async def _installed(self) -> set[str] | None:
         """Names of Ollama's models; None when the server is not Ollama or does not answer."""

@@ -124,25 +124,34 @@ class Sampler:
 
     def _run(self) -> None:
         me, last = threading.get_ident(), time.perf_counter()
+        # Short, to get in quickly, and the same throughout: the program may take its turn back at
+        # any moment, and with a long interval the sampler would then be locked out for that long.
+        # Windows counts this wait in whole milliseconds, and a shorter one as no wait at all.
+        sys.setswitchinterval(max(self.interval / 10, 0.001 if sys.platform == "win32" else 0))
         while not self._stop.is_set():
-            sys.setswitchinterval(self.interval / 10)      # get in quickly ...
             time.sleep(self.interval)
-            sys.setswitchinterval(1.0)                     # ... and hold still while reading
             now = time.perf_counter()
             us = round((now - last) * 1e6)
             last = now
-            for ident, frame in sys._current_frames().items():
-                if ident != me and (stack := self._stack(frame)):
+            for ident in sys._current_frames():
+                if ident != me and (stack := self._stack(ident)):
                     self.folded.add(stack, us)
 
-    def _stack(self, frame) -> tuple[str, ...] | None:
-        code = frame.f_code
+    def _stack(self, ident: int) -> tuple[str, ...] | None:
+        while True:
+            top = frame = sys._current_frames().get(ident)
+            if top is None:              # the thread has ended
+                return None
+            code, codes, line = top.f_code, [], top.f_lineno
+            while frame is not None:     # the whole stack first: naming a line reads its file,
+                codes.append(frame.f_code)   # and the program runs on meanwhile
+                frame = frame.f_back
+            # If the program ran on during the reading, the stack may be cut off: read it again.
+            # A call that is still running still has all its callers.
+            if sys._current_frames().get(ident) is top:
+                break
         if (Path(code.co_filename).name, code.co_name) in _WAITS:
             return None
-        codes, line = [], frame.f_lineno
-        while frame is not None:         # the whole stack first: naming a line reads its file,
-            codes.append(frame.f_code)   # and the program runs on meanwhile
-            frame = frame.f_back
         out = [self._name(c)[0] for c in reversed(codes)]
         if self._name(code)[1]:
             src = linecache.getline(code.co_filename, line).strip()

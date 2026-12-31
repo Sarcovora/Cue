@@ -64,6 +64,18 @@ def test_sample_weights_add_up_to_the_time_spent():
     assert 200_000 < s.folded.total < 450_000      # microseconds, not a count of samples
 
 
+def test_sampler_is_not_locked_out_when_it_loses_its_turn(monkeypatch):
+    """The program can take over while a sample is being named (a file read, a slow machine). The
+    sampler must get back in soon after, or the rest of the run goes missing."""
+    short = flame._short
+    monkeypatch.setattr(flame, "_short", lambda path: time.sleep(0.002) or short(path))
+    until = time.perf_counter() + 0.3
+    with flame.Sampler(interval_ms=1) as s:
+        while time.perf_counter() < until:
+            sum(range(50))
+    assert 200_000 < s.folded.total < 450_000
+
+
 def test_svg_is_valid_escaped_and_hides_slivers():
     f = flame.Folded()
     f.add(("main", "<lambda> & co"), 100_000)

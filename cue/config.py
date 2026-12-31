@@ -57,7 +57,7 @@ def load_config(path: str | Path | None = None) -> Config:
     cfg = Config()
     p = Path(path) if path else ROOT / "config.toml"
     if p.exists():
-        data = tomllib.loads(p.read_text(encoding="utf-8"))
+        data = tomllib.loads(p.read_text(encoding="utf-8-sig"))
         known = {f.name for f in fields(Config)}
         for k, v in data.items():
             if k in known:

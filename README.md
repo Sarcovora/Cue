@@ -49,8 +49,28 @@ ollama pull gemma4:e4b               # the translation model (about 6.6 GB)
 cp config.example.toml config.toml
 ```
 
-Windows works the same way (`py -3.12 -m venv .venv; .venv\Scripts\Activate.ps1`,
-`copy config.example.toml config.toml`) but has not been tested yet.
+## Setup (Windows)
+
+The tests run on Windows for every change, but nobody has used Cue there in a meeting yet: please
+report what goes wrong. You need 64-bit Windows 10 or 11, [Python 3.12](https://www.python.org/downloads/)
+and [Ollama](https://ollama.com). In PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+python -m cue.tools get-model
+ollama pull gemma4:e4b
+copy config.example.toml config.toml
+```
+
+* If PowerShell refuses to run `Activate.ps1`, run
+  `Set-ExecutionPolicy -Scope Process RemoteSigned` in that window first.
+* The desktop app also needs [Rust](https://rustup.rs), Node.js, and "Desktop development with C++"
+  from the [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/).
+  It uses WebView2, which Windows 11 already has.
+* No suitable graphics card? Everything except real translation still works with
+  `python -m cue.server --asr replay --translator mock`; skip the two model downloads.
 
 ## Try it
 
@@ -73,6 +93,9 @@ the context editor.
 from (Terminal, iTerm, Ghostty, VS Code…), and asks the first time. If the server says `listening`
 but nothing is transcribed, check System Settings → Privacy & Security → Microphone. A denied
 microphone gives silence, not an error.
+
+**Microphone permission (Windows):** turn on Settings > Privacy & security > Microphone, including
+"Let desktop apps access your microphone".
 
 **Pick the input by name.** Set `audio_device` in `config.toml` to part of the device name (for
 example `"MacBook Pro Microphone"`). Following the system default is risky: AirPods or an iPhone
@@ -168,7 +191,7 @@ it: `pip install -e ".[anthropic]"` and set `ANTHROPIC_API_KEY`.
 |---|---|
 | Measured | Apple Silicon Mac, M2 Max, 32 GB: about 8 GB of memory for both models, translation in under 1 s per phrase |
 | Likely fine | Any Apple Silicon Mac with 16 GB or more (speed on base chips not yet measured) |
-| Windows | Untested. Translation needs an NVIDIA GPU with 8 GB or more of video memory |
+| Windows | Not measured yet. Estimate for live translation: an NVIDIA GPU with 8 GB of video memory at the least, 12 GB or more preferred. Development without real translation needs no GPU |
 | Disk | About 8 GB for the two models |
 | Audio | A USB audio interface fed from the sound desk is better than a laptop microphone |
 

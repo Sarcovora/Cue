@@ -20,6 +20,7 @@ import urllib.request
 from pathlib import Path
 
 from .config import ROOT, load_config
+from .console import utf8_output
 
 MODEL_URL = ("https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
              "sherpa-onnx-nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25.tar.bz2")
@@ -50,10 +51,12 @@ def get_model(dest: Path) -> None:
 
 def devices() -> None:
     import sounddevice as sd
+    apis = sd.query_hostapis()         # Windows lists every microphone once for each of its audio systems
     for i, d in enumerate(sd.query_devices()):
         if d["max_input_channels"] > 0:
+            api = f", {apis[d['hostapi']]['name']}" if len(apis) > 1 else ""
             mark = "*" if i == sd.default.device[0] else " "
-            print(f"{mark} {i:2d}  {d['name']}  ({d['max_input_channels']} ch, {int(d['default_samplerate'])} Hz)")
+            print(f"{mark} {i:2d}  {d['name']}  ({d['max_input_channels']} ch, {int(d['default_samplerate'])} Hz{api})")
     print("\nSet audio_device in config.toml to the index or part of the name.")
 
 
@@ -149,6 +152,7 @@ async def _transcribe(wav: str, translate: bool, profile: str | None) -> None:
 
 
 def main() -> None:
+    utf8_output()
     ap = argparse.ArgumentParser(prog="python -m cue.tools")
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("get-model")

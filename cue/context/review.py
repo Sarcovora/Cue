@@ -6,7 +6,6 @@ glossary itself; rejections are kept in review.yaml next to the glossary edits, 
 interpreter turned down never comes back, on any computer."""
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -16,7 +15,7 @@ import yaml
 from ..chinese import tw2sp
 from .books import BOOKS
 from .scripture import Ref
-from .store import ContextStore, norm_key
+from .store import ContextStore, norm_key, replace_file
 
 FOOTNOTES = "footnotes"
 OUTLINE = "outline:"
@@ -134,8 +133,8 @@ class Review:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".tmp")
         head = "# Suggested terms an interpreter turned down (Settings > Review). Kept so they never come back.\n"
-        tmp.write_text(head + yaml.safe_dump(data, allow_unicode=True, sort_keys=False), "utf-8")
-        os.replace(tmp, self.path)
+        tmp.write_text(head + yaml.safe_dump(data, allow_unicode=True, sort_keys=False), "utf-8", newline="\n")
+        replace_file(tmp, self.path)
 
     def reject(self, en: str, zh: str, source: str, today: str | None = None) -> None:
         data = [d for d in self._rejected() if not (norm_key(d.get("en", "")) == norm_key(en) and d.get("zh") == zh)]

@@ -21,7 +21,7 @@ pub struct InputDevice {
 
 pub fn is_builtin(name: &str) -> bool {
     let n = name.to_lowercase();
-    ["macbook", "built-in", "microphone array"].iter().any(|k| n.contains(k))
+    ["macbook", "built-in", "microphone array", "internal mic"].iter().any(|k| n.contains(k))
 }
 
 /// Exact name first, then a case-insensitive part of the name; empty means the system default.
@@ -33,6 +33,17 @@ pub fn pick_device(devices: &[InputDevice], wanted: &str) -> Option<usize> {
         let w = wanted.to_lowercase();
         devices.iter().position(|d| d.name.to_lowercase().contains(&w))
     })
+}
+
+/// The reason shown for a missing input. When Windows' privacy setting keeps desktop apps from the
+/// microphone, devices vanish from the list or fail with E_ACCESSDENIED: say where to look.
+pub fn no_input_reason(reason: String, windows: bool) -> String {
+    if windows && (reason.ends_with("is not connected") || reason.contains("0x80070005")) {
+        return format!(
+            "{reason}. If it is plugged in, let desktop apps use the microphone: Windows Settings > Privacy & security > Microphone."
+        );
+    }
+    reason
 }
 
 /// Where audio comes from: the real devices (cpal), or a fake in tests.
@@ -120,7 +131,17 @@ mod tests {
     }
 
     #[test]
+    fn windows_privacy_setting_is_named_where_it_may_be_the_cause() {
+        let gone = "input \"\" is not connected".to_string();
+        assert!(no_input_reason(gone.clone(), true).contains("Privacy & security"));
+        assert!(no_input_reason("Access is denied. (0x80070005)".into(), true).contains("Privacy & security"));
+        assert_eq!(no_input_reason("device unplugged".into(), true), "device unplugged");
+        assert_eq!(no_input_reason(gone.clone(), false), gone);
+    }
+
+    #[test]
     fn builtin_detection() {
+        assert!(is_builtin("Internal Microphone (Conexant SmartAudio HD)"));
         assert!(is_builtin("MacBook Pro Microphone"));
         assert!(is_builtin("MacBook Air Microphone"));
         assert!(is_builtin("Microphone Array (Realtek(R) Audio)"));

@@ -63,7 +63,7 @@ def _clean(text: str) -> tuple[str, list[str]]:
 
 
 def read_notes(vault: Path) -> list[Note]:
-    books = {b["abbrev"]: b["order"] for b in json.loads((vault / ".rcv" / "books.json").read_text())}
+    books = {b["abbrev"]: b["order"] for b in json.loads((vault / ".rcv" / "books.json").read_text("utf-8"))}
     notes: list[Note] = []
     for p in sorted(vault.glob("**/* (notes).md")):
         abbrev, _, ch = p.name[: -len(" (notes).md")].rpartition(" ")

@@ -144,19 +144,21 @@ fn run(
         }
         on_state(EngineState::Starting);
         let cmd = make_cmd();
-        let spawned = Command::new(&cmd.program)
+        let mut command = Command::new(&cmd.program);
+        command
             .args(&cmd.args)
             .current_dir(&cmd.cwd)
             // held open for the engine's whole life: when this app ends, even by crashing, the
             // pipe closes and an engine started with --watch-parent exits (docs/protocol.md)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
-            .spawn();
-        let mut child = match spawned {
+            .stderr(Stdio::inherit());
+        #[cfg(windows)]
+        prepare_windows(&mut command);
+        let mut child = match command.spawn() {
             Ok(c) => c,
             Err(e) => {
-                on_state(EngineState::Failed { reason: format!("The engine could not start: {e}") });
+                on_state(EngineState::Failed { reason: spawn_error(&cmd.program, &e) });
                 return;
             }
         };
@@ -169,13 +171,18 @@ fn run(
         let (tx, rx) = mpsc::channel::<u16>();
         let stdout = child.stdout.take().unwrap();
         std::thread::spawn(move || {
-            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-                match parse_ready_line(&line) {
+            // bytes, not lines(): that stops at the first line that is not UTF-8
+            let (mut out, mut bytes) = (BufReader::new(stdout), Vec::new());
+            while matches!(out.read_until(b'\n', &mut bytes), Ok(n) if n > 0) {
+                let text = String::from_utf8_lossy(&bytes);
+                let line = text.trim_end();
+                match parse_ready_line(line) {
                     Some(port) => {
                         let _ = tx.send(port);
                     }
                     None => eprintln!("{line}"), // engine logs
                 }
+                bytes.clear();
             }
         });
         *slot.lock().unwrap() = Some(child);
@@ -229,6 +236,30 @@ fn run(
             return;
         }
     }
+}
+
+/// What Windows needs for a Python child whose output goes into a pipe.
+#[cfg(windows)]
+fn prepare_windows(command: &mut Command) {
+    // UTF-8 instead of the system code page, in which printing Chinese raises an error
+    command.env("PYTHONUTF8", "1");
+    if !cfg!(debug_assertions) {
+        // A release build has no console: without this flag the engine opens one of its own. It also
+        // has no stderr to inherit, and Python code (uvicorn) fails when sys.stderr is None.
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW).stderr(Stdio::null());
+    }
+}
+
+fn spawn_error(program: &Path, e: &std::io::Error) -> String {
+    if e.kind() == std::io::ErrorKind::NotFound && program.is_absolute() {
+        return format!(
+            "The engine could not start: {} was not found. Set up the Python environment first (see README.md).",
+            program.display()
+        );
+    }
+    format!("The engine could not start: {e}")
 }
 
 /// Some(exit code) once the child has exited (and clears the slot); None while it runs.
@@ -398,6 +429,69 @@ mod tests {
         assert_eq!(kinds, ["starting", "ready", "exited", "starting", "ready", "exited", "failed"]);
         assert_eq!(v[2], EngineState::Exited { code: Some(3) });
         assert_eq!(v[6], EngineState::Failed { reason: "The engine stopped 2 times in 5 minutes.".into() });
+    }
+
+    #[test]
+    fn a_log_line_that_is_not_utf8_does_not_hide_the_ready_line() {
+        // a library may write in the system code page; reading must go on
+        let dir = tempfile::tempdir().unwrap();
+        let (seen, on) = collect();
+        let body = format!("sys.stdout.buffer.write(b'caf\\xe9\\r\\n'); sys.stdout.flush()\n{READY}\ntime.sleep(30)");
+        let _sup = EngineSupervisor::start(fake(dir.path(), &body), Duration::from_secs(5), on);
+        let v = wait_until(&seen, 10, |v| v.iter().any(|s| is_ready(s) || matches!(s, EngineState::Failed { .. })));
+        assert!(v.iter().any(is_ready), "{v:?}");
+    }
+
+    #[test]
+    fn the_engine_can_log_chinese() {
+        // on Windows a piped stdout defaults to the system code page, where this print would raise
+        let dir = tempfile::tempdir().unwrap();
+        let (seen, on) = collect();
+        let _sup = EngineSupervisor::start(fake(dir.path(), &format!("print('神的經綸', flush=True)\n{READY}\ntime.sleep(30)")), Duration::from_secs(5), on);
+        let v = wait_until(&seen, 10, |v| v.iter().any(|s| is_ready(s) || matches!(s, EngineState::Failed { .. })));
+        assert!(v.iter().any(is_ready), "{v:?}");
+    }
+
+    #[test]
+    fn a_missing_virtual_environment_is_named() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        let program = root.join("no-venv-here").join("python.exe");
+        let (seen, on) = collect();
+        let p = program.clone();
+        let _sup = EngineSupervisor::start(
+            move || EngineCommand { program: p.clone(), args: vec![], cwd: root.clone(), stdin_line: None },
+            Duration::from_secs(5), on);
+        let v = wait_until(&seen, 5, |v| v.iter().any(|s| matches!(s, EngineState::Failed { .. })));
+        let Some(EngineState::Failed { reason }) = v.last() else { panic!("{v:?}") };
+        assert!(reason.contains(&*program.to_string_lossy()) && reason.contains("README.md"), "{reason}");
+    }
+
+    /// In a virtual environment on Windows, python.exe is a launcher that runs the real Python as
+    /// its child. The engine (which holds the port) must be gone after a drop, not only the launcher.
+    #[test]
+    fn an_engine_in_a_virtual_environment_is_gone_after_drop() {
+        let dir = tempfile::tempdir().unwrap();
+        let venv = dir.path().join("venv");
+        let made = Command::new(python()).args(["-m", "venv", "--without-pip"]).arg(&venv).status().unwrap();
+        assert!(made.success());
+        let program = venv.join(if cfg!(windows) { "Scripts\\python.exe" } else { "bin/python" });
+        // like the real engine's --watch-parent
+        let body = format!(
+            "import threading\nthreading.Thread(target=lambda: (sys.stdin.read(), os._exit(0)), daemon=True).start()\n{READY}\ntime.sleep(60)");
+        let make = fake(dir.path(), &body);
+        let (seen, on) = collect();
+        let sup = EngineSupervisor::start(move || EngineCommand { program: program.clone(), ..make() }, Duration::from_secs(20), on);
+        let v = wait_until(&seen, 25, |v| v.iter().any(is_ready));
+        let Some(EngineState::Ready { port }) = v.iter().find(|s| is_ready(s)).cloned() else { panic!("{v:?}") };
+        let listening = || std::net::TcpStream::connect(("127.0.0.1", port)).is_ok();
+        assert!(listening());
+        drop(sup);
+        let end = Instant::now() + Duration::from_secs(5);
+        while listening() && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert!(!listening(), "the engine still holds port {port} after drop");
     }
 
     #[cfg(unix)]
