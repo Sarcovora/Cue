@@ -72,26 +72,57 @@ def test_sampler_is_not_locked_out_when_it_loses_its_turn(monkeypatch, tick):
     """The program can take over while a sample is being named (a file read, a slow machine). The
     sampler must get back in soon after, or the rest of the run goes missing."""
     short, before, switch = flame._short, sys.getswitchinterval(), sys.setswitchinterval
-    monkeypatch.setattr(flame, "_short", lambda path: time.sleep(0.002) or short(path))
+    beats, over, entered = [0], threading.Event(), 0.0
+    lost: list[tuple[float, float]] = []       # each turn lost: when, and how long until back in
+    samples: list[tuple[float, int]] = []      # each sample of the program: when, and its weight
+
+    def lose_a_turn(path):
+        start, seen = time.perf_counter(), beats[0]
+        while beats[0] == seen and not over.is_set():      # until the program has really run
+            time.sleep(0.002)
+        if beats[0] != seen:
+            lost.append((start, time.perf_counter() - start))
+        return short(path)
+
+    monkeypatch.setattr(flame, "_short", lose_a_turn)
     # However short the wait for a turn is set, Windows can round it up to its 15.6 ms clock tick.
     monkeypatch.setattr(sys, "setswitchinterval", lambda s: switch(max(s, tick)))
     s = flame.Sampler(interval_ms=1)
+    add = s.folded.add
+
+    def record(stack, us):
+        if any(".program " in name for name in stack):
+            samples.append((time.perf_counter(), us))
+        add(stack, us)
+
+    monkeypatch.setattr(s.folded, "add", record)
 
     def program():
-        until = time.perf_counter() + 0.3
+        # Busy until the sampler has lost its turn and come back, however long this machine takes.
+        # It never waits, so the sampler gets in only by asking for a turn. The limit is for a hang.
+        nonlocal entered
+        entered = time.perf_counter()
         with s:
-            while time.perf_counter() < until:
+            while (len(lost) < 3 or len(samples) < 6) and time.perf_counter() < entered + 30:
+                beats[0] += 1
                 sum(range(50))
+            over.set()
 
-    # In a thread of its own, for a stack of a few functions: each one's name costs a turn, and with
-    # pytest's dozens below it the first sample alone would outlast the run on Windows.
-    t = threading.Thread(target=program)
+    t = threading.Thread(target=program)       # its own thread, for a stack of a few functions
     try:
         t.start()
         t.join()
     finally:
         switch(before)
-    assert 200_000 < s.folded.total < 450_000
+    assert len(lost) >= 3 and len(samples) >= 6
+    # The quickest return: a busy machine delays some of them, but a sampler that is locked out (it
+    # once asked for its turn only after a whole second) is late every time.
+    assert tick / 2 < min(wait for _, wait in lost) < 0.25
+    # Time that passes while the first sample is named belongs to the next one; none counts twice.
+    naming = max(start for start, _ in lost if start < samples[0][0])
+    rounding = len(samples)                    # microseconds
+    assert sum(us for _, us in samples[1:]) >= (samples[-2][0] - naming) * 1e6 - rounding
+    assert sum(us for _, us in samples) <= (samples[-1][0] - entered) * 1e6 + rounding
 
 
 def test_svg_is_valid_escaped_and_hides_slivers():
