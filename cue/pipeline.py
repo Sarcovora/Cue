@@ -103,7 +103,7 @@ class _RefStart:
 class _PendingRef:
     ref: Ref
     sid: int
-    deadline: float
+    deadline: float | None  # None: wait for a connector to complete, not a number timeout.
     end: int
 
 
@@ -331,7 +331,8 @@ class Pipeline:
         for frag in self.seg.tick(self.clock()):
             self._heard(frag)
             self._publish_partial()
-        if self._pending_ref and self.clock() >= self._pending_ref.deadline:
+        if (self._pending_ref and self._pending_ref.deadline is not None
+                and self.clock() >= self._pending_ref.deadline):
             self._release_ref()
         since = self.seg.last_change
         if self.flows and since != self._paused and self.clock() - since >= self.seg.profile.silence_ms / 1000:
@@ -457,12 +458,29 @@ class Pipeline:
                     if not ready:
                         return all_refs
                 self._pending_ref = None
-            if ready and self._extendible(src, ready[-1]):
+            # A dangling connector needs more words, not a longer silence.
+            if ready and self._unfinished_ref(self.seg.words, ready[-1], end):
+                self._pending_ref = _PendingRef(ready[-1], sid, None, end)
+                ready = ready[:-1]
+            elif ready and self._extendible(src, ready[-1]):
                 self._pending_ref = _PendingRef(ready[-1], sid, self.clock() + .45, end)
                 ready = ready[:-1]
             self._ref_keys.extend(r.display_key for r in ready)
             self._publish_refs(ready, sid)
         return all_refs
+
+    @staticmethod
+    def _unfinished_ref(words: list[str], ref: Ref, end: int) -> bool:
+        # A comma can commit the chapter before the already heard word "verse".
+        if end < len(words) and re.fullmatch(r'(?:verses?|to|through|thru)\W*', words[end], re.I):
+            end += 1
+        tail = normalize_spelled_numbers(' '.join(words[max(0, end - 6):end]))
+        if ref.v1 is None:
+            return bool(re.search(rf'\b{ref.chapter},?\s+verses?\W*$', tail, re.I))
+        # A descending endpoint like 3:30 to 4 can still acquire a pm marker.
+        # Never hold a valid verse range, even if it ends in a clock hour.
+        return ref.v2 is None and bool(re.search(
+            rf'\b{ref.v1}\s*(?:to|through|thru|[-–—])\s*(?:verses?|1[0-2]|0?[1-9])?\W*$', tail, re.I))
 
     @staticmethod
     def _extendible(src: str, ref: Ref) -> bool:
@@ -473,6 +491,8 @@ class Pipeline:
         return bool(re.search(rf"\b{number}\W*$", normalize_spelled_numbers(src)))
 
     def _unit_follows(self, pending: _PendingRef) -> bool:
+        if pending.deadline is None:
+            return False
         following = self.seg.words[pending.end:pending.end + 1]
         return bool(following and re.fullmatch(r"[1-9]\W*", normalize_spelled_numbers(following[0])))
 
@@ -480,6 +500,8 @@ class Pipeline:
         if self._pending_ref and not self._unit_follows(self._pending_ref):
             ref, sid = self._pending_ref.ref, self._pending_ref.sid
             # Even an uncommitted tail can disprove a tentative number.
+            if self._unfinished_ref(self.seg.words, ref, len(self.seg.words)):
+                return
             refs, _ = self._utterance_refs(self.seg.words)
             ready = self._unheard_refs(refs)
             if not ready or ready[0] != ref:

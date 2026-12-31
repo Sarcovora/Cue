@@ -34,7 +34,7 @@ Replay uses Cue’s actual ASR event interface, a virtual 100 ms ticker (ticks b
 
 The desktop reader opens the first reading automatically. For ambiguous speech, use the buttons above history to switch readings or switch back. A tap changes only the local view, not translation or the engine's interpretation of follow-up speech. Unchanged reconnects preserve the selection. A corrected citation can update the buttons even when the default stays the same.
 
-Against the original scripts, both profiles settled correctly in 400/400 cases and offered the requested alternatives in 137/137. Only 374/400 followed the exact path. There were 26 temporary wrong moves. Keep testing partial speech, corrections and withdrawals independently of final accuracy.
+Against the original scripts, both profiles settled correctly in 400/400 cases and offered the requested alternatives in 137/137. With incomplete connectors held until more words or a final transcript arrive, 378/400 followed the exact path, up from 374/400. Temporary wrong moves fell from 26 to 22. This hold applies to fragments such as “John chapter three verse” or “Mark three thirty to four”, not all citations. Keep testing partial speech, corrections and withdrawals independently of final accuracy.
 
 ## Initial baseline
 
