@@ -1,7 +1,10 @@
 """The flame graph profiler (cue/flame.py): stacks, folding, the picture, the workload."""
+import sys
 import threading
 import time
 import xml.etree.ElementTree as ET
+
+import pytest
 
 from cue import flame
 
@@ -64,15 +67,30 @@ def test_sample_weights_add_up_to_the_time_spent():
     assert 200_000 < s.folded.total < 450_000      # microseconds, not a count of samples
 
 
-def test_sampler_is_not_locked_out_when_it_loses_its_turn(monkeypatch):
+@pytest.mark.parametrize("tick", [0, 0.0156], ids=["fine timer", "windows timer"])
+def test_sampler_is_not_locked_out_when_it_loses_its_turn(monkeypatch, tick):
     """The program can take over while a sample is being named (a file read, a slow machine). The
     sampler must get back in soon after, or the rest of the run goes missing."""
-    short = flame._short
+    short, before, switch = flame._short, sys.getswitchinterval(), sys.setswitchinterval
     monkeypatch.setattr(flame, "_short", lambda path: time.sleep(0.002) or short(path))
-    until = time.perf_counter() + 0.3
-    with flame.Sampler(interval_ms=1) as s:
-        while time.perf_counter() < until:
-            sum(range(50))
+    # However short the wait for a turn is set, Windows can round it up to its 15.6 ms clock tick.
+    monkeypatch.setattr(sys, "setswitchinterval", lambda s: switch(max(s, tick)))
+    s = flame.Sampler(interval_ms=1)
+
+    def program():
+        until = time.perf_counter() + 0.3
+        with s:
+            while time.perf_counter() < until:
+                sum(range(50))
+
+    # In a thread of its own, for a stack of a few functions: each one's name costs a turn, and with
+    # pytest's dozens below it the first sample alone would outlast the run on Windows.
+    t = threading.Thread(target=program)
+    try:
+        t.start()
+        t.join()
+    finally:
+        switch(before)
     assert 200_000 < s.folded.total < 450_000
 
 

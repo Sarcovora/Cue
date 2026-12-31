@@ -347,9 +347,14 @@ async def test_openai_warmup_allows_slow_model_load(packs, monkeypatch):
     assert seen and all(t >= cfg.load_timeout_s > cfg.request_timeout_s for _, t in seen)
 
 
-async def test_ollama_keepalive_ping(packs, monkeypatch):
+@pytest.mark.parametrize("platform, address", [
+    ("darwin", "http://localhost:11434/api/generate"),
+    ("win32", "http://127.0.0.1:11434/api/generate"),      # localhost is slow there: see local_url
+])
+async def test_ollama_keepalive_ping(packs, monkeypatch, platform, address):
     """Ollama unloads idle models after 5 min; the server pings the native API to keep it loaded."""
     from cue.translate.backends import OpenAICompatTranslator
+    monkeypatch.setattr("cue.translate.backends.sys.platform", platform)
     cfg = Config(translator="openai", openai_base_url="http://localhost:11434/v1", openai_model="m")
     tr = OpenAICompatTranslator(cfg, ContextStore(packs))
     seen = []
@@ -361,7 +366,7 @@ async def test_ollama_keepalive_ping(packs, monkeypatch):
     monkeypatch.setattr(tr.client, "post", post)
     assert await tr.ping_keep_loaded() is True
     url, body = seen[0]
-    assert url == "http://localhost:11434/api/generate"
+    assert url == address
     assert body["model"] == "m" and body["keep_alive"] == cfg.keep_loaded
     # a non-Ollama server (no /api/generate) just reports False, and the loop stops
     tr.cfg.openai_base_url = "http://other:1234/v1"
