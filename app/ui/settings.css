@@ -68,6 +68,7 @@ input[type=range] { width: 220px; accent-color: var(--ui-pink); }
 /* text size sample */
 .sample { padding: 4px 14px 12px; font-family: var(--font-hant); font-weight: 500; line-height: 1.45;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#scriptureSample { font-size: 26px; }
 .sample.hans { font-family: var(--font-hans); }
 
 /* level meter: -60..0 dBFS in green, yellow and red segments (zones from lib.js), the gate as a line */

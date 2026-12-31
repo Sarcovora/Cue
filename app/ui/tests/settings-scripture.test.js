@@ -2,7 +2,11 @@
 // page, which also shows the publisher's verse pages.
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
 import { El, install, tick } from "./fake-dom.js";
+
+const markup = readFileSync(new URL("../settings.html", import.meta.url), "utf8");
 
 const VERSE = "https://www.recoveryversion.com.tw/verse/45/8?verse=2";
 const defaults = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, theme: "system",
@@ -123,6 +127,91 @@ afterEach(async () => {                         // one test's trouble stays its 
   $("problemOk").onclick();
 });
 const flip = (id, on) => { $(id).checked = on; $(id).onchange(); };
+
+test("Footnote style follows both switches and restores the last saved choice", async () => {
+  const style = $("scriptureNoteStyle");
+  assert.equal(style.value, "tooltip");
+  assert.match(markup, /Show footnotes/);
+  assert.match(markup, /<label for="scriptureNoteStyle">Footnote style<\/label>/);
+  await change({ scripture_notes: true });
+  assert.equal(style.disabled, true);
+  await change({ scripture_offline: true, scripture_notes: false });
+  assert.equal(style.disabled, true);
+  const before = patches().length;
+  style.value = "inline";
+  style.onchange();
+  await settle();
+  assert.equal(patches().length, before);
+  flip("offlineNotes", true);
+  await settle();
+  assert.equal(style.disabled, false);
+  assert.equal(style.value, "tooltip");
+  style.value = "inline";
+  style.onchange();
+  await settle();
+  assert.deepEqual(patches().at(-1), { scripture_note_style: "inline" });
+  flip("offlineNotes", false);
+  await settle();
+  assert.equal(style.disabled, true);
+  flip("offlineNotes", true);
+  await settle();
+  assert.equal(style.value, "inline");
+  const held = heldSaves();
+  style.value = "tooltip";
+  style.onchange();
+  await change({ show_english: false });
+  assert.equal(style.value, "tooltip");
+  assert.deepEqual(held[0].patch, { scripture_note_style: "tooltip" });
+  held[0].reject("disk full");
+  await settle();
+  assert.equal(style.value, "inline");
+  assert.equal($("settingsProblem").hidden, false);
+  await change({ settings_damaged: true });
+  assert.equal(style.disabled, true);
+  assert.equal($("scriptureSize").disabled, true);
+});
+
+test("Offline scripture size previews independently and rolls back failed changes", async () => {
+  const slider = $("scriptureSize");
+  assert.equal(slider.disabled, true);
+  await change({ scripture_offline: true });
+  assert.equal(slider.disabled, false);
+  assert.equal(+slider.value, 26);
+  assert.equal($("scriptureSizeVal").textContent, "26 px");
+  assert.equal($("scriptureSample").style.fontSize, "26px");
+  const tag = markup.match(/<input [^>]*id="scriptureSize"[^>]*>/)?.[0] ?? "";
+  assert.match(tag, /min="16"/);
+  assert.match(tag, /max="80"/);
+  const before = patches().length;
+  slider.value = "80";
+  slider.oninput();
+  assert.equal($("scriptureSizeVal").textContent, "80 px");
+  assert.equal($("scriptureSample").style.fontSize, "80px");
+  assert.equal($("sample").style.fontSize, "34px");
+  assert.equal(patches().length, before);
+  slider.onchange();
+  await settle();
+  assert.deepEqual(patches().at(-1), { scripture_size: 80 });
+  update = () => { throw "disk full"; };
+  slider.value = "16";
+  slider.oninput();
+  slider.onchange();
+  await settle();
+  assert.equal(+slider.value, 80);
+  assert.equal($("scriptureSizeVal").textContent, "80 px");
+  assert.equal($("scriptureSample").style.fontSize, "80px");
+  assert.equal($("settingsProblem").hidden, false);
+});
+
+test("Display text size reaches 128 px", async () => {
+  assert.match(markup.match(/<input [^>]*id="size"[^>]*>/)?.[0] ?? "", /max="128"/);
+  $("size").value = "128";
+  $("size").oninput();
+  assert.equal($("sample").style.fontSize, "128px");
+  $("size").onchange();
+  await settle();
+  assert.deepEqual(patches().at(-1), { text_size: 128 });
+});
 
 test("a failed save puts every switch back to what is saved, and says so", async () => {
   await change({ scripture_offline: true, scripture_notes: false, show_english: true, scripture_panel: true });

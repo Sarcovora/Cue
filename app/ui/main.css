@@ -46,7 +46,7 @@ button.on { background: var(--pink-pick); border-color: transparent; color: var(
 #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 #feed { flex: 1; overflow-y: auto; padding: 12px 20px 30vh; }
 .line { padding: 6px 12px; border-radius: var(--radius-card); margin: 2px 0; transition: opacity .3s var(--ease-glide); }
-.line .tx { font-size: var(--size); line-height: 1.45; font-weight: 500; }
+.line .tx { font-size: var(--size); overflow-wrap: anywhere; line-height: 1.45; font-weight: 500; }
 .line .tx.zh-hant { font-family: var(--font-hant); }
 .line .tx.zh-hans { font-family: var(--font-hans); }
 .line .src { font-size: 14px; color: var(--ink-3); margin-top: 2px; }
@@ -116,8 +116,12 @@ body.dragging #frames iframe { pointer-events: none; }
 /* offline scripture: position is for the verses' offsetTop, which the scrolling uses */
 #offline { flex: 1; min-height: 0; position: relative; display: none; overflow-y: auto; margin: 0 12px 12px; padding: 8px;
   border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--bg);
-  font-family: var(--font-hant); font-size: 20px; line-height: 1.6; }
+  font-family: var(--font-hant); font-size: var(--scripture-size, 26px); line-height: 1.6; overflow-wrap: anywhere; }
+#side .cur { min-width: 0; overflow-wrap: anywhere; }
+#scriptureSizes:not([hidden]) { display: flex; align-items: center; gap: 5px; }
+#scriptureSizes button { font-size: 17px; font-weight: 600; min-width: 40px; min-height: 38px; padding: 4px; }
+#scriptureSizeValue { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 #offline .verse { padding: 4px 8px; border-radius: var(--radius-chip); overflow-wrap: anywhere; }
 #offline .verse.hit { background: var(--pink-soft); }
-#offline .no { margin-right: 8px; font-size: 13px; color: var(--ink-3); }
-#offline .vnote { margin: 4px 0 4px 20px; font-size: 15px; color: var(--ink-2); white-space: pre-line; }
+#offline .no { margin-right: 8px; font-size: max(15px, .65em); color: var(--ink-2); }
+#offline .vnote { margin: 4px 0 4px 20px; font-size: max(16px, .88em); color: var(--ink-2); white-space: pre-line; }

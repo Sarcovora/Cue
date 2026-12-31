@@ -22,11 +22,14 @@ pub struct AppSettings {
     pub text_size: u32,
     pub show_english: bool,
     pub scripture_panel: bool,
+    pub scripture_size: u32,
     /// Show chapters from the database on this computer (scripture.rs) and never load the
     /// publisher's pages. Off unless the interpreter turns it on, even when a database is there.
     pub scripture_offline: bool,
-    /// Show the offline database's notes under their verses. Its own choice, off by default.
+    /// Show the offline database's notes. Its own choice, off by default.
     pub scripture_notes: bool,
+    /// "tooltip" | "inline"
+    pub scripture_note_style: String,
     /// The scripture panel's share of the window width (the divider can be dragged).
     pub side_width: f32,
     /// A soft chime in the headphones at Start meeting and End meeting.
@@ -55,8 +58,10 @@ impl Default for AppSettings {
             text_size: 34,
             show_english: true,
             scripture_panel: true,
+            scripture_size: 26,
             scripture_offline: false,
             scripture_notes: false,
+            scripture_note_style: "tooltip".into(),
             side_width: 0.5,
             sound_cues: true,
             profile: "flow".into(),
@@ -69,7 +74,8 @@ impl Default for AppSettings {
 
 pub const GAIN_DB: (f32, f32) = (-12.0, 24.0);
 pub const GATE_DB: (f32, f32) = (-90.0, 0.0);
-pub const TEXT_SIZE: (u32, u32) = (16, 80);
+pub const TEXT_SIZE: (u32, u32) = (16, 128);
+pub const SCRIPTURE_SIZE: (u32, u32) = (16, 80);
 pub const SIDE_WIDTH: (f32, f32) = (0.25, 0.7);
 
 fn clamp_db(v: f32, (lo, hi): (f32, f32), default: f32) -> f32 {
@@ -100,6 +106,10 @@ impl AppSettings {
         self.gain_db = clamp_db(self.gain_db, GAIN_DB, d.gain_db);
         self.gate_db = clamp_db(self.gate_db, GATE_DB, d.gate_db);
         self.text_size = self.text_size.clamp(TEXT_SIZE.0, TEXT_SIZE.1);
+        self.scripture_size = self.scripture_size.clamp(SCRIPTURE_SIZE.0, SCRIPTURE_SIZE.1);
+        if !["tooltip", "inline"].contains(&self.scripture_note_style.as_str()) {
+            self.scripture_note_style = d.scripture_note_style;
+        }
         self.side_width = clamp_db(self.side_width, SIDE_WIDTH, d.side_width);
         if !["system", "light", "dark"].contains(&self.theme.as_str()) {
             self.theme = d.theme;
@@ -417,6 +427,7 @@ mod tests {
             std::fs::write(file(dir.path()), &bytes).unwrap();
             let mut s = Store::open(dir.path().into());
             let unrelated = [json!({"gain_db": 3.0}), json!({"scripture_notes": true}), json!({"scripture_panel": false}),
+                             json!({"scripture_size": 36}), json!({"scripture_note_style": "inline"}),
                              json!({"scripture_offline": null}), json!({})];
             for patch in unrelated {
                 assert!(s.update(&patch).is_err(), "{what}: {patch}");
@@ -466,6 +477,9 @@ mod tests {
         std::fs::write(file(dir.path()), r#"{"text_size": 40, "from_the_future": 1}"#).unwrap();
         let mut legacy = Store::open(dir.path().into());
         for s in [&fresh, &legacy] {
+            assert_eq!(s.settings().scripture_size, 26);
+            assert_eq!(json!(s.view())["scripture_note_style"], "tooltip");
+            assert!(!s.settings().scripture_notes);
             assert!(s.publisher_allowed() && !s.offline_allowed());
             assert_eq!(serde_json::to_value(s.view()).unwrap()["settings_damaged"], json!(false));
         }
@@ -521,7 +535,20 @@ mod tests {
         let dir = temp_dir();
         std::fs::write(dir.path().join("settings.json"), r#"{"gain_db": 50, "text_size": 500}"#).unwrap();
         let s = load(dir.path());
-        assert_eq!((s.gain_db, s.text_size), (24.0, 80));
+        assert_eq!((s.gain_db, s.text_size), (24.0, 128));
+    }
+
+    #[test]
+    fn display_sizes_have_independent_limits() {
+        let s = AppSettings::default();
+        for (text, scripture, expected) in [
+            (128, 16, (128, 16)), (129, 15, (128, 16)),
+            (16, 80, (16, 80)), (15, 81, (16, 80)),
+        ] {
+            let p = s.patched(&json!({"text_size": text, "scripture_size": scripture})).unwrap();
+            assert_eq!((p.text_size, p.scripture_size), expected);
+        }
+        assert!(s.patched(&json!({"scripture_size": -1})).is_err());
     }
 
     #[test]
@@ -614,6 +641,35 @@ mod tests {
         std::fs::write(dir.path().join("settings.json"), r#"{"text_size": 40}"#).unwrap();
         let old = load(dir.path());
         assert_eq!((old.text_size, v(&old)), (40, (json!(false), json!(false))));
+    }
+
+    #[test]
+    fn scripture_display_survives_restart_and_failed_save() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(file(dir.path()), r#"{"scripture_offline":true,"text_size":80}"#).unwrap();
+        let store = Settings::load(dir.path().into());
+        store.update(&json!({"scripture_size": 45, "scripture_note_style": "inline"}), |_| {}).unwrap();
+        store.update(&json!({"text_size": 112}), |_| {}).unwrap();
+        let reopened = Settings::load(dir.path().into());
+        let before = reopened.view();
+        assert_eq!((before.settings.text_size, before.settings.scripture_size), (112, 45));
+        assert_eq!(json!(before)["scripture_note_style"], "inline");
+        assert!(reopened.lock().offline_allowed() && !before.settings.scripture_notes);
+
+        // Block the temporary write without disturbing the last saved settings.
+        std::fs::create_dir(dir.path().join("settings.json.tmp")).unwrap();
+        let patch = json!({"text_size": 34, "scripture_size": 26, "scripture_note_style": "tooltip"});
+        assert!(reopened.update(&patch, |_| panic!("published")).is_err());
+        assert_eq!(reopened.view(), before);
+        assert_eq!(load(dir.path()), before.settings);
+    }
+
+    #[test]
+    fn scripture_note_style_rejects_wrong_types_and_defaults_unknown_words() {
+        let s = AppSettings::default().patched(&json!({"scripture_note_style": "inline"})).unwrap();
+        assert!(s.patched(&json!({"scripture_note_style": false})).is_err());
+        let p = s.patched(&json!({"scripture_note_style": "other"})).unwrap();
+        assert_eq!(json!(p)["scripture_note_style"], "tooltip");
     }
 
     #[test]

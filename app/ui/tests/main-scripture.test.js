@@ -139,11 +139,88 @@ test("offline: opening the panel scrolls to the verse cited while it was closed"
   assert.ok(w.$("offline").scrollTop > 0 && w.$("offline").scrollTop <= 100);
 });
 
+async function reflowingChapter() {
+  const settings = { ...DEFAULTS, scripture_offline: true, scripture_size: 26 };
+  const w = await open(settings, { chapters });
+  const box = w.$("offline");
+  box.clientHeight = 300;
+  // Lay out the verses before the real citation scroll, then reflow on CSS size changes.
+  const heights = () => w.doc.body.style["--scripture-size"] === "80px" ? [700, 900, 1800] : [100, 200, 600];
+  const append = box.append.bind(box);
+  box.append = (...els) => {
+    append(...els);
+    box.withClass("verse").forEach((v, i) => Object.defineProperties(v, {
+      offsetTop: { get: () => heights().slice(0, i).reduce((sum, h) => sum + h, 8) },
+      offsetHeight: { get: () => heights()[i] },
+    }));
+  };
+  w.feed(romans); await tick();
+  return { w, box, resize: scripture_size => w.emit("settings-changed", { ...settings, scripture_size }) };
+}
+
+test("offline resize keeps the citation 12px below the top as the preceding verse grows", async () => {
+  const { w, box, resize } = await reflowingChapter();
+  const [hit] = box.withClass("hit");
+  assert.equal(hit.offsetTop - box.scrollTop, 12);
+  resize(80);
+  assert.equal(hit.offsetTop, 708);
+  assert.equal(hit.offsetTop - box.scrollTop, 12);
+  resize(26);
+  await tick();
+  assert.equal(hit.offsetTop - box.scrollTop, 12);
+  assert.equal(w.calls.filter(c => c.cmd === "offline_chapter").length, 1);
+  assert.equal(w.doc.frames().length, 0);
+});
+
+test("offline resize preserves manual progress in a tall verse and respects chapter top", async () => {
+  const { box, resize } = await reflowingChapter();
+  const third = box.withClass("verse")[2];
+  box.scrollTop = third.offsetTop + 300; // halfway through verse 3, not the citation
+  resize(80);
+  assert.equal(box.scrollTop - third.offsetTop, 900);
+  resize(26);
+  assert.equal(box.scrollTop - third.offsetTop, 300);
+  box.scrollTop = 0;
+  resize(80);
+  await tick();
+  assert.equal(box.scrollTop, 0);
+});
+
+test("the panel resizes only scripture, follows Settings, and rolls back a rejected save", async () => {
+  const settings = { scripture_offline: true, scripture_size: 26, text_size: 80 };
+  const w = await open(settings, { chapters, update: () => { throw Error("save refused"); } });
+  w.feed(romans); await tick();
+  const style = w.doc.body.style;
+  assert.equal(w.$("scriptureSizes").hidden, false);
+  assert.equal(style["--scripture-size"], "26px");
+  w.$("scriptureLarger").onclick();
+  assert.equal(style["--scripture-size"], "28px");
+  await tick();
+  assert.equal(style["--scripture-size"], "26px");
+  assert.deepEqual(w.calls.find(c => c.cmd === "update_settings").args.patch, { scripture_size: 28 });
+  w.emit("settings-changed", { ...DEFAULTS, ...settings, scripture_size: 80 });
+  assert.equal(w.$("scriptureLarger").disabled, true);
+  assert.equal(style["--scripture-size"], "80px");
+  assert.equal(style["--size"], "80px");
+  w.emit("settings-changed", { ...DEFAULTS, ...settings, scripture_size: 16 });
+  assert.equal(w.$("scriptureSmaller").disabled, true);
+  assert.equal(w.calls.filter(c => c.cmd === "offline_chapter").length, 1);
+});
+
+test("main A+ reaches 128 without affecting the online panel", async () => {
+  const w = await open({ text_size: 127 });
+  assert.equal(w.$("scriptureSizes").hidden, true);
+  w.$("bigger").onclick(); await tick();
+  assert.deepEqual(w.calls.find(c => c.cmd === "update_settings").args.patch, { text_size: 128 });
+  assert.equal(w.doc.body.style["--size"], "128px");
+  assert.equal(w.$("bigger").disabled, true);
+});
+
 test("offline: the notes setting shows and hides notes, and clear wipes the text", async () => {
   const w = await open({ scripture_offline: true }, { chapters });
   w.feed(romans);
   await tick();
-  w.emit("settings-changed", { ...DEFAULTS, scripture_offline: true, scripture_notes: true });
+  w.emit("settings-changed", { ...DEFAULTS, scripture_offline: true, scripture_notes: true, scripture_note_style: "inline" });
   assert.ok(w.$("offline").textContent.includes("註解甲"));
   w.feed({ type: "clear" });
   assert.equal(w.$("offline").textContent, "");

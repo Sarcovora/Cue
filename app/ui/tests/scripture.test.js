@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Doc } from "./fake-dom.js";
 import { publisherAllowed, parseReference, offlineMessage, offlineView, settingsSync } from "../scripture.js";
@@ -13,7 +14,7 @@ const chapter = (book, ch, n = 6) => ({ book, chapter: ch, verses: Array.from({ 
 function setup() {
   const doc = new Doc(), box = doc.getElementById("offline"), loads = [];
   const load = (book, ch) => new Promise((resolve, reject) => loads.push({ book, ch, resolve, reject }));
-  return { box, loads, view: offlineView({ box, load, doc }) };
+  return { doc, box, loads, view: offlineView({ box, load, doc }) };
 }
 const hits = (box) => box.withClass("hit").map((v) => +v.dataset.verse);
 
@@ -69,7 +70,7 @@ test("the full chapter is shown and the cited range is marked and scrolled to", 
 
 test("markup in a verse or a note is shown as characters", async () => {
   const { box, loads, view } = setup();
-  view.setNotes(true);
+  view.setNotes(true, "inline");
   const done = view.show({ book: 1, chapter: 1, from: 1, to: 1 });
   loads[0].resolve({ book: 1, chapter: 1, verses: [{ verse: 1, text: "<img src=x>", notes: ["<b>n</b>"] }] });
   await done;                                          // the fake page throws on innerHTML
@@ -82,7 +83,7 @@ test("notes stay hidden until turned on, and can be turned off again", async () 
   loads[0].resolve(chapter(45, 8));
   await done;
   assert.ok(!box.textContent.includes("註解"));
-  view.setNotes(true);
+  view.setNotes(true, "inline");
   assert.deepEqual(box.withClass("vnote").map((n) => n.textContent), ["註解甲", "註解乙"]);
   assert.deepEqual(hits(box), [2]);
   view.setNotes(false);
@@ -98,7 +99,7 @@ test("a psalm heading stays unmarked above optional notes and verse one", async 
     loads[0].resolve({ ...chapter(19, 3), heading, ...extra });
     await done;
     for (const on of [false, true, false]) {
-      view.setNotes(on);
+      view.setNotes(on, "inline");
       const [title, next, third] = box.children;
       assert.equal(title.textContent, heading);
       assert.equal(title.dataset.verse, undefined);
@@ -121,7 +122,7 @@ test("a psalm's heading notes stand above its verses, only while notes are on", 
   assert.ok(!box.textContent.includes("標題註"));
   assert.equal(box.children.length, 6);
 
-  view.setNotes(true);
+  view.setNotes(true, "inline");
   const [head, ...verses] = box.children;
   // a title first, then the notes as characters (the fake page throws on innerHTML)
   assert.deepEqual(head.children.map((c) => c.textContent), ["Heading notes", "標題註甲", "<b>標題註乙</b>"]);
@@ -137,7 +138,7 @@ test("a psalm's heading notes stand above its verses, only while notes are on", 
 
 test("heading notes are never marked and do not move the cited range", async () => {
   const { box, loads, view } = setup();
-  view.setNotes(true);
+  view.setNotes(true, "inline");
   const done = view.show({ book: 19, chapter: 3, from: 1, to: 2 });
   // the heading notes take the first 300 px, then 100 px a verse
   const append = box.append.bind(box);
@@ -157,13 +158,128 @@ test("heading notes are never marked and do not move the cited range", async () 
 test("a chapter with no heading notes gets no title for them", async () => {
   for (const extra of [{}, { heading_notes: [] }]) {
     const { box, loads, view } = setup();
-    view.setNotes(true);
+    view.setNotes(true, "inline");
     const done = view.show({ book: 19, chapter: 3, from: 1, to: 1 });
     loads[0].resolve({ ...chapter(19, 3), ...extra });
     await done;
     assert.equal(box.children.length, 6);
     assert.ok(!box.textContent.includes("Heading notes"));
   }
+});
+
+async function annotated(heading = "Title") {
+  const state = setup();
+  const { loads, view } = state;
+  view.setNotes(true);
+  const done = view.show({ book: 19, chapter: 3, from: 2, to: 2 });
+  loads[0].resolve({ ...chapter(19, 3), heading, heading_notes: ["<b>title</b>\n" + "字".repeat(4000)] });
+  await done;
+  return state;
+}
+
+test("notes default to numbered buttons after heading and verse text, not inline prose", async () => {
+  for (const heading of ["Title", ""]) {
+    const { box } = await annotated(heading);
+    const [title, one, two] = box.children;
+    assert.equal(title.textContent, (heading || "Heading notes") + "1");
+    assert.equal(one.textContent, "1測試 3-1");
+    assert.equal(two.textContent, "2測試 3-212");
+    assert.deepEqual(hits(box), [2]);
+    const buttons = box.withClass("note-marker");
+    assert.deepEqual(buttons.map(b => [b.tagName, b.textContent, b.attributes["aria-expanded"]]),
+      ["1", "1", "2"].map(n => ["BUTTON", n, "false"]));
+    assert.match(buttons[0].attributes["aria-label"], /heading.*1/i);
+    assert.match(buttons[2].attributes["aria-label"], /verse 2.*2/i);
+  }
+});
+
+// Native buttons dispatch click for touch, mouse, Enter and Space. Model focus and
+// a 320 x 240 viewport here; fake-dom otherwise has neither layout nor focus.
+function surface(doc) {
+  Object.assign(doc.documentElement, { clientWidth: 320, clientHeight: 240 });
+  const create = doc.createElement.bind(doc);
+  doc.createElement = tag => {
+    const el = create(tag);
+    el.offsetWidth = 280;
+    el.contains = node => node === el || el.children.includes(node);
+    el.focus = () => { doc.activeElement = el; };
+    return el;
+  };
+}
+function fire(el, type, event = {}) {
+  for (const fn of el.listeners[type] || []) fn({ target: el, ...event });
+}
+
+test("hover previews plain text; activation pins, Escape and close return focus", async () => {
+  const { doc, box } = await annotated();
+  surface(doc);
+  const [title, verse] = box.withClass("note-marker");
+  title.focus = () => { doc.activeElement = title; };
+  title.getBoundingClientRect = () => ({ left: 300, top: 210, bottom: 235 });
+  fire(title, "mouseenter");
+  const preview = doc.body.firstChild;
+  assert.ok(preview);
+  assert.ok(preview.textContent.includes("<b>title</b>\n" + "字".repeat(4000)));
+  assert.equal(doc.activeElement, null);
+  assert.ok(parseFloat(preview.style.left) + preview.offsetWidth <= 320);
+  assert.ok(parseFloat(preview.style.maxHeight) <= 210);
+  fire(title, "click");
+  fire(title, "mouseleave");
+  fire(verse, "mouseenter");
+  const popup = doc.body.firstChild;
+  assert.equal(title.attributes["aria-expanded"], "true");
+  assert.equal(popup.attributes.role, "dialog");
+  assert.equal(doc.activeElement, popup);
+  fire(doc, "keydown", { key: "Escape", preventDefault() {}, stopPropagation() {} });
+  assert.equal(doc.body.firstChild, null);
+  assert.equal(doc.activeElement, title);
+  assert.equal(title.attributes["aria-expanded"], "false");
+  verse.getBoundingClientRect = () => ({ left: 0, top: 0, bottom: 24 });
+  fire(verse, "click");
+  const next = doc.body.firstChild;
+  assert.ok(next.textContent.includes("註解甲"));
+  assert.ok(parseFloat(next.style.top) >= 24);
+  fire(doc, "click", { target: next });
+  assert.equal(doc.body.firstChild, next);
+  fire(next.withClass("note-close")[0], "click");
+  assert.equal(doc.body.firstChild, null);
+  fire(verse, "click");
+  fire(doc, "click", { target: box });
+  assert.equal(doc.body.firstChild, null);
+});
+
+test("dismiss, navigation, hidden panel, scrolling and style changes remove detached notes", async () => {
+  const { doc, box, loads, view } = await annotated();
+  surface(doc);
+  function pin() {
+    const button = box.withClass("note-marker")[1];
+    button.getBoundingClientRect = () => ({ left: 20, top: 20, bottom: 50 });
+    fire(button, "click");
+    assert.ok(doc.body.firstChild);
+    return button;
+  }
+  for (const change of [() => view.show({ book: 19, chapter: 3, from: 3, to: 3 }),
+    () => view.dismiss(), () => fire(box, "scroll"), () => view.setNotes(false),
+    () => view.setNotes(true, "inline"), () => view.clear()]) {
+    const button = pin();
+    view.setNotes(true, "tooltip");
+    assert.ok(doc.body.firstChild);
+    await change();
+    assert.equal(doc.body.firstChild, null);
+    assert.equal(button.attributes["aria-expanded"], "false");
+    view.setNotes(true);
+  }
+  assert.equal(box.textContent, "");
+  assert.equal(loads.length, 1);
+});
+
+test("footnotes use scripture sizing, superscript markers and a bounded scrolling surface", () => {
+  const css = readFileSync(new URL("../footnotes.css", import.meta.url), "utf8");
+  assert.match(css, /outline: 2px solid var\(--text\)/);
+  assert.match(css, /vertical-align:\s*super/);
+  const popup = css.match(/\.note-popup\s*\{([^}]+)}/)[1];
+  for (const rule of [/position:\s*fixed/, /max-width:\s*calc\(100vw - 16px\)/,
+    /overflow-y:\s*auto/, /overflow-wrap:\s*anywhere/, /var\(--scripture-size/]) assert.match(popup, rule);
 });
 
 test("quick changes: a slow older chapter never replaces the newest one", async () => {

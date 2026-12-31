@@ -15,6 +15,7 @@ function element() {
       toggle(c, on = !classes.has(c)) { if (on) classes.add(c); else classes.delete(c); },
       add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c),
     },
+    setAttribute(name, value) { this[name] = String(value); },
     querySelectorAll: () => [],
   };
 }

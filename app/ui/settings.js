@@ -66,16 +66,20 @@ function render() {
     $(id).disabled = !saved;
     if (!saved) $(id).checked = false;
   }
-  if (!saved) return;
+  if (!saved) {
+    $("scriptureSize").disabled = $("scriptureNoteStyle").disabled = true;
+    return;
+  }
   const S = sync.shown(), damaged = !!saved.settings_damaged;
   applyTheme(S);
   seg("theme", S.theme);
   seg("script", S.script);
   seg("profile", S.profile);
   $("size").value = S.text_size;
-  $("sizeVal").textContent = S.text_size + " px";
+  $("scriptureSize").value = S.scripture_size ?? 26;
+  previewSize("size", "sample");
+  previewSize("scriptureSize", "scriptureSample");
   const sample = $("sample");
-  sample.style.fontSize = S.text_size + "px";
   sample.classList.toggle("hans", S.script === "hans");
   sample.textContent = S.script === "hans" ? "这就是神的经纶，" : "這就是神的經綸，";
   $("english").checked = S.show_english;
@@ -89,7 +93,11 @@ function render() {
     : saved.scripture_offline ? "Saving… Offline scripture is still on. The publisher's pages remain blocked."
     : "Saving… Offline scripture is still off. The publisher's pages may still load.";
   $("offlineNotes").checked = S.scripture_notes;
-  $("offlineNotes").disabled = damaged || !saved.scripture_offline;
+  const offlineUnavailable = damaged || !saved.scripture_offline;
+  $("offlineNotes").disabled = offlineUnavailable;
+  $("scriptureSize").disabled = offlineUnavailable;
+  $("scriptureNoteStyle").disabled = offlineUnavailable || !S.scripture_notes;
+  $("scriptureNoteStyle").value = S.scripture_note_style === "inline" ? "inline" : "tooltip";
   const want = damaged ? "damaged" : saved.scripture_offline;
   if (want !== statusFor) { statusFor = want; offlineStatus(); }
   renderers.emit(S);
@@ -136,10 +144,18 @@ $("problemOk").onclick = () => sync.dismiss();
 $("theme").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ theme: v }); };
 $("profile").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ profile: v }); };
 $("script").onclick = (e) => { const v = e.target.dataset?.v; if (v) patch({ script: v }); };
-$("size").oninput = () => {
-  $("sizeVal").textContent = $("size").value + " px";
-  $("sample").style.fontSize = $("size").value + "px";
+function previewSize(id, sample) {
+  const value = $(id).value;
+  $(id + "Val").textContent = value + " px";
+  $(sample).style.fontSize = value + "px";
+  $(id).setAttribute("aria-valuetext", value + " pixels");
+}
+$("scriptureSize").oninput = () => previewSize("scriptureSize", "scriptureSample");
+$("scriptureSize").onchange = () => {
+  if ($("scriptureSize").disabled) return render();
+  return patch({ scripture_size: +$("scriptureSize").value });
 };
+$("size").oninput = () => previewSize("size", "sample");
 $("size").onchange = () => patch({ text_size: +$("size").value });
 $("english").onchange = () => patch({ show_english: $("english").checked });
 $("panel").onchange = () => patch({ scripture_panel: $("panel").checked });
@@ -148,6 +164,10 @@ $("offline").onchange = () => {
   return patch({ scripture_offline: $("offline").checked });
 };
 $("offlineNotes").onchange = () => patch({ scripture_notes: $("offlineNotes").checked });
+$("scriptureNoteStyle").onchange = () => {
+  if ($("scriptureNoteStyle").disabled) return render();
+  return patch({ scripture_note_style: $("scriptureNoteStyle").value });
+};
 
 /** Whether this computer has a usable offline copy: looked up when the page is shown and when the
  * switch changes, since the copy is installed outside the app. Not looked at while the settings

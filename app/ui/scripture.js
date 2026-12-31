@@ -133,7 +133,7 @@ export function offlineView({ box, load, doc = document }) {
   let want = null;       // the reference to show
   let chapter = null;    // the chapter on screen
   let turn = 0;          // the newest request
-  let notes = false;
+  let notes = false, inline = false;
 
   const line = (cls, text) => {
     const el = doc.createElement("div");
@@ -150,10 +150,109 @@ export function offlineView({ box, load, doc = document }) {
     return el;
   }
 
+  // One nonmodal note per panel. Mount outside the scrolling chapter so it cannot clip it.
+  let active = null, leaveTimer;
+  function dismiss(restore = false) {
+    clearTimeout(leaveTimer);
+    if (!active) return;
+    const { button, popup, pinned } = active;
+    active = null;
+    popup.remove();
+    button.setAttribute("aria-expanded", "false");
+    if (restore && pinned) button.focus();
+  }
+
+  function leave() {
+    clearTimeout(leaveTimer);
+    if (active && !active.pinned) leaveTimer = setTimeout(() => dismiss(), 250);
+  }
+
+  function position() {
+    if (!active) return;
+    const { button, popup } = active;
+    const { clientWidth: w, clientHeight: h } = doc.documentElement;
+    const { left, top, bottom } = button.getBoundingClientRect();
+    const gap = 8, above = top > h - bottom;
+    const space = (above ? top : h - bottom) - 2 * gap;
+    const style = popup.style;
+    style.left = Math.max(gap, Math.min(left, w - popup.offsetWidth - gap)) + "px";
+    // On a very short screen allow overlap rather than leaving a sliver of text.
+    const overlap = space < 120;
+    style.maxHeight = Math.max(0, overlap ? h - 2 * gap : space) + "px";
+    style.top = overlap ? gap + "px" : above ? "auto" : bottom + gap + "px";
+    style.bottom = above && !overlap ? h - top + gap + "px" : "auto";
+  }
+
+  function open(button, label, note, pin) {
+    if (!pin && active?.pinned) return;
+    clearTimeout(leaveTimer);
+    if (active?.button !== button) {
+      dismiss();
+      const popup = line("note-popup", ""), close = doc.createElement("button");
+      popup.setAttribute("role", "dialog");
+      popup.setAttribute("aria-label", label);
+      popup.tabIndex = -1;
+      close.type = "button";
+      close.className = "note-close";
+      close.textContent = "Close";
+      close.addEventListener("click", () => dismiss(true));
+      popup.append(close, line("note-text", note));
+      popup.addEventListener("mouseenter", () => clearTimeout(leaveTimer));
+      popup.addEventListener("mouseleave", leave);
+      doc.body.append(popup);
+      active = { button, popup, pinned: false };
+      button.setAttribute("aria-expanded", "true");
+      position();
+    }
+    if (pin) {
+      if (active.pinned) return dismiss(true);
+      active.pinned = true;
+      active.popup.focus();
+    }
+  }
+
+  doc.addEventListener("keydown", e => {
+    if (active && e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      dismiss(true);
+    }
+  }, true);
+  function outside(e) {
+    if (active && e.target !== active.button && !active.popup.contains(e.target)) dismiss();
+  }
+  doc.addEventListener("click", outside, true);
+  doc.addEventListener("focusin", outside);
+  box.addEventListener("scroll", () => dismiss());
+  doc.defaultView?.addEventListener("resize", position);
+
+  function markers(el, list, context) {
+    list.forEach((note, index) => {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.className = "note-marker";
+      button.textContent = index + 1;
+      const label = `${context}, note ${index + 1}`;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-haspopup", "dialog");
+      button.addEventListener("mouseenter", () => open(button, label, note, false));
+      button.addEventListener("mouseleave", leave);
+      button.addEventListener("click", () => open(button, label, note, true));
+      el.append(button);
+    });
+  }
+
   function draw() {
     const head = [];
     if (chapter.heading) head.push(line("heading", chapter.heading));
-    if (notes && chapter.heading_notes?.length) head.push(headingNotes(chapter.heading_notes));
+    if (notes && chapter.heading_notes?.length) {
+      if (inline) head.push(headingNotes(chapter.heading_notes));
+      else {
+        if (!head.length) head.push(line("heading", "Heading notes"));
+        markers(head[0], chapter.heading_notes, "Heading");
+      }
+    }
     box.replaceChildren(...head, ...chapter.verses.map((v) => {
       const el = line("verse", "");
       el.dataset.verse = String(v.verse);
@@ -161,7 +260,8 @@ export function offlineView({ box, load, doc = document }) {
       no.className = "no"; no.textContent = v.verse;
       text.textContent = v.text;
       el.append(no, text);
-      if (notes) el.append(...v.notes.map((n) => line("vnote", n)));
+      if (notes && inline) el.append(...v.notes.map((n) => line("vnote", n)));
+      else if (notes) markers(el, v.notes, `Verse ${v.verse}`);
       return el;
     }));
     mark();
@@ -181,6 +281,7 @@ export function offlineView({ box, load, doc = document }) {
   }
 
   async function show(ref) {
+    dismiss();
     const mine = ++turn;
     want = ref;
     if (chapter && chapter.book === ref.book && chapter.chapter === ref.chapter) { mark(); return; }
@@ -199,7 +300,14 @@ export function offlineView({ box, load, doc = document }) {
   return {
     show,
     scroll: mark,
-    clear() { turn++; want = chapter = null; box.replaceChildren(); },
-    setNotes(on) { if (on !== notes) { notes = on; if (chapter) draw(); } },
+    dismiss() { dismiss(); },
+    clear() { dismiss(); turn++; want = chapter = null; box.replaceChildren(); },
+    setNotes(on, style = "tooltip") {
+      if (on === notes && inline === (style === "inline")) return;
+      dismiss();
+      notes = on;
+      inline = style === "inline";
+      if (chapter) draw();
+    },
   };
 }

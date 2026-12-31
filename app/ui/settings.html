@@ -129,7 +129,7 @@
       </div>
       <div class="row">
         <div class="what"><b>Text size</b><span id="sizeVal"></span></div>
-        <input type="range" id="size" min="16" max="80" step="1">
+        <input type="range" id="size" aria-label="Text size" min="16" max="128" step="1">
       </div>
       <div class="sample" id="sample">這就是神的經綸，</div>
       <div class="row">
@@ -151,8 +151,20 @@
       <div class="note" id="offlinePending" role="status"></div>
       <div class="note" id="offlineStatus" role="status"></div>
       <div class="row">
-        <div class="what"><b>Show notes</b><span>The offline copy's notes, under each verse.</span></div>
-        <label class="switch"><input type="checkbox" id="offlineNotes"><i></i></label>
+        <div class="what"><b><label for="scriptureSize">Offline scripture size</label></b><span id="scriptureSizeVal"></span></div>
+        <input type="range" id="scriptureSize" min="16" max="80" step="1" value="26" disabled>
+      </div>
+      <div class="sample" id="scriptureSample" lang="zh-Hant">離線經文預覽</div>
+      <div class="row">
+        <div class="what"><b>Show footnotes</b><span>Include footnotes from the offline copy.</span></div>
+        <label class="switch"><input type="checkbox" id="offlineNotes" aria-label="Show footnotes" disabled><i></i></label>
+      </div>
+      <div class="row">
+        <div class="what"><b><label for="scriptureNoteStyle">Footnote style</label></b></div>
+        <select id="scriptureNoteStyle" disabled>
+          <option value="tooltip">Tooltip at the marker</option>
+          <option value="inline">Inline under each verse</option>
+        </select>
       </div>
     </div>
     <div class="card">

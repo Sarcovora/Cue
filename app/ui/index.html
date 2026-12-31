@@ -6,6 +6,7 @@
 <title>Cue</title>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="footnotes.css">
 <style>
   /* trouble with the settings */
   #notice { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--wash);
@@ -50,7 +51,14 @@
   </main>
   <div id="divider" role="separator" aria-orientation="vertical" title="Drag to resize the scripture panel"></div>
   <aside id="side">
-    <div class="head"><span class="cur" id="curRef"></span></div>
+    <div class="head">
+      <span class="cur" id="curRef"></span>
+      <div id="scriptureSizes" hidden role="group" aria-label="Scripture text size">
+        <button id="scriptureSmaller" aria-label="Smaller scripture text" title="Smaller scripture text">A−</button>
+        <output id="scriptureSizeValue" aria-live="polite"></output>
+        <button id="scriptureLarger" aria-label="Larger scripture text" title="Larger scripture text">A+</button>
+      </div>
+    </div>
     <div id="refs"></div>
     <div class="empty" id="sideEmpty">Verses appear here when the speaker cites them.</div>
     <!-- the publisher's own pages (網上聖經恢復本), loaded from their site; Cue comes with no verse

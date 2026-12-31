@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- settings
 const DEFAULTS = { script: "hant", text_size: 34, show_english: true, scripture_panel: true, side_width: 0.5, theme: "system",
-  profile: "flow", scripture_offline: false, scripture_notes: false };
+  profile: "flow", scripture_offline: false, scripture_notes: false, scripture_size: 26, scripture_note_style: "tooltip" };
 const S = { ...DEFAULTS };   // what is shown: the saved settings with the changes still being saved
 const sync = settingsSync((patch) => invoke("update_settings", { patch }), showSettings);
 let loadFailed = false;
@@ -227,7 +227,29 @@ const offline = offlineView({ box: $("offline"),
 const isShown = (r) => (source === "offline" ? r.ref === shownRef : r.url === shownUrl);
 
 function applyScripture() {
-  offline.setNotes(S.scripture_notes);
+  $("bigger").disabled = S.text_size >= 128;
+  $("smaller").disabled = S.text_size <= 16;
+  $("scriptureSmaller").disabled = S.scripture_size <= 16;
+  $("scriptureLarger").disabled = S.scripture_size >= 80;
+  $("scriptureSizeValue").textContent = S.scripture_size + " px";
+  const box = $("offline");
+  const size = S.scripture_size + "px";
+  if (size !== lastScriptureSize) {
+    // Keep the reader's place even if they've scrolled away from the cited verse.
+    const top = box.scrollTop;
+    const rows = top > 0 ? Array.from(box.children) : [];
+    // mark() leaves 12px of the previous row visible. Only follow an aligned citation.
+    const cited = rows.find(el => el.classList.contains("hit"));
+    const anchor = cited && Math.abs(cited.offsetTop - top - 12) <= 1
+      ? cited : rows.find(el => el.offsetTop + el.offsetHeight > top);
+    const inset = anchor && top - anchor.offsetTop;
+    // Keep gaps in pixels, but scale progress within a row as its text wraps.
+    const progress = inset > 0 ? inset / anchor.offsetHeight : 0;
+    document.body.style.setProperty("--scripture-size", size);
+    if (anchor) box.scrollTop = anchor.offsetTop + (inset > 0 ? progress * anchor.offsetHeight : inset);
+    lastScriptureSize = size;
+  }
+  offline.setNotes(S.scripture_notes, S.scripture_note_style);
   const saved = sync.confirmed();
   const online = publisherAllowed(saved, !!TAURI) && (!TAURI || saved !== rejectedSettings);
   const next = online ? "online" : offlineAllowed(saved) ? "offline" : "";
@@ -237,6 +259,7 @@ function applyScripture() {
     if (cur && source) showRef(cur);
   }
   if (S.scripture_panel && !panelWasOpen) { renderSide(); offline.scroll(); }   // no scrolling while hidden
+  if (panelWasOpen && !S.scripture_panel) offline.dismiss();
   panelWasOpen = S.scripture_panel;
 }
 
@@ -255,7 +278,7 @@ function setSource(next) {
     renderSide();
   }
 }
-let panelWasOpen = false, preconnect = null;
+let panelWasOpen = false, preconnect = null, lastScriptureSize = "";
 
 function refLabel(ev) { return S.script === "hans" ? ev.zh.hans : ev.zh.text; }
 
@@ -333,6 +356,7 @@ function addRef(ev) {
 
 function renderSide() {
   const cur = refList.find(isShown);
+  $("scriptureSizes").hidden = source !== "offline";
   const curEl = $("curRef"); curEl.textContent = "";
   if (cur && source !== "online") curEl.textContent = refLabel(cur);
   else if (cur) {
@@ -422,7 +446,9 @@ async function connect() {
 document.querySelectorAll("#scriptSel button").forEach((b) =>
   (b.onclick = () => saveSettings({ script: b.dataset.s })));
 $("smaller").onclick = () => saveSettings({ text_size: Math.max(16, S.text_size - 3) });
-$("bigger").onclick = () => saveSettings({ text_size: Math.min(80, S.text_size + 3) });
+$("bigger").onclick = () => saveSettings({ text_size: Math.min(128, S.text_size + 3) });
+$("scriptureSmaller").onclick = () => saveSettings({ scripture_size: Math.max(16, S.scripture_size - 2) });
+$("scriptureLarger").onclick = () => saveSettings({ scripture_size: Math.min(80, S.scripture_size + 2) });
 $("srcBtn").onclick = () => saveSettings({ show_english: !S.show_english });
 $("meetBtn").onclick = async () => {
   const b = $("meetBtn"); b.disabled = true;

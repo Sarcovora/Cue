@@ -1,0 +1,55 @@
+#offline { font-size: var(--scripture-size, 20px); }
+#offline .heading, #offline .headnotes, #offline .vnote {
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+#offline .note-marker {
+  vertical-align: super;
+  margin-left: 2px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  font: 600 .7em/1.2 var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+#offline .note-marker:hover, #offline .note-marker[aria-expanded="true"] {
+  color: var(--bg);
+  background: var(--text);
+}
+
+/* Mounted on body, outside #offline's scroll and clipping context. */
+.note-popup {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: 22em;
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  padding: 12px 16px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 20px rgba(0,0,0,.24);
+  font-family: var(--font-hant);
+  font-size: var(--scripture-size, 20px);
+  line-height: 1.6;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.note-popup .note-text { white-space: pre-wrap; }
+.note-popup .note-close {
+  display: block;
+  margin: 0 0 6px auto;
+  font: 600 16px/1.5 var(--font-ui);
+}
+#offline .note-marker:focus, .note-popup:focus, .note-popup .note-close:focus {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
